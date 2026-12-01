@@ -10,7 +10,7 @@ import { useNewTaskRepeat } from '@/features/planner/hooks/useNewTaskRepeat';
 import { useAddTaskTimeOff } from '@/features/planner/hooks/useAddTaskTimeOff';
 import { sortProjectsByTracking } from '@/shared/lib/projectSorting';
 import { orderAssigneesForPopover } from '@/features/planner/lib/assigneePopoverOrder';
-import { clampTaskDates, format } from '@/features/planner/lib/dateUtils';
+import { clampTaskDates, format, isCompleteDateValue } from '@/features/planner/lib/dateUtils';
 import { resolveDefaultStatusId } from '@/features/planner/lib/defaultStatus';
 import {
   buildCreateRepeatsOptions,
@@ -221,6 +221,8 @@ export const useAddTaskForm = ({
   };
 
   const handleStartDateChange = (value: string) => {
+    // A half-typed or cleared date field reports '': the form keeps its date.
+    if (!isCompleteDateValue(value)) return;
     markChanged();
     setStartDate(value);
     // Keep the end on/after the start: bump it forward when the start passes it.

@@ -17,7 +17,7 @@ import { RepeatPopoverField } from '@/features/planner/components/RepeatPopoverF
 import { TagMultiSelect } from '@/features/planner/components/TagMultiSelect';
 import { TaskReminderField } from '@/features/planner/components/TaskReminderField';
 import { TaskProjectSelect } from '@/features/planner/components/TaskProjectSelect';
-import { clampTaskDates, getMinEndDate } from '@/features/planner/lib/dateUtils';
+import { clampTaskDates, getMinEndDate, isCompleteDateValue } from '@/features/planner/lib/dateUtils';
 import { getRepeatOccurrenceDate } from '@/features/planner/lib/taskFormRules';
 import type { AddTaskForm } from '@/features/planner/hooks/useAddTaskForm';
 import type { TaskPriority } from '@/features/planner/types/planner';
@@ -256,6 +256,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
             value={endDate}
             min={getMinEndDate(startDate)}
             onChange={(e) => {
+              if (!isCompleteDateValue(e.target.value)) return;
               markChanged();
               setEndDate(clampTaskDates(startDate, e.target.value).endDate);
             }}

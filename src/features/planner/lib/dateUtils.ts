@@ -95,6 +95,16 @@ export const getTaskPosition = (
  */
 export const getMinEndDate = (startDate: string): string => startDate;
 
+/**
+ * Whether a date field holds a whole `yyyy-MM-dd` day. A browser date field
+ * reports an empty string while the person is still typing or has cleared a
+ * part of it; such a value must not reach the task, or every date computed
+ * from it (reminder, repeat end) is invalid.
+ */
+export const isCompleteDateValue = (value: string): boolean => (
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseISO(value).getTime())
+);
+
 /** Force a range to satisfy `end >= start` by pushing the end up to the start. */
 export const clampTaskDates = (
   startDate: string,

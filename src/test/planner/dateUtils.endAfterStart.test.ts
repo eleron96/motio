@@ -3,6 +3,7 @@ import { eachDayOfInterval, parseISO } from 'date-fns';
 import {
   clampTaskDates,
   getMinEndDate,
+  isCompleteDateValue,
   getTaskPosition,
 } from '@/features/planner/lib/dateUtils';
 
@@ -35,6 +36,18 @@ describe('task date rule: end >= start (driven by the start the user set)', () =
         startDate: '2026-06-10',
         endDate: '2026-06-10',
       });
+    });
+  });
+
+  describe('isCompleteDateValue', () => {
+    it('accepts a whole day', () => {
+      expect(isCompleteDateValue('2026-06-17')).toBe(true);
+    });
+
+    it('rejects what a date field reports while it is cleared or half-typed', () => {
+      expect(isCompleteDateValue('')).toBe(false);
+      expect(isCompleteDateValue('2026-06')).toBe(false);
+      expect(isCompleteDateValue('2026-13-40')).toBe(false);
     });
   });
 

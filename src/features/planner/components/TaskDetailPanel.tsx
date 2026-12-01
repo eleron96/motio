@@ -29,7 +29,7 @@ import { buildTaskReminderUpdate } from '@/shared/domain/taskReminder';
 import { getBrowserTimeZone } from '@/shared/lib/timeZone';
 import { rowNamesByUserId } from '@/features/planner/lib/personRowNames';
 import { formatTaskTimestamps } from '@/features/planner/lib/taskTimestamps';
-import { clampTaskDates } from '@/features/planner/lib/dateUtils';
+import { clampTaskDates, isCompleteDateValue } from '@/features/planner/lib/dateUtils';
 
 const LazyTaskCommentSection = lazyNamed(
   () => import('@/features/planner/components/TaskCommentSection'),
@@ -309,12 +309,15 @@ export const TaskDetailPanel: React.FC = () => {
 
   // Dates must keep end >= start. Moving the start past the end drags the end
   // with it; the end itself can never be set before the start.
+  // A half-typed or cleared date field reports '': the task keeps its date.
   const handleStartDateChange = (value: string) => {
+    if (!isCompleteDateValue(value)) return;
     const { startDate, endDate } = clampTaskDates(value, task.endDate);
     requestTaskUpdate(endDate !== task.endDate ? { startDate, endDate } : { startDate });
   };
 
   const handleEndDateChange = (value: string) => {
+    if (!isCompleteDateValue(value)) return;
     requestTaskUpdate({ endDate: clampTaskDates(task.startDate, value).endDate });
   };
 
