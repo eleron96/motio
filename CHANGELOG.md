@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.88] - 2026-12-01
 ### Fixed
 - Карточка задачи больше не закрывается с ошибкой, если стереть или не до конца набрать дату с клавиатуры: остаётся прежняя дата.
 
