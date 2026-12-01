@@ -752,3 +752,34 @@ describe('TaskDetailPanel unsent comment', () => {
     expect(mocks.plannerState.setSelectedTaskId).toHaveBeenCalledWith(null);
   });
 });
+
+describe('TaskDetailPanel date fields', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.plannerState.selectedTaskId = 'task-1';
+    mocks.plannerState.tasks = [{ ...baseTask, endDate: '2026-02-05' }];
+    mocks.plannerState.fetchTaskSubtasks = vi.fn(async () => ({ subtasks: [] }));
+  });
+
+  it('keeps the dates when a field is cleared or half-typed', async () => {
+    render(<TaskDetailPanel />);
+    await screen.findByDisplayValue('Repeat task');
+
+    // A browser date field reports '' until every part of the date is filled.
+    fireEvent.change(screen.getByLabelText('Start Date'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('End Date'), { target: { value: '' } });
+
+    expect(mocks.plannerState.updateTask).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Start Date')).toHaveValue('2026-02-01');
+    expect(screen.getByLabelText('End Date')).toHaveValue('2026-02-05');
+  });
+
+  it('still writes a whole date', async () => {
+    render(<TaskDetailPanel />);
+    await screen.findByDisplayValue('Repeat task');
+
+    fireEvent.change(screen.getByLabelText('Start Date'), { target: { value: '2026-02-03' } });
+
+    expect(mocks.plannerState.updateTask).toHaveBeenCalledWith('task-1', { startDate: '2026-02-03' }, 'single');
+  });
+});

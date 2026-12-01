@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- The task card no longer breaks with an error when a date is cleared or only partly typed on the keyboard: the previous date stays.
+
 ## [0.10.87] - 2026-11-24
 ### Added
 - In a task's list of assignees, people added without an account carry a “no account” mark.
