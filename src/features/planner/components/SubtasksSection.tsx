@@ -396,52 +396,53 @@ export const SubtasksSection: React.FC<SubtasksSectionProps> = ({
         </div>
       )}
 
-      {!isReadOnly && images && (
-        <SubtaskImageStrip
-          images={draftImages}
-          uploadingCount={images.uploading[SUBTASK_DRAFT_IMAGES_KEY] ?? 0}
-          resolveSrc={images.resolveSrc}
-          canRemove={canAttachImages}
-          onOpen={setLightboxImage}
-          onRemove={(mediaId) => images.remove(null, mediaId)}
-        />
-      )}
-
       {!isReadOnly && (
         <div className="flex items-start gap-2 pt-0.5">
-          <AutoGrowTextarea
-            ref={subtaskInputRef}
-            value={newSubtaskTitle}
-            onChange={(event) => onNewTitleChange(event.target.value)}
-            onPaste={handleImagePaste(null)}
-            onKeyDown={(event) => {
-              // Escape drops the draft (its pictures too); the task panel keeps
-              // that key from closing the whole task while a draft is unsent.
-              if (event.key === 'Escape' && (newSubtaskTitle !== '' || draftImages.length > 0)) {
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <AutoGrowTextarea
+              ref={subtaskInputRef}
+              value={newSubtaskTitle}
+              onChange={(event) => onNewTitleChange(event.target.value)}
+              onPaste={handleImagePaste(null)}
+              onKeyDown={(event) => {
+                // Escape drops the draft (its pictures too); the task panel keeps
+                // that key from closing the whole task while a draft is unsent.
+                if (event.key === 'Escape' && (newSubtaskTitle !== '' || draftImages.length > 0)) {
+                  event.preventDefault();
+                  onNewTitleChange('');
+                  images?.discardDraftImages();
+                  return;
+                }
+                // Enter adds the subtask; Shift+Enter inserts a newline.
+                if (event.key !== 'Enter' || event.shiftKey) return;
                 event.preventDefault();
-                onNewTitleChange('');
-                images?.discardDraftImages();
-                return;
-              }
-              // Enter adds the subtask; Shift+Enter inserts a newline.
-              if (event.key !== 'Enter' || event.shiftKey) return;
-              event.preventDefault();
-              onAdd();
-            }}
-            onBlur={(event) => {
-              // The window itself lost focus (another app, another tab): the
-              // field keeps it, so the draft stays a draft until the user is back.
-              if (event.currentTarget === document.activeElement) return;
-              // Trailing blank lines never reach the saved subtask, so drop them
-              // here instead of leaving the field stretched over empty rows.
-              const trimmed = newSubtaskTitle.trim();
-              if (trimmed !== newSubtaskTitle) onNewTitleChange(trimmed);
-              if (trimmed) onCommitDraft();
-            }}
-            rows={1}
-            placeholder={t`Subtask title`}
-            className="min-h-[36px] flex-1 text-sm"
-          />
+                onAdd();
+              }}
+              onBlur={(event) => {
+                // The window itself lost focus (another app, another tab): the
+                // field keeps it, so the draft stays a draft until the user is back.
+                if (event.currentTarget === document.activeElement) return;
+                // Trailing blank lines never reach the saved subtask, so drop them
+                // here instead of leaving the field stretched over empty rows.
+                const trimmed = newSubtaskTitle.trim();
+                if (trimmed !== newSubtaskTitle) onNewTitleChange(trimmed);
+                if (trimmed) onCommitDraft();
+              }}
+              rows={1}
+              placeholder={t`Subtask title`}
+              className="min-h-[36px] w-full text-sm"
+            />
+            {images && (
+              <SubtaskImageStrip
+                images={draftImages}
+                uploadingCount={images.uploading[SUBTASK_DRAFT_IMAGES_KEY] ?? 0}
+                resolveSrc={images.resolveSrc}
+                canRemove={canAttachImages}
+                onOpen={setLightboxImage}
+                onRemove={(mediaId) => images.remove(null, mediaId)}
+              />
+            )}
+          </div>
           {canAttachImages && (
             <Button
               type="button"

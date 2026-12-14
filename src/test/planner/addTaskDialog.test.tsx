@@ -308,7 +308,7 @@ describe('AddTaskDialog draft subtask pictures', () => {
     });
 
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledWith('workspace-1', shot));
-    expect(await screen.findByRole('button', { name: 'Open image' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Open image' })).toAppearAfter(field);
   });
 
   it('asks for a title instead of silently dropping pictures on an untitled draft', async () => {

@@ -58,8 +58,8 @@ Subtasks are a checklist inside the task.
 - A subtask you were typing is saved on its own when you leave the field or close the
   card. **Esc** throws it away.
 - Tick it when it is done. Drag the **≡** handle to reorder.
-- Each subtask can carry up to 10 pictures — handy for marking up a drawing or a
-  screenshot. Pictures can be added while you are still creating the task.
+- You can attach up to 10 pictures per subtask, even in the new task form. Paste a
+  picture while adding or editing a subtask to see its thumbnail below the text field.
 
 ## Comments
 
