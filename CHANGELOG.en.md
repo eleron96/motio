@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- In project contacts, suggestions fill only the field you are editing. Select a name to fill in the entire contact.
+
 ## [0.10.88] - 2026-12-01
 ### Fixed
 - The task card no longer breaks with an error when a date is cleared or only partly typed on the keyboard: the previous date stays.

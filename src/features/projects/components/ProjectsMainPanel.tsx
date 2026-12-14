@@ -15,7 +15,7 @@ import { Assignee, Customer, CustomerContact, Milestone, Project, ProjectActivit
 import type { RepeatCadence } from '@/shared/domain/repeatSeries';
 import type { TaskScope } from '@/shared/domain/taskScope';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
-import { collectKnownPeople } from '@/features/projects/lib/knownPeople';
+import { collectContactRows } from '@/features/projects/lib/knownPeople';
 import { ProjectCardLayout } from '@/features/projects/components/projectCard/ProjectCardLayout';
 
 type DisplayTaskRow = {
@@ -226,8 +226,8 @@ export const ProjectsMainPanel = ({
   // Workspace-wide reusable people for the add-contact / add-member suggestions.
   // Built from the UNfiltered props on purpose — the whole point is to surface
   // people entered on OTHER projects/customers.
-  const knownPeople = React.useMemo(
-    () => collectKnownPeople(customerContacts ?? [], projectMemberRows ?? []),
+  const contactRows = React.useMemo(
+    () => collectContactRows(customerContacts ?? [], projectMemberRows ?? []),
     [customerContacts, projectMemberRows],
   );
 
@@ -251,7 +251,7 @@ export const ProjectsMainPanel = ({
         onRemoveProjectMember={onRemoveProjectMember}
         onUpdateAssigneeContact={onUpdateAssigneeContact}
         onUpdateExternalMember={onUpdateExternalMember}
-        knownPeople={knownPeople}
+        contactRows={contactRows}
         projectActivity={filteredProjectActivity}
         formatActivityTimestamp={formatActivityTimestamp}
         onAddActivity={(content) => onAddProjectActivity(selectedProject.id, content)}

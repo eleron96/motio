@@ -73,8 +73,10 @@ One directory of the people outside your team: customers' contacts and external 
 members. Search it, or filter by company, tag or role. A contact on several projects is
 listed once; editing them changes them everywhere they appear.
 
-When you add a contact or a team member anywhere, Motio suggests people you have entered
-before, so the same person isn't typed twice.
+On desktop, the project card offers suggestions when you add a customer contact or
+an external team member. Choose a person in **Full name** to fill in their saved
+details. In any other field, choosing a suggestion fills only that field. For example,
+**Company** lists each matching company name once.
 
 Editors and admins change projects, customers and contacts; viewers see them.
 

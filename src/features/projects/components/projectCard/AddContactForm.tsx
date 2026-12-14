@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { t } from '@lingui/macro';
 import { Button } from '@/shared/ui/button';
+import type { ContactDetails } from '@/shared/domain/contactSuggestions';
 import type { KnownPerson } from '@/features/projects/lib/knownPeople';
 import { PersonSuggestField } from './PersonSuggestField';
 
@@ -22,12 +23,7 @@ interface AddContactFormProps {
     tag: string;
   }) => Promise<boolean | void> | boolean | void;
   onCancel: () => void;
-  /**
-   * Previously-entered people to suggest while typing the name, company, role,
-   * tag or email. Empty (the default) makes every field behave exactly like a
-   * plain input.
-   */
-  people?: readonly KnownPerson[];
+  people?: readonly ContactDetails[];
 }
 
 export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel, people }) => {
@@ -58,8 +54,7 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
     }
   };
 
-  // Fill the whole draft from a previously-entered person, whichever field the
-  // suggestion was picked in. Only sets values the person actually has.
+  // A name pick fills only fields the person actually has.
   const applyPerson = (person: KnownPerson) => {
     setName(person.name);
     if (person.role) setRole(person.role);
@@ -87,8 +82,9 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
         placeholder={t`Full name`}
         value={name}
         onChange={setName}
+        field="name"
         onPick={applyPerson}
-        people={people ?? []}
+        people={people}
         autoFocus
         className={FIELD_CLASS}
       />
@@ -96,35 +92,46 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
         placeholder={t`Company`}
         value={company}
         onChange={setCompany}
-        onPick={applyPerson}
-        people={people ?? []}
+        field="company"
+        people={people}
         className={FIELD_CLASS}
       />
       <PersonSuggestField
         placeholder={t`Role / job title`}
         value={role}
         onChange={setRole}
-        onPick={applyPerson}
-        people={people ?? []}
+        field="role"
+        people={people}
         className={FIELD_CLASS}
       />
       <PersonSuggestField
         placeholder={t`Tag`}
         value={tag}
         onChange={setTag}
-        onPick={applyPerson}
-        people={people ?? []}
+        field="tag"
+        openAbove
+        people={people}
         className={FIELD_CLASS}
       />
       <PersonSuggestField
         placeholder="Email"
         value={email}
         onChange={setEmail}
-        onPick={applyPerson}
-        people={people ?? []}
+        field="email"
+        openAbove
+        people={people}
         className={FIELD_CLASS}
       />
-      <Field placeholder={t`Phone`} value={phone} onChange={setPhone} />
+      <PersonSuggestField
+        placeholder={t`Phone`}
+        value={phone}
+        onChange={setPhone}
+        field="phone"
+        type="tel"
+        openAbove
+        people={people}
+        className={FIELD_CLASS}
+      />
       <div className="mt-1 flex justify-end gap-1.5">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
           {t`Cancel`}
@@ -136,22 +143,3 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
     </form>
   );
 };
-
-interface FieldProps {
-  placeholder: string;
-  value: string;
-  onChange: (value: string) => void;
-  type?: string;
-  autoFocus?: boolean;
-}
-
-const Field: React.FC<FieldProps> = ({ placeholder, value, onChange, type, autoFocus }) => (
-  <input
-    type={type ?? 'text'}
-    autoFocus={autoFocus}
-    placeholder={placeholder}
-    value={value}
-    onChange={(event) => onChange(event.target.value)}
-    className={FIELD_CLASS}
-  />
-);

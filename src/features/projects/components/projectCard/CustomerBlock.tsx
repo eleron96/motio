@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { t } from '@lingui/macro';
 import { Building2, Group, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import type { Customer, CustomerContact } from '@/features/planner/types/planner';
-import type { KnownPerson } from '@/features/projects/lib/knownPeople';
+import type { ContactDetails } from '@/shared/domain/contactSuggestions';
 import { buildProjectAccentVars } from '@/features/projects/lib/projectCard/projectAccent';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 import { ContactPopup } from './ContactPopup';
@@ -28,7 +28,7 @@ interface CustomerBlockProps {
     updates: { name?: string; company?: string | null; role?: string | null; email?: string | null; phone?: string | null; tag?: string | null },
   ) => Promise<boolean>;
   /** Previously-entered people to suggest in the add form. Empty = plain input. */
-  people?: readonly KnownPerson[];
+  people?: readonly ContactDetails[];
 }
 
 const buildInitials = (name: string): string => {

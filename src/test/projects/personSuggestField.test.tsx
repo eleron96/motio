@@ -24,6 +24,7 @@ const Harness: React.FC<{ people: readonly KnownPerson[]; onPick: (p: KnownPerso
   const [value, setValue] = React.useState('');
   return (
     <PersonSuggestField
+      field="name"
       value={value}
       onChange={setValue}
       onPick={onPick}

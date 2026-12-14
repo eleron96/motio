@@ -1,43 +1,12 @@
 import type { CustomerContact, ProjectMember } from '@/features/planner/types/planner';
+import { normalizedPhone, type ContactDetails } from '@/shared/domain/contactSuggestions';
 
-/**
- * A person the user has entered somewhere before, collapsed across every place
- * they appear so they can be reused instead of retyped. Derived purely from
- * data already in the store (customer contacts + external project members) —
- * no new table, no migration. A workspace-wide directory built on top of this
- * is a later, opt-in step.
- */
-export interface KnownPerson {
-  name: string;
-  role: string | null;
-  /** The firm/organization used for grouping (company, or the tag as a legacy fallback). */
-  company: string | null;
-  /** Free-form grouping tag (e.g. a discipline: АР/КР/ВИС), shown as a chip. Kept
-   *  separate from `company` so picking a person restores the tag too. */
-  tag: string | null;
-  email: string | null;
-  phone: string | null;
-  /** How many source rows collapsed into this person. Higher = used more often. */
+/** One suggestion per identity, ranked by the number of times it was used. */
+export interface KnownPerson extends ContactDetails {
   usageCount: number;
 }
 
-interface RawPerson {
-  name: string;
-  role: string | null;
-  company: string | null;
-  tag: string | null;
-  email: string | null;
-  phone: string | null;
-}
-
 const normalized = (value: string | null | undefined): string => (value ?? '').trim().toLowerCase();
-
-/**
- * Phone identity ignores formatting: keep digits and a leading `+` only, so
- * «+7 (999) 123-45-67» and «+79991234567» collapse to the same key. Matches the
- * normalization a future server-side directory key will use.
- */
-const normalizedPhone = (value: string | null | undefined): string => (value ?? '').replace(/[^\d+]/g, '');
 
 const cleaned = (value: string | null | undefined): string | null => {
   const trimmed = (value ?? '').trim();
@@ -54,68 +23,61 @@ export const personKey = (person: { name: string; email: string | null; phone: s
   `${normalized(person.name)} ${normalized(person.email)} ${normalizedPhone(person.phone)}`
 );
 
-const dedupKey = (person: RawPerson): string => personKey(person);
-
 /**
- * Collect the reusable people out of the workspace's customer contacts and
- * external project members. Workspace assignees are skipped: their identity is
- * owned by the Members page and they are already reusable everywhere.
+ * Keep every contact's original values for single-field suggestions. The same
+ * person can have different roles or tags on different projects.
  */
-export const collectKnownPeople = (
+export const collectContactRows = (
   customerContacts: readonly CustomerContact[],
   projectMembers: readonly ProjectMember[],
-): KnownPerson[] => {
-  const raws: RawPerson[] = [];
-
+): ContactDetails[] => {
+  const rows: ContactDetails[] = [];
   for (const contact of customerContacts) {
     const name = cleaned(contact.name);
     if (!name) continue;
-    // Symmetric with contactList: the firm (company, or a legacy tag) groups the
-    // person; the free-form tag is a separate chip and is only carried when a
-    // distinct firm exists — otherwise the tag already became the company.
-    const firm = cleaned(contact.company);
-    const disc = cleaned(contact.tag);
-    raws.push({
+    rows.push({
       name,
       role: cleaned(contact.role),
-      company: firm ?? disc,
-      tag: firm ? disc : null,
+      company: cleaned(contact.company),
+      tag: cleaned(contact.tag),
       email: cleaned(contact.email),
       phone: cleaned(contact.phone),
     });
   }
 
   for (const member of projectMembers) {
-    if (member.assigneeId) continue; // workspace member, not an external person
+    if (member.assigneeId) continue;
     const name = cleaned(member.externalName);
     if (!name) continue;
-    const firm = cleaned(member.externalCompany);
-    const disc = cleaned(member.tag);
-    raws.push({
+    rows.push({
       name,
       role: cleaned(member.role),
-      company: firm ?? disc,
-      tag: firm ? disc : null,
+      company: cleaned(member.externalCompany),
+      tag: cleaned(member.tag),
       email: cleaned(member.externalEmail),
       phone: cleaned(member.externalPhone),
     });
   }
+  return rows;
+};
 
+/** Only the full-name field reuses a person and applies the legacy firm-in-tag fallback. */
+export const mergeKnownPeople = (rows: readonly ContactDetails[]): KnownPerson[] => {
   const byKey = new Map<string, KnownPerson>();
-  for (const raw of raws) {
-    const key = dedupKey(raw);
+  for (const row of rows) {
+    const key = personKey(row);
+    const company = row.company ?? row.tag;
+    const tag = row.company ? row.tag : null;
     const existing = byKey.get(key);
     if (existing) {
       existing.usageCount += 1;
-      // Fill gaps from later rows so the merged suggestion is as complete as
-      // possible, but never overwrite a value we already have.
-      existing.role = existing.role ?? raw.role;
-      existing.company = existing.company ?? raw.company;
-      existing.tag = existing.tag ?? raw.tag;
-      existing.email = existing.email ?? raw.email;
-      existing.phone = existing.phone ?? raw.phone;
+      existing.role ??= row.role;
+      existing.company ??= company;
+      existing.tag ??= tag;
+      existing.email ??= row.email;
+      existing.phone ??= row.phone;
     } else {
-      byKey.set(key, { ...raw, usageCount: 1 });
+      byKey.set(key, { ...row, company, tag, usageCount: 1 });
     }
   }
 
@@ -124,13 +86,7 @@ export const collectKnownPeople = (
   ));
 };
 
-/**
- * Filter known people by a free-text query over name / company / tag / role /
- * email, preserving the ranking from `collectKnownPeople`. Every field the add
- * forms offer suggestions in takes part, so typing a firm, a discipline tag or
- * a job title finds the person just like typing their name. Empty query
- * returns all.
- */
+/** The full-name field also finds people by company, tag, role or email. */
 export const matchKnownPeople = (
   people: readonly KnownPerson[],
   query: string,

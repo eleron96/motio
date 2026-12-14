@@ -43,46 +43,56 @@ describe('AddContactForm — people suggestions', () => {
     }));
   });
 
-  it('reverse-search: picking from the email field fills the name and the rest', async () => {
+  it.each([
+    ['Company', 'стр', 'company', 'СтройГрупп'],
+    ['Role / job title', 'АРХ', 'role', 'Архитектор'],
+    ['Tag', 'ар', 'tag', 'АР'],
+    ['Email', 'an', 'email', 'anna@stroy.example'],
+    ['Phone', '79', 'phone', '+7900'],
+  ])('selecting a %s suggestion changes only that field', async (placeholder, query, field, value) => {
     const onSave = vi.fn().mockResolvedValue(true);
     render(<AddContactForm onSave={onSave} onCancel={vi.fn()} people={people} />);
+    const draft = { name: 'Вера', company: 'Север', role: 'Инженер', tag: 'КР', email: 'v@north.example', phone: '+7123' };
+    const fill = (label: string, text: string) => {
+      fireEvent.change(screen.getByPlaceholderText(label), { target: { value: text } });
+    };
+    fill('Full name', draft.name);
+    fill('Company', draft.company);
+    fill('Role / job title', draft.role);
+    fill('Tag', draft.tag);
+    fill('Email', draft.email);
+    fill('Phone', draft.phone);
 
-    // Type into the Email field, not the name field.
-    const emailInput = screen.getByPlaceholderText('Email');
-    fireEvent.focus(emailInput);
-    fireEvent.change(emailInput, { target: { value: 'an' } });
-    fireEvent.mouseDown(screen.getByText('Анна Смирнова'));
+    fill(placeholder, query);
+    const option = screen.getByRole('option');
+    expect(option.textContent).toBe(value);
+    fireEvent.mouseDown(option);
 
-    expect((screen.getByPlaceholderText('Full name') as HTMLInputElement).value).toBe('Анна Смирнова');
-    expect((screen.getByPlaceholderText('Company') as HTMLInputElement).value).toBe('СтройГрупп');
-    expect((emailInput as HTMLInputElement).value).toBe('anna@stroy.example');
-
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
-      name: 'Анна Смирнова',
-      email: 'anna@stroy.example',
-      company: 'СтройГрупп',
-    })));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ ...draft, [field]: value }));
   });
 
-  it('finds a person by their tag or role, not just by name', () => {
-    render(<AddContactForm onSave={vi.fn()} onCancel={vi.fn()} people={people} />);
-
-    const tagInput = screen.getByPlaceholderText('Tag');
-    fireEvent.focus(tagInput);
-    fireEvent.change(tagInput, { target: { value: 'АР' } });
-    fireEvent.mouseDown(screen.getByText('Анна Смирнова'));
-    expect((screen.getByPlaceholderText('Full name') as HTMLInputElement).value).toBe('Анна Смирнова');
-
-    cleanup();
-    render(<AddContactForm onSave={vi.fn()} onCancel={vi.fn()} people={people} />);
-
-    const roleInput = screen.getByPlaceholderText('Role / job title');
-    fireEvent.focus(roleInput);
-    fireEvent.change(roleInput, { target: { value: 'архит' } });
-    fireEvent.mouseDown(screen.getByText('Анна Смирнова'));
-    expect((screen.getByPlaceholderText('Full name') as HTMLInputElement).value).toBe('Анна Смирнова');
-    expect((screen.getByPlaceholderText('Company') as HTMLInputElement).value).toBe('СтройГрупп');
+  it('navigates only matching values with the keyboard without submitting or cancelling', () => {
+    const onSave = vi.fn();
+    const onCancel = vi.fn();
+    const source = [...people, { ...people[0], name: 'Вера', role: 'Главный архитектор' }];
+    render(<AddContactForm onSave={onSave} onCancel={onCancel} people={source} />);
+    fireEvent.change(screen.getByPlaceholderText('Full name'), { target: { value: 'Борис' } });
+    const role = screen.getByPlaceholderText('Role / job title');
+    fireEvent.change(role, { target: { value: 'Анна' } });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    fireEvent.change(role, { target: { value: 'арх' } });
+    fireEvent.keyDown(role, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onCancel).not.toHaveBeenCalled();
+    fireEvent.change(role, { target: { value: 'архи' } });
+    fireEvent.keyDown(role, { key: 'ArrowDown' });
+    fireEvent.keyDown(role, { key: 'Enter' });
+    expect(role).toHaveValue('Главный архитектор');
+    expect(screen.getByPlaceholderText('Full name')).toHaveValue('Борис');
+    expect(screen.getByPlaceholderText('Company')).toHaveValue('');
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('behaves like a plain form when no people are given', async () => {

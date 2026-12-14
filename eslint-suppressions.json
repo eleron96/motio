@@ -93,11 +93,6 @@
       "count": 1
     }
   },
-  "src/features/projects/components/projectCard/PersonSuggestField.tsx": {
-    "jsx-a11y/role-has-required-aria-props": {
-      "count": 1
-    }
-  },
   "src/features/workspace/components/WorkspaceWorkflowSettings.tsx": {
     "jsx-a11y/label-has-associated-control": {
       "count": 2
