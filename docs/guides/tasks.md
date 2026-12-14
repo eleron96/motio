@@ -58,8 +58,8 @@ Subtasks are a checklist inside the task.
 - A subtask you were typing is saved on its own when you leave the field or close the
   card. **Esc** throws it away.
 - Tick it when it is done. Drag the **≡** handle to reorder.
-- Each subtask can carry up to 10 pictures — handy for marking up a drawing or a
-  screenshot. Pictures can be added while you are still creating the task.
+- You can attach up to 10 pictures per subtask, even in the new task form. Paste a
+  picture while adding or editing a subtask to see its thumbnail below the text field.
 
 ## Comments
 
@@ -83,19 +83,22 @@ motio.nikog.net; on a company server the administrator decides.
 
 ## Reminders
 
-**Reminder** tells the task's assignees that it is about to start. Choose when:
-**On the start day**, **1 day before**, **2 days before** or **1 week before**. At 9:00
-in the morning of that day — each person's own morning — every assignee gets a
-notification in the [bell](./notifications.md#the-bell) and, if they have it switched on,
-a [push](./notifications.md#push-notifications).
+When creating or editing a task, choose a day under **Reminder** (**On the start day**,
+**1 day before**, **2 days before** or **1 week before**). Then set the hour and minute
+in **Reminder time**. The default is 09:00. If it's already noon and the task starts
+today, you can still choose **On the start day** and set the time to 14:30.
+
+Each assignee gets a notification at the chosen time in their own time zone. It
+appears in the [bell](./notifications.md#the-bell) and, if enabled, as a
+[push notification](./notifications.md#push-notifications).
 
 - The reminder counts from the task's first day. Move the task and the reminder moves
   with it.
 - It goes to the assignees who have a Motio account, whoever set it. A task with nobody
   on it reminds nobody.
 - A task in a status that counts as done or cancelled is not reminded about.
-- A moment that has already passed cannot be chosen, and a reminder that is more than
-  three hours late is not sent.
+- Choose a time that is still ahead. Motio skips reminders that are three hours or
+  more overdue. Each person gets at most one reminder per task in 12 hours.
 - In a repeating series a reminder is a change like any other: Motio asks whether it
   applies to this repeat, this and following, or all of them.
 

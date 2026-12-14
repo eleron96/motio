@@ -88,8 +88,8 @@ export const createProfileActions = (
       .getState()
       .setAccentFromProfile((data?.preferences ?? null) as Record<string, unknown> | null);
 
-    // Task reminders arrive at 09:00 on the person's own clock (migration
-    // 0190), so the profile follows the time zone of the browser in use.
+    // Task reminders use each recipient's local time, so the profile follows
+    // the time zone of the browser in use.
     const browserTimeZone = getBrowserTimeZone();
     if (browserTimeZone && browserTimeZone !== data?.time_zone && !isDemoRoute()) {
       void supabase

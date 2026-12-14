@@ -101,12 +101,17 @@ The notification bell reads through the `inbox_list` database function (migratio
 0166, one PostgREST call); `notifications` only changes them (read, unread,
 delete).
 
-Task reminders (migration 0190) need no function of their own: a task stores "N days
-before the start" (`tasks.reminder_days_before`), and every minute backup-service calls
-`fire_task_reminders()`, which writes a `task_reminder` notification for each assignee
-whose clock shows 09:00–12:00 of the reminder day (`profiles.time_zone`, written by the
-client on load; the zone saved with the reminder stands in until then). The push flush
-that follows delivers them like any other notification.
+Task reminders (migrations 0190 and 0193) use `tasks.reminder_days_before` to count
+back from the start date. A null value disables the reminder. For enabled reminders,
+`tasks.reminder_time_minutes` sets the local time in minutes after midnight (0–1439).
+A null time defaults to 09:00, including for existing reminders.
+
+Every minute, backup-service calls `fire_task_reminders()` before sending queued push
+notifications. The function uses the assignee's `profiles.time_zone`, falling back to
+`tasks.reminder_time_zone` and then UTC. It writes a `task_reminder` notification when
+the chosen time arrives, at most once per assignee per task in 12 hours. If the job
+runs late, it catches up on reminders less than three hours overdue and skips those
+scheduled after their due time.
 
 ### `api`
 

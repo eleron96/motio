@@ -183,8 +183,8 @@ export const renderNotificationPush = (
       body = actor ? copy.updatedBy(actor, title) : copy.updated(title);
       break;
     case "task_reminder": {
-      // The reminder fired at 09:00 of the recipient's day, so "days before"
-      // is exactly how far the start is for them: 0 = today, 1 = tomorrow.
+      // The server counts from the recipient's local day at delivery, including
+      // reminders that were due just before midnight and arrived after it.
       const date = formatPushDate(locale, input.taskStartDate);
       heading = copy.reminderHeading;
       if (input.reminderDaysBefore === 0) body = copy.reminderToday(title);

@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { Task } from '@/features/planner/types/planner';
 import { supabase } from '@/shared/lib/supabaseClient';
 import { isAbortError, withAbortSignal } from '@/shared/lib/latestAsyncRequest';
+import { TASK_LIST_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow, type TaskMappedRow } from '@/shared/domain/taskRowMapper';
 import type { PastTaskSort, TaskScope } from '@/shared/domain/taskScope';
 
@@ -44,21 +45,7 @@ export const fetchAssigneeTasks = async ({
   const offset = (pageIndex - 1) * pageSize;
   let query = supabase
     .from('tasks')
-    .select([
-      'id',
-      'title',
-      'project_id',
-      'assignee_id',
-      'assignee_ids',
-      'start_date',
-      'end_date',
-      'status_id',
-      'type_id',
-      'priority',
-      'tag_ids',
-      'description',
-      'repeat_id',
-    ].join(','), { count: 'exact' })
+    .select(TASK_LIST_COLUMNS, { count: 'exact' })
     .eq('workspace_id', workspaceId)
     .or(`assignee_id.eq.${assigneeId},assignee_ids.cs.{${assigneeId}}`);
 

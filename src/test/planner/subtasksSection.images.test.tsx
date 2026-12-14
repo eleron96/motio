@@ -23,7 +23,7 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 
 import { SubtasksSection } from '@/features/planner/components/SubtasksSection';
-import { SubtaskImagesController } from '@/features/planner/hooks/useSubtaskImages';
+import { SUBTASK_DRAFT_IMAGES_KEY, type SubtaskImagesController } from '@/features/planner/hooks/useSubtaskImages';
 import { TaskSubtask } from '@/features/planner/types/planner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog';
 import { resetScreenLayers } from '@/shared/ui/layers';
@@ -134,12 +134,22 @@ describe('SubtasksSection pictures', () => {
     expect(await screen.findByTestId('image-lightbox')).toBeInTheDocument();
   });
 
-  it('a screenshot pasted into the new-subtask field goes to the draft', () => {
+  it('shows the upload and pasted picture below the new title, separate from the previous subtask', () => {
     const images = makeImages();
-    render(<Harness images={images} />);
+    const { rerender } = render(<Harness images={images} />);
+    const field = screen.getByPlaceholderText('Subtask title');
     const shot = new File(['x'], 'shot.png', { type: 'image/png' });
-    fireEvent.paste(screen.getByPlaceholderText('Subtask title'), { clipboardData: screenshotClipboard(shot) });
+    fireEvent.paste(field, { clipboardData: screenshotClipboard(shot) });
     expect(images.attach).toHaveBeenCalledWith(null, [shot]);
+
+    rerender(<Harness images={{ ...images, uploading: { [SUBTASK_DRAFT_IMAGES_KEY]: 1 } }} />);
+    expect(screen.getByRole('status', { name: 'Uploading image...' })).toAppearAfter(field);
+
+    rerender(<Harness images={{ ...images, draftImages: [{ id: 'd1', token: 't' }] }} />);
+    const [existing, draft] = screen.getAllByRole('img');
+    expect(existing).toAppearBefore(field);
+    expect(draft).toHaveAttribute('src', expect.stringContaining('/task-media/d1?'));
+    expect(draft).toAppearAfter(field);
   });
 
   it('a screenshot pasted while editing a subtask goes onto that subtask', async () => {
@@ -148,8 +158,10 @@ describe('SubtasksSection pictures', () => {
     render(<Harness images={images} />);
     await user.click(screen.getByRole('button', { name: 'Photo of the crack' }));
     const shot = new File(['x'], 'shot.png', { type: 'image/png' });
-    fireEvent.paste(screen.getByDisplayValue('Photo of the crack'), { clipboardData: screenshotClipboard(shot) });
+    const field = screen.getByDisplayValue('Photo of the crack');
+    fireEvent.paste(field, { clipboardData: screenshotClipboard(shot) });
     expect(images.attach).toHaveBeenCalledWith('subtask-1', [shot]);
+    expect(screen.getByRole('img')).toAppearAfter(field);
   });
 
   it('the picture button attaches picked files to the draft', () => {

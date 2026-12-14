@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { collectKnownPeople, matchKnownPeople } from '@/features/projects/lib/knownPeople';
+import { collectContactRows, matchKnownPeople, mergeKnownPeople } from '@/features/projects/lib/knownPeople';
 import type { CustomerContact, ProjectMember } from '@/features/planner/types/planner';
+import { matchContactValues } from '@/shared/domain/contactSuggestions';
 
 const contact = (over: Partial<CustomerContact>): CustomerContact => ({
   id: over.id ?? 'c1',
@@ -28,7 +29,23 @@ const member = (over: Partial<ProjectMember>): ProjectMember => ({
   externalPhone: over.externalPhone ?? null,
 });
 
-describe('collectKnownPeople', () => {
+const collectKnownPeople = (contacts: CustomerContact[], members: ProjectMember[]) =>
+  mergeKnownPeople(collectContactRows(contacts, members));
+
+describe('collectContactRows', () => {
+  it('keeps separate roles and tags for the same person, even without a company', () => {
+    const rows = collectContactRows(
+      [contact({ name: 'Анна', role: 'Инженер', tag: 'Сети' })],
+      [member({ externalName: 'Анна', role: 'Главный инженер', tag: 'Сервис' })],
+    );
+    expect(mergeKnownPeople(rows)).toHaveLength(1);
+    expect(matchContactValues(rows, 'role', 'инж', 6)).toEqual(['Инженер', 'Главный инженер']);
+    expect(matchContactValues(rows, 'tag', 'се', 6)).toEqual(['Сети', 'Сервис']);
+    expect(matchContactValues(rows, 'company', 'се', 6)).toEqual([]);
+  });
+});
+
+describe('mergeKnownPeople', () => {
   it('pulls people from customer contacts and external project members', () => {
     const people = collectKnownPeople(
       [contact({ id: 'c1', name: 'Анна', email: 'anna@a.example', tag: 'АйБиМ' })],

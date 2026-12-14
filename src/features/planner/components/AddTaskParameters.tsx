@@ -51,8 +51,8 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
     setTypeId,
     priority,
     setPriority,
-    reminderDaysBefore,
-    setReminderDaysBefore,
+    reminder,
+    setReminder,
     startDate,
     endDate,
     setEndDate,
@@ -265,10 +265,10 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
       </div>
 
       <TaskReminderField
-        value={reminderDaysBefore}
-        onChange={(daysBefore) => {
+        value={reminder}
+        onChange={(next) => {
           markChanged();
-          setReminderDaysBefore(daysBefore);
+          setReminder(next);
         }}
         startDate={startDate}
         assigneeCount={assigneeIds.length}

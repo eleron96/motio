@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import { supabase } from '@/shared/lib/supabaseClient';
+import { TASK_LIST_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow, type TaskMappedRow } from '@/shared/domain/taskRowMapper';
 import type { Task } from '@/features/planner/types/planner';
 
@@ -18,21 +19,7 @@ export const fetchUrgentTasks = async ({
 
   let query = supabase
     .from('tasks')
-    .select([
-      'id',
-      'title',
-      'project_id',
-      'assignee_id',
-      'assignee_ids',
-      'start_date',
-      'end_date',
-      'status_id',
-      'type_id',
-      'priority',
-      'tag_ids',
-      'description',
-      'repeat_id',
-    ].join(','))
+    .select(TASK_LIST_COLUMNS)
     .eq('workspace_id', workspaceId)
     .or(`assignee_id.eq.${assigneeId},assignee_ids.cs.{${assigneeId}}`)
     .lte('end_date', today)

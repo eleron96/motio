@@ -1,31 +1,8 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { TASK_CACHE_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow, type TaskMappedRow } from '@/shared/domain/taskRowMapper';
 import type { TaskBoardScope } from '@/shared/domain/taskLoadScopes';
 import type { Task } from '@/features/planner/types/planner';
-
-// Same columns as the timeline window load: the board shares the task cache,
-// so its rows must be interchangeable with window rows (no description here
-// either — the task panel fetches it on open).
-const BOARD_TASK_COLUMNS = [
-  'id',
-  'workspace_id',
-  'title',
-  'project_id',
-  'assignee_id',
-  'assignee_ids',
-  'start_date',
-  'end_date',
-  'status_id',
-  'type_id',
-  'priority',
-  'tag_ids',
-  'repeat_id',
-  'repeat_ends',
-  'reminder_days_before',
-  'reminder_time_zone',
-  'created_at',
-  'updated_at',
-].join(',');
 
 export type BoardTasksResult = { data: Task[] } | { error: string };
 
@@ -39,13 +16,13 @@ export const fetchBoardTasks = async (scope: TaskBoardScope): Promise<BoardTasks
   const openQuery = scope.openStatusIds.length > 0
     ? supabase
         .from('tasks')
-        .select(BOARD_TASK_COLUMNS)
+        .select(TASK_CACHE_COLUMNS)
         .eq('workspace_id', scope.workspaceId)
         .in('status_id', scope.openStatusIds)
     : Promise.resolve({ data: [] as unknown[], error: null });
   const recentQuery = supabase
     .from('tasks')
-    .select(BOARD_TASK_COLUMNS)
+    .select(TASK_CACHE_COLUMNS)
     .eq('workspace_id', scope.workspaceId)
     .gte('updated_at', scope.recentlySince);
 
@@ -97,7 +74,7 @@ export const fetchTaskDeltaSince = async (
 ): Promise<BoardTasksResult> => {
   const { data, error } = await supabase
     .from('tasks')
-    .select(BOARD_TASK_COLUMNS)
+    .select(TASK_CACHE_COLUMNS)
     .eq('workspace_id', workspaceId)
     .gt('updated_at', since)
     .order('updated_at', { ascending: true })

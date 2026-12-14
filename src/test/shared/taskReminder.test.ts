@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   TASK_REMINDER_DAY_OPTIONS,
   buildTaskReminderUpdate,
+  getTaskReminder,
   getTaskReminderDate,
   isTaskReminderPast,
   normalizeReminderDaysBefore,
+  normalizeReminderTimeMinutes,
 } from '@/shared/domain/taskReminder';
 import { mapTaskRow } from '@/shared/domain/taskRowMapper';
 import { mapTaskUpdates } from '@/features/planner/store/plannerStore.helpers';
@@ -22,12 +24,15 @@ describe('task reminder', () => {
     expect(getTaskReminderDate('2027-01-01', 2)).toBe('2026-12-30');
   });
 
-  it('is past once 9:00 of the reminder day has come', () => {
+  it('defaults to 09:00 and uses the exact minute when specified', () => {
     const at = (hours: number, minutes: number) => new Date(2026, 10, 24, hours, minutes);
     // Reminder day is 24 November (one day before the 25th).
     expect(isTaskReminderPast('2026-11-25', 1, at(8, 59))).toBe(false);
     expect(isTaskReminderPast('2026-11-25', 1, at(9, 0))).toBe(true);
     expect(isTaskReminderPast('2026-11-25', 1, at(15, 0))).toBe(true);
+    expect(isTaskReminderPast('2026-11-25', 1, at(14, 29), 870)).toBe(false);
+    expect(isTaskReminderPast('2026-11-25', 1, at(14, 30), 870)).toBe(true);
+    expect(isTaskReminderPast('2026-11-25', 1, at(0, 0), 0)).toBe(true);
     // The same morning is still ahead of a reminder on the start day itself.
     expect(isTaskReminderPast('2026-11-25', 0, at(15, 0))).toBe(false);
     // A week before was long ago.
@@ -46,14 +51,32 @@ describe('task reminder', () => {
     expect(normalizeReminderDaysBefore(undefined)).toBeNull();
   });
 
-  it('stores the time zone together with the reminder and clears both together', () => {
-    expect(buildTaskReminderUpdate(1, 'Europe/Berlin')).toEqual({
+  it('accepts only whole minutes from midnight through 23:59', () => {
+    expect(normalizeReminderTimeMinutes(0)).toBe(0);
+    expect(normalizeReminderTimeMinutes(1439)).toBe(1439);
+    for (const invalid of [-1, 1440, 0.1, '09:00', NaN, null, undefined]) {
+      expect(normalizeReminderTimeMinutes(invalid)).toBeNull();
+    }
+  });
+
+  it('defaults legacy reminders to 09:00 without enabling reminders or replacing midnight', () => {
+    expect(getTaskReminder({ reminderTimeMinutes: 900 })).toBeNull();
+    expect(getTaskReminder({ reminderDaysBefore: 0 })).toEqual({ daysBefore: 0, timeMinutes: 540 });
+    expect(getTaskReminder({ reminderDaysBefore: 1, reminderTimeMinutes: 0 })).toEqual({ daysBefore: 1, timeMinutes: 0 });
+  });
+
+  it('stores the day, time and time zone together and clears all three together', () => {
+    expect(buildTaskReminderUpdate({ daysBefore: 1, timeMinutes: 870 }, 'Europe/Berlin')).toEqual({
       reminderDaysBefore: 1,
+      reminderTimeMinutes: 870,
       reminderTimeZone: 'Europe/Berlin',
     });
-    expect(buildTaskReminderUpdate(0, null)).toEqual({ reminderDaysBefore: 0, reminderTimeZone: null });
+    expect(buildTaskReminderUpdate({ daysBefore: 0, timeMinutes: 0 }, null)).toEqual({
+      reminderDaysBefore: 0, reminderTimeMinutes: 0, reminderTimeZone: null,
+    });
     expect(buildTaskReminderUpdate(null, 'Europe/Berlin')).toEqual({
       reminderDaysBefore: null,
+      reminderTimeMinutes: null,
       reminderTimeZone: null,
     });
   });
@@ -90,12 +113,14 @@ describe('task reminder in the task row', () => {
 
   it('writes the reminder columns only when the update names them', () => {
     expect(mapTaskUpdates({ title: 'Renamed' })).toEqual({ title: 'Renamed' });
-    expect(mapTaskUpdates(buildTaskReminderUpdate(1, 'Europe/Berlin'))).toEqual({
+    expect(mapTaskUpdates(buildTaskReminderUpdate({ daysBefore: 1, timeMinutes: 0 }, 'Europe/Berlin'))).toEqual({
       reminder_days_before: 1,
+      reminder_time_minutes: 0,
       reminder_time_zone: 'Europe/Berlin',
     });
     expect(mapTaskUpdates(buildTaskReminderUpdate(null, 'Europe/Berlin'))).toEqual({
       reminder_days_before: null,
+      reminder_time_minutes: null,
       reminder_time_zone: null,
     });
   });

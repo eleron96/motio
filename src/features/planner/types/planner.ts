@@ -30,7 +30,9 @@ export interface Task {
    * `shared/domain/taskReminder.ts`.
    */
   reminderDaysBefore?: number | null;
-  /** IANA time zone of whoever set the reminder; written together with it. */
+  /** Minutes after midnight on each recipient's clock. Null/undefined defaults to 09:00. */
+  reminderTimeMinutes?: number | null;
+  /** IANA time zone of whoever set the reminder, used if the recipient's zone is unknown. */
   reminderTimeZone?: string | null;
   /** ISO timestamps; optional because older fixtures/partial fetches may omit them. */
   createdAt?: string;

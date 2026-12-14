@@ -40,6 +40,7 @@ describe('taskRowMapper', () => {
       repeatId: null,
       repeatEnds: null,
       reminderDaysBefore: null,
+      reminderTimeMinutes: null,
       reminderTimeZone: null,
     });
   });

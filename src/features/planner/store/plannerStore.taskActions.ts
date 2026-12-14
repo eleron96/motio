@@ -81,6 +81,7 @@ export const createTaskActions = (
         description: task.description,
         repeat_id: task.repeatId,
         reminder_days_before: task.reminderDaysBefore ?? null,
+        reminder_time_minutes: task.reminderTimeMinutes ?? null,
         reminder_time_zone: task.reminderTimeZone ?? null,
       })
       .select('*')
@@ -438,6 +439,7 @@ export const createTaskActions = (
       description: task.description ?? null,
       repeatId: null,
       reminderDaysBefore: task.reminderDaysBefore ?? null,
+      reminderTimeMinutes: task.reminderTimeMinutes ?? null,
       reminderTimeZone: task.reminderTimeZone ?? null,
     });
     if (!duplicate) get().reportTaskWriteFailure('save', 'duplicateTask', null);

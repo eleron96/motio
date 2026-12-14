@@ -275,26 +275,29 @@ describe('TaskDetailPanel on mobile', () => {
     // The zone of whoever sets the reminder is saved with it.
     expect(mocks.plannerState.updateTask).toHaveBeenCalledWith(
       'task-1',
-      { reminderDaysBefore: 1, reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      { reminderDaysBefore: 1, reminderTimeMinutes: 540, reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
       'single',
     );
   });
 
-  it('asks which repeats a reminder applies to when the task is part of a series', () => {
+  it('asks which repeats the new reminder time applies to once editing is complete', () => {
     mocks.plannerState.tasks = [
-      { ...baseTask, repeatId: 'repeat-1', startDate: '2099-01-10', endDate: '2099-01-10' },
+      { ...baseTask, repeatId: 'repeat-1', startDate: '2099-01-10', endDate: '2099-01-10', reminderDaysBefore: 0 },
       { ...baseTask, id: 'task-2', repeatId: 'repeat-1', startDate: '2099-01-17', endDate: '2099-01-17' },
     ];
     render(<TaskDetailPanel />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reminder' }));
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Reminder' })).getByText('On the start day'));
+    const time = screen.getByLabelText('Reminder time');
+    expect(time).toHaveValue('09:00');
+    fireEvent.change(time, { target: { value: '16:25' } });
+    expect(screen.queryByTestId('apply-following')).not.toBeInTheDocument();
+    fireEvent.blur(time);
 
     expect(mocks.plannerState.updateTask).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('apply-following'));
     expect(mocks.plannerState.updateTask).toHaveBeenCalledWith(
       'task-1',
-      { reminderDaysBefore: 0, reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      { reminderDaysBefore: 0, reminderTimeMinutes: 985, reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
       'following',
     );
   });

@@ -12,7 +12,7 @@ import {
 import { PersonAvatar } from '@/shared/components/PersonAvatar';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 import type { Assignee, ProjectMember } from '@/features/planner/types/planner';
-import type { KnownPerson } from '@/features/projects/lib/knownPeople';
+import type { ContactDetails } from '@/shared/domain/contactSuggestions';
 import {
   availableAssigneesForTeam,
   buildInitials,
@@ -28,6 +28,7 @@ import { PersonSuggestField } from './PersonSuggestField';
 import { ContactPopup, type ContactPopupTarget } from './ContactPopup';
 import { MobileContactSheet } from './MobileContactSheet';
 
+const ADD_FIELD_CLASS = 'rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary';
 const UNTAGGED_LABEL_PROVIDER = () => t`No company`;
 // Persist the "group team by tag" toggle so it survives tab/project switches
 // (the project panel unmounts on navigation, which used to reset this state).
@@ -50,7 +51,7 @@ interface TeamBlockProps {
     >>,
   ) => Promise<boolean>;
   /** Previously-entered people to suggest when adding an external member. Empty = plain input. */
-  people?: readonly KnownPerson[];
+  people?: readonly ContactDetails[];
 }
 
 export type AddMemberInput =
@@ -425,7 +426,7 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
                   <select
                     value={addAssigneeId ?? ''}
                     onChange={(e) => setAddAssigneeId(e.target.value || null)}
-                    className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                    className={ADD_FIELD_CLASS}
                   >
                     <option value="">{t`— pick member —`}</option>
                     {availableForAdd.map((a) => (
@@ -438,55 +439,60 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
                       placeholder={t`Full name`}
                       value={addExternalName}
                       onChange={setAddExternalName}
+                      field="name"
                       onPick={fillExternalFromPerson}
-                      people={people ?? []}
-                      className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                      people={people}
+                      className={ADD_FIELD_CLASS}
                       autoFocus
                     />
                     <PersonSuggestField
                       placeholder={t`Company`}
                       value={addExternalCompany}
                       onChange={setAddExternalCompany}
-                      onPick={fillExternalFromPerson}
-                      people={people ?? []}
-                      className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                      field="company"
+                      people={people}
+                      className={ADD_FIELD_CLASS}
                     />
                   </>
                 )}
-                {/* Role and tag suggest people too, but only for an external
-                    member: a pick fills the external draft, which a workspace
-                    member has no use for. */}
                 <PersonSuggestField
                   placeholder={t`Role / job title`}
                   value={addRole}
                   onChange={setAddRole}
-                  onPick={fillExternalFromPerson}
-                  people={addKind === 'external' ? (people ?? []) : []}
-                  className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                  field="role"
+                  people={addKind === 'external' ? people : undefined}
+                  className={ADD_FIELD_CLASS}
                 />
                 <PersonSuggestField
                   placeholder={t`Company / contractor`}
                   value={addTag}
                   onChange={setAddTag}
-                  onPick={fillExternalFromPerson}
-                  people={addKind === 'external' ? (people ?? []) : []}
-                  className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                  field="tag"
+                  openAbove
+                  people={addKind === 'external' ? people : undefined}
+                  className={ADD_FIELD_CLASS}
                 />
                 {addKind === 'external' && (
                   <>
-                    <input
+                    <PersonSuggestField
+                      field="email"
                       type="email"
+                      openAbove
+                      people={people}
                       placeholder="Email"
                       value={addExternalEmail}
-                      onChange={(e) => setAddExternalEmail(e.target.value)}
-                      className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                      onChange={setAddExternalEmail}
+                      className={ADD_FIELD_CLASS}
                     />
-                    <input
-                      type="text"
+                    <PersonSuggestField
+                      field="phone"
+                      type="tel"
+                      openAbove
+                      people={people}
                       placeholder={t`Phone`}
                       value={addExternalPhone}
-                      onChange={(e) => setAddExternalPhone(e.target.value)}
-                      className="rounded-md border border-border bg-card px-2 py-1.5 text-[12px] outline-none focus:border-primary"
+                      onChange={setAddExternalPhone}
+                      className={ADD_FIELD_CLASS}
                     />
                   </>
                 )}

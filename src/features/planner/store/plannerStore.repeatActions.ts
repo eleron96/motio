@@ -144,6 +144,7 @@ export const createRepeatActions = (
       repeat_id: string;
       repeat_ends: string;
       reminder_days_before: number | null;
+      reminder_time_minutes: number | null;
       reminder_time_zone: string | null;
     };
 
@@ -178,6 +179,7 @@ export const createRepeatActions = (
         repeat_ends: options.ends,
         // Every occurrence reminds the same way as the task it repeats.
         reminder_days_before: task.reminderDaysBefore ?? null,
+        reminder_time_minutes: task.reminderTimeMinutes ?? null,
         reminder_time_zone: task.reminderTimeZone ?? null,
       });
     }

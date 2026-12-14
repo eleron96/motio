@@ -1086,8 +1086,8 @@ msgid "Assignees"
 msgstr "Исполнители"
 
 #: src/features/planner/components/TaskReminderField.tsx
-msgid "Assignees get a notification on {dateLabel} at 9:00 AM."
-msgstr "Исполнители получат уведомление {dateLabel} в 9:00."
+msgid "Assignees get a notification on {dateLabel} at {timeLabel} in their time zone."
+msgstr "Исполнители получат уведомление {dateLabel} в {timeLabel} по своему местному времени."
 
 #: src/features/admin/components/AdminAnnouncementForm.tsx
 #: src/features/admin/components/AnnouncementFields.tsx
@@ -6196,6 +6196,10 @@ msgstr "Описание релиза"
 msgid "Reminder"
 msgstr "Напоминание"
 
+#: src/features/planner/components/TaskReminderField.tsx
+msgid "Reminder time"
+msgstr "Время напоминания"
+
 #: src/features/auth/lib/inboxLabels.ts
 msgid "Reminder: started on {dateLabel}"
 msgstr "Напоминание: началась {dateLabel}"
@@ -7966,8 +7970,8 @@ msgid "This task has been deleted."
 msgstr "Эта задача была удалена."
 
 #: src/features/planner/components/TaskReminderField.tsx
-msgid "This time has already passed, so no reminder will be sent."
-msgstr "Это время уже прошло — напоминание не придёт."
+msgid "This time has already passed in your time zone. Choose a later time or day."
+msgstr "В вашем часовом поясе это время уже прошло. Выберите более позднее время или другой день."
 
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "this week"

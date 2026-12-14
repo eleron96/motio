@@ -17,7 +17,7 @@ import {
   resolveAddTaskProjectValue,
   resolveRepeatValidationMessage,
 } from '@/features/planner/lib/taskFormRules';
-import { buildTaskReminderUpdate } from '@/shared/domain/taskReminder';
+import { buildTaskReminderUpdate, type TaskReminder } from '@/shared/domain/taskReminder';
 import { getBrowserTimeZone } from '@/shared/lib/timeZone';
 import type { TaskPriority } from '@/features/planner/types/planner';
 
@@ -106,7 +106,7 @@ export const useAddTaskForm = ({
   const [statusId, setStatusId] = useState(defaultStatusId);
   const [typeId, setTypeId] = useState(taskTypes[0]?.id || '');
   const [priority, setPriority] = useState<TaskPriority | 'none'>('none');
-  const [reminderDaysBefore, setReminderDaysBefore] = useState<number | null>(null);
+  const [reminder, setReminder] = useState<TaskReminder | null>(null);
   const [startDate, setStartDate] = useState(initialStart);
   const [endDate, setEndDate] = useState(initialEnd);
   const [tagIds, setTagIds] = useState<string[]>([]);
@@ -306,7 +306,7 @@ export const useAddTaskForm = ({
       tagIds,
       description: description.trim() || null,
       repeatId: null,
-      ...buildTaskReminderUpdate(reminderDaysBefore, getBrowserTimeZone()),
+      ...buildTaskReminderUpdate(reminder, getBrowserTimeZone()),
     });
 
     if (!createdTask) {
@@ -369,7 +369,7 @@ export const useAddTaskForm = ({
     setStatusId(defaultStatusId);
     setTypeId(taskTypes[0]?.id || '');
     setPriority('none');
-    setReminderDaysBefore(null);
+    setReminder(null);
     setStartDate(defaultStart);
     setEndDate(defaultStart);
     setTagIds([]);
@@ -516,8 +516,8 @@ export const useAddTaskForm = ({
     setTypeId,
     priority,
     setPriority,
-    reminderDaysBefore,
-    setReminderDaysBefore,
+    reminder,
+    setReminder,
     startDate,
     endDate,
     setEndDate,

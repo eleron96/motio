@@ -123,6 +123,25 @@ describe('AddTaskDialog project defaults', () => {
     vi.clearAllMocks();
   });
 
+  it('saves a reminder with the chosen hour and minute on a new task', async () => {
+    const user = userEvent.setup();
+    render(<AddTaskDialog open onOpenChange={vi.fn()} initialStartDate="2099-03-10" />);
+
+    await user.type(await screen.findByLabelText('Title *'), 'Site visit');
+    await user.click(screen.getByRole('combobox', { name: 'Reminder' }));
+    await user.click(await screen.findByRole('option', { name: '1 day before' }));
+    const time = screen.getByLabelText('Reminder time');
+    await user.click(time);
+    fireEvent.change(time, { target: { value: '14:30' } });
+    await user.click(screen.getByRole('button', { name: 'Create task' }));
+
+    await waitFor(() => expect(mocks.plannerState.addTask).toHaveBeenCalledWith(expect.objectContaining({
+      reminderDaysBefore: 1,
+      reminderTimeMinutes: 870,
+      reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    })));
+  });
+
   it('creates a task without a project when opened without project context', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
@@ -308,7 +327,7 @@ describe('AddTaskDialog draft subtask pictures', () => {
     });
 
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledWith('workspace-1', shot));
-    expect(await screen.findByRole('button', { name: 'Open image' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Open image' })).toAppearAfter(field);
   });
 
   it('asks for a title instead of silently dropping pictures on an untitled draft', async () => {
