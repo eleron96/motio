@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- В приложении для iPhone можно получать уведомления о назначениях, упоминаниях, изменениях задач и напоминаниях, даже когда приложение закрыто. Для этого на сервере должна быть настроена отправка через Apple.
 
 ## [0.10.90] - 2026-12-14
 ### Added

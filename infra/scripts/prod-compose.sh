@@ -361,6 +361,10 @@ if [[ "$(normalize_bool "${PULL_IMAGES:-false}")" == "true" ]]; then
   infra/scripts/pull-line-images.sh -f "$compose_file" --env-file "$env_file"
 fi
 
+# Refresh the worker code before starting services. Compose up alone can reuse
+# an old local image even when the backup-service sources changed.
+docker compose -f "$compose_file" --env-file "$env_file" build backup
+
 # Snapshot the database and uploaded files BEFORE anything new starts: GoTrue,
 # Storage and Realtime migrate their schemas on start, some one-way, so the
 # pre-migration dump further down is already taken after them.

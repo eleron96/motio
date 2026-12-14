@@ -174,6 +174,9 @@ case "${PULL_IMAGES:-}" in
     ;;
 esac
 
+# Use the same worker sources as the deployment, even on an existing stack.
+$compose_cmd build backup
+
 # --- Once: move a PostgreSQL 15 database to 17 (a no-op otherwise) ---
 infra/scripts/pg-upgrade-17.sh "$env_file" "$compose_file" "$testing_override"
 
