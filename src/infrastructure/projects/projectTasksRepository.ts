@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { Task } from '@/features/planner/types/planner';
 import { supabase } from '@/shared/lib/supabaseClient';
 import { isAbortError, withAbortSignal } from '@/shared/lib/latestAsyncRequest';
+import { TASK_LIST_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow, type TaskMappedRow } from '@/shared/domain/taskRowMapper';
 import type { PastTaskSort, TaskScope } from '@/shared/domain/taskScope';
 
@@ -32,22 +33,6 @@ export type FetchProjectTasksResult = {
   totalCount: number;
   availableAssigneeIds: string[];
 };
-
-const TASK_COLUMNS = [
-  'id',
-  'title',
-  'project_id',
-  'assignee_id',
-  'assignee_ids',
-  'start_date',
-  'end_date',
-  'status_id',
-  'type_id',
-  'priority',
-  'tag_ids',
-  'description',
-  'repeat_id',
-].join(',');
 
 const applyScopeFilters = <TQuery extends {
   gte: (column: string, value: string) => TQuery;
@@ -175,7 +160,7 @@ export const fetchProjectTasks = async ({
 
   let taskQuery = supabase
     .from('tasks')
-    .select(TASK_COLUMNS, { count: 'exact' })
+    .select(TASK_LIST_COLUMNS, { count: 'exact' })
     .eq('workspace_id', workspaceId)
     .eq('project_id', projectId);
   taskQuery = applyScopeFilters(taskQuery, taskScope, today, pastFromDate, pastToDate);

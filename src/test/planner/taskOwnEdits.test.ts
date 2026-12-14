@@ -47,6 +47,16 @@ describe('taskOwnEdits', () => {
     expect(hasTaskOwnEditsToRevert(edits, live)).toBe(false);
   });
 
+  it('restores the whole reminder after a time change, including a legacy default', () => {
+    const reminder = { reminderDaysBefore: 1, reminderTimeMinutes: null, reminderTimeZone: 'Europe/Berlin' };
+    const edits = recordTaskOwnEdits({}, makeTask(reminder), { reminderTimeMinutes: 0 });
+    const live = makeTask({ ...reminder, reminderTimeMinutes: 0 });
+
+    expect(resolveTaskOwnEditsRevert(edits, live)).toEqual(reminder);
+    // A teammate changed just the day. Keep their entire schedule intact.
+    expect(resolveTaskOwnEditsRevert(edits, { ...live, reminderDaysBefore: 2 })).toEqual({});
+  });
+
   it('has nothing to revert once we changed a field back ourselves', () => {
     const original = makeTask();
     let edits = recordTaskOwnEdits({}, original, { assigneeIds: ['anna', 'sergey'] });

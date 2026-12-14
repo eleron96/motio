@@ -1,14 +1,15 @@
 import { addDays, format, parseISO } from 'date-fns';
 import type { Task } from '@/features/planner/types/planner';
 
-/**
- * A task reminder: "tell the assignees N days before the task starts".
- *
- * Tasks have dates but no time of day, so the reminder is counted in whole
- * days and arrives in the morning. The server sends it (migration 0190,
- * `fire_task_reminders`); the hour here must match the one there.
- */
-export const TASK_REMINDER_HOUR = 9;
+export interface TaskReminder {
+  daysBefore: number;
+  /** Minutes after midnight on each recipient's clock. */
+  timeMinutes: number;
+}
+
+/** Matches the server fallback for reminders created before migration 0193. */
+export const DEFAULT_REMINDER_TIME_MINUTES = 9 * 60;
+export const LAST_REMINDER_TIME_MINUTES = 24 * 60 - 1;
 
 /** The choices the task card offers: on the start day, 1 or 2 days before, a week before. */
 export const TASK_REMINDER_DAY_OPTIONS: readonly number[] = [0, 1, 2, 7];
@@ -25,18 +26,35 @@ export const normalizeReminderDaysBefore = (value: unknown): number | null => (
     : null
 );
 
+export const normalizeReminderTimeMinutes = (value: unknown): number | null => (
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= LAST_REMINDER_TIME_MINUTES
+    ? value
+    : null
+);
+
+export const getTaskReminder = (task: Pick<Task, 'reminderDaysBefore' | 'reminderTimeMinutes'>): TaskReminder | null => {
+  const daysBefore = normalizeReminderDaysBefore(task.reminderDaysBefore);
+  if (daysBefore === null) return null;
+  return {
+    daysBefore,
+    timeMinutes: normalizeReminderTimeMinutes(task.reminderTimeMinutes) ?? DEFAULT_REMINDER_TIME_MINUTES,
+  };
+};
+
 /** The day (YYYY-MM-DD) a reminder is sent on. */
 export const getTaskReminderDate = (startDate: string, daysBefore: number): string => (
   format(addDays(parseISO(startDate), -daysBefore), 'yyyy-MM-dd')
 );
 
-/**
- * Whether the reminder's moment (09:00 of its day, on this person's clock) is
- * already behind `now` — such a reminder will not be sent.
- */
-export const isTaskReminderPast = (startDate: string, daysBefore: number, now: Date): boolean => {
+/** The editor can preview only their own local time. The server uses each assignee's zone. */
+export const isTaskReminderPast = (
+  startDate: string,
+  daysBefore: number,
+  now: Date,
+  timeMinutes = DEFAULT_REMINDER_TIME_MINUTES,
+): boolean => {
   const moment = addDays(parseISO(startDate), -daysBefore);
-  moment.setHours(TASK_REMINDER_HOUR, 0, 0, 0);
+  moment.setHours(0, timeMinutes, 0, 0);
   return moment.getTime() <= now.getTime();
 };
 
@@ -46,10 +64,10 @@ export const isTaskReminderPast = (startDate: string, daysBefore: number, now: D
  * know yet are reminded on this clock.
  */
 export const buildTaskReminderUpdate = (
-  daysBefore: number | null,
+  reminder: TaskReminder | null,
   timeZone: string | null,
-): Pick<Task, 'reminderDaysBefore' | 'reminderTimeZone'> => (
-  daysBefore === null
-    ? { reminderDaysBefore: null, reminderTimeZone: null }
-    : { reminderDaysBefore: daysBefore, reminderTimeZone: timeZone }
-);
+): Pick<Task, 'reminderDaysBefore' | 'reminderTimeMinutes' | 'reminderTimeZone'> => ({
+  reminderDaysBefore: reminder?.daysBefore ?? null,
+  reminderTimeMinutes: reminder?.timeMinutes ?? null,
+  reminderTimeZone: reminder ? timeZone : null,
+});

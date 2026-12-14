@@ -1,6 +1,6 @@
 /**
  * The IANA time zone this browser runs in ("Europe/Berlin"), or null when the
- * browser cannot tell. Reminders use it to arrive at 09:00 on the person's clock.
+ * browser cannot tell. Reminders use it to arrive at the chosen local time.
  */
 export const getBrowserTimeZone = (): string | null => {
   try {

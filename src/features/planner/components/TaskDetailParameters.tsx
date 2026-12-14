@@ -10,6 +10,7 @@ import { RepeatPopoverField } from '@/features/planner/components/RepeatPopoverF
 import { TagMultiSelect } from '@/features/planner/components/TagMultiSelect';
 import { TaskAssigneeField } from '@/features/planner/components/TaskAssigneeField';
 import { TaskReminderField } from '@/features/planner/components/TaskReminderField';
+import { getTaskReminder, type TaskReminder } from '@/shared/domain/taskReminder';
 import { getRepeatOccurrenceDate } from '@/features/planner/lib/taskFormRules';
 import { getMinEndDate } from '@/features/planner/lib/dateUtils';
 import type { UseTaskRepeatConfigResult } from '@/features/planner/hooks/useTaskRepeatConfig';
@@ -33,7 +34,7 @@ interface TaskDetailParametersProps {
   onUpdate: (field: keyof Task, value: Task[keyof Task]) => void;
   onStartDateChange: (value: string) => void;
   onEndDateChange: (value: string) => void;
-  onReminderChange: (daysBefore: number | null) => void;
+  onReminderChange: (reminder: TaskReminder | null) => void;
   repeat: Pick<
     UseTaskRepeatConfigResult,
     | 'repeatCount'
@@ -193,7 +194,7 @@ export const TaskDetailParameters: React.FC<TaskDetailParametersProps> = ({
       </div>
 
       <TaskReminderField
-        value={task.reminderDaysBefore ?? null}
+        value={getTaskReminder(task)}
         onChange={onReminderChange}
         startDate={task.startDate}
         assigneeCount={pickedAssigneeIds.length}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) =>
@@ -37,7 +37,7 @@ const openPicker = () => fireEvent.click(screen.getByRole('button', { name: 'Rem
 
 describe('TaskReminderField', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     // Monday 23 November 2026, 12:00 — two days before the task starts.
     vi.setSystemTime(new Date(2026, 10, 23, 12, 0));
   });
@@ -59,11 +59,11 @@ describe('TaskReminderField', () => {
     }
   });
 
-  it('reports the chosen number of days, and null for no reminder', () => {
-    const { onChange } = renderField({ value: 0 });
+  it('preserves the chosen time when changing days, and reports null for no reminder', () => {
+    const { onChange } = renderField({ value: { daysBefore: 0, timeMinutes: 875 } });
     openPicker();
     fireEvent.click(screen.getByText('1 day before'));
-    expect(onChange).toHaveBeenLastCalledWith(1);
+    expect(onChange).toHaveBeenLastCalledWith({ daysBefore: 1, timeMinutes: 875 });
 
     openPicker();
     fireEvent.click(screen.getAllByText('No reminder').at(-1)!);
@@ -71,24 +71,56 @@ describe('TaskReminderField', () => {
   });
 
   it('says when the assignees will be notified', () => {
-    renderField({ value: 1 });
-    expect(screen.getByText('Assignees get a notification on November 24 at 9:00 AM.')).toBeInTheDocument();
+    renderField({ value: { daysBefore: 1, timeMinutes: 540 } });
+    expect(screen.getByText('Assignees get a notification on November 24 at 9:00 AM in their time zone.')).toBeInTheDocument();
   });
 
   it('says nothing under the field while no reminder is set', () => {
     renderField({ value: null });
+    expect(screen.queryByLabelText('Reminder time')).not.toBeInTheDocument();
     expect(screen.queryByText(/notification on/)).not.toBeInTheDocument();
     expect(screen.queryByText(/already passed/)).not.toBeInTheDocument();
   });
 
-  it('warns when the chosen moment is already behind', () => {
-    // 23 November 12:00 is past 09:00 of "two days before the 25th".
-    renderField({ value: 2 });
-    expect(screen.getByText('This time has already passed, so no reminder will be sent.')).toBeInTheDocument();
+  it('keeps today available after 09:00', () => {
+    const { onChange } = renderField();
+    openPicker();
+    fireEvent.click(screen.getByText('2 days before'));
+    expect(onChange).toHaveBeenCalledWith({ daysBefore: 2, timeMinutes: 540 });
+  });
+
+  it('refreshes the hint on the selected minute while the card stays open', () => {
+    vi.setSystemTime(new Date(2026, 10, 23, 14, 29, 59));
+    renderField({ value: { daysBefore: 2, timeMinutes: 870 } });
+    expect(screen.getByText(/November 23 at 2:30 PM/)).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText(/already passed/)).toBeInTheDocument();
+  });
+
+  it('previews the new minute and commits the complete time once on blur', () => {
+    const { onChange } = renderField({ value: { daysBefore: 2, timeMinutes: 540 } });
+    expect(screen.getByText(/already passed/)).toBeInTheDocument();
+    const time = screen.getByLabelText('Reminder time');
+    expect(time).toHaveValue('09:00');
+    fireEvent.change(time, { target: { value: '14:00' } });
+    fireEvent.change(time, { target: { value: '14:35' } });
+    expect(screen.queryByText(/already passed/)).not.toBeInTheDocument();
+    expect(screen.getByText(/November 23 at 2:35 PM/)).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.blur(time);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ daysBefore: 2, timeMinutes: 875 });
+  });
+
+  it('shows midnight and disables both controls for viewers', () => {
+    renderField({ value: { daysBefore: 1, timeMinutes: 0 }, disabled: true });
+    expect(screen.getByRole('button', { name: 'Reminder' })).toBeDisabled();
+    expect(screen.getByLabelText('Reminder time')).toHaveValue('00:00');
+    expect(screen.getByLabelText('Reminder time')).toBeDisabled();
   });
 
   it('asks for an assignee when the task has none', () => {
-    renderField({ value: 1, assigneeCount: 0 });
+    renderField({ value: { daysBefore: 1, timeMinutes: 540 }, assigneeCount: 0 });
     expect(screen.getByText('Add an assignee: the reminder goes to the people on the task.')).toBeInTheDocument();
   });
 

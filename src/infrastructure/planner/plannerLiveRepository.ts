@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { TASK_LIVE_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow, type TaskMappedRow } from '@/shared/domain/taskRowMapper';
 import type { Task } from '@/features/planner/types/planner';
 import type { MilestoneRow, TimeOffRow } from '@/features/planner/store/plannerStore.helpers';
@@ -13,28 +14,6 @@ import type { MilestoneRow, TimeOffRow } from '@/features/planner/store/plannerS
 type ReadResult<T> = { data: T } | { error: string };
 
 type DateWindow = { start: string; end: string };
-
-const TASK_SELECT = [
-  'id',
-  'workspace_id',
-  'title',
-  'project_id',
-  'assignee_id',
-  'assignee_ids',
-  'start_date',
-  'end_date',
-  'status_id',
-  'type_id',
-  'priority',
-  'tag_ids',
-  'description',
-  'repeat_id',
-  'repeat_ends',
-  'reminder_days_before',
-  'reminder_time_zone',
-  'created_at',
-  'updated_at',
-].join(',');
 
 const MILESTONE_SELECT = [
   'id',
@@ -65,7 +44,7 @@ export const fetchTasksByIds = async (
 ): Promise<ReadResult<Task[]>> => {
   const { data, error } = await supabase
     .from('tasks')
-    .select(TASK_SELECT)
+    .select(TASK_LIVE_COLUMNS)
     .eq('workspace_id', workspaceId)
     .in('id', ids);
   if (error) return { error: error.message };
@@ -127,7 +106,7 @@ export const fetchPlannerChanges = async (
   const [taskDelta, milestoneDelta, taskIds, milestoneIds, commentDelta] = await Promise.all([
     supabase
       .from('tasks')
-      .select(TASK_SELECT)
+      .select(TASK_LIVE_COLUMNS)
       .eq('workspace_id', workspaceId)
       .gt('updated_at', since.tasks)
       .gte('end_date', window.start)

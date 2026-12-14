@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Task reminders arrive at 09:00 on the person's own clock, so fetchProfile
+// Task reminders arrive at the chosen time on the person's clock, so fetchProfile
 // keeps profiles.time_zone equal to the time zone of the browser in use.
 
 const { profileSingle, profileUpdate, demo } = vi.hoisted(() => ({

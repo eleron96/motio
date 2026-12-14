@@ -25,7 +25,7 @@ import { useTaskDraftPresence } from '@/features/planner/hooks/useTaskDraftPrese
 import { useSerialFieldWrite } from '@/features/planner/hooks/useSerialFieldWrite';
 import { isTaskLiveDraftsEnabled } from '@/shared/lib/featureFlags';
 import { hasTaskUpdates } from '@/shared/domain/taskUpdates';
-import { buildTaskReminderUpdate } from '@/shared/domain/taskReminder';
+import { buildTaskReminderUpdate, type TaskReminder } from '@/shared/domain/taskReminder';
 import { getBrowserTimeZone } from '@/shared/lib/timeZone';
 import { rowNamesByUserId } from '@/features/planner/lib/personRowNames';
 import { formatTaskTimestamps } from '@/features/planner/lib/taskTimestamps';
@@ -303,8 +303,8 @@ export const TaskDetailPanel: React.FC = () => {
 
   const handleUpdate = (field: keyof Task, value: Task[keyof Task]) => requestTaskUpdate({ [field]: value } as Partial<Task>);
 
-  const handleReminderChange = (daysBefore: number | null) => (
-    requestTaskUpdate(buildTaskReminderUpdate(daysBefore, getBrowserTimeZone()))
+  const handleReminderChange = (reminder: TaskReminder | null) => (
+    requestTaskUpdate(buildTaskReminderUpdate(reminder, getBrowserTimeZone()))
   );
 
   // Dates must keep end >= start. Moving the start past the end drags the end

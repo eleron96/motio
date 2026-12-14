@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { TASK_CACHE_COLUMNS } from '@/infrastructure/tasks/taskColumns';
 import { mapTaskRow } from '@/shared/domain/taskRowMapper';
 import { deferTaskRowIfWriting } from '@/features/planner/store/plannerStore.pendingWrites';
 import type { PlannerStore } from '@/features/planner/store/plannerStore.contract';
@@ -9,30 +10,9 @@ import { mergeWindowLoad } from '@/shared/domain/taskLoadScopes';
 // The rows a task window is made of: the select queries and how a fresh
 // answer merges into what is already loaded.
 
-const WINDOW_TASK_COLUMNS = [
-  'id',
-  'workspace_id',
-  'title',
-  'project_id',
-  'assignee_id',
-  'assignee_ids',
-  'start_date',
-  'end_date',
-  'status_id',
-  'type_id',
-  'priority',
-  'tag_ids',
-  'repeat_id',
-  'repeat_ends',
-  'reminder_days_before',
-  'reminder_time_zone',
-  'created_at',
-  'updated_at',
-].join(',');
-
 export const selectWindowTasks = ({ workspaceId, start, end }: LoadedTaskWindow) => supabase
   .from('tasks')
-  .select(WINDOW_TASK_COLUMNS)
+  .select(TASK_CACHE_COLUMNS)
   .eq('workspace_id', workspaceId)
   .gte('end_date', start)
   .lte('start_date', end);

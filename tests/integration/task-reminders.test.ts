@@ -10,10 +10,9 @@ import {
   withRollback,
 } from "../helpers/setup-test-db";
 
-// 0190: a task can carry a reminder — "N days before the start". Every minute
+// 0190, 0193: a task can carry a reminder — "N days before the start". Every minute
 // fire_task_reminders() writes a 'task_reminder' notification for each assignee
-// whose clock shows 09:00–12:00 of the reminder day. The existing push ticker
-// and the bell then treat it like any other notification.
+// whose local reminder time has arrived within the last three hours.
 //
 // now() cannot be moved inside a test, so the tests move the clock instead:
 // they pick the time zone in which it is 10:00 (or 20:00, or 07:00) right now.
@@ -22,7 +21,7 @@ const WORKSPACE_ID = TEST_WORKSPACE_IDS.bobShared; // Bob admin, Charlie admin
 const { bob, charlie } = TEST_USER_IDS;
 
 /** An "Etc/GMT±N" zone in which the local hour is `localHour` right now, and today's date there. */
-async function zoneWhereHourIs(client: PoolClient, localHour: number): Promise<{ zone: string; today: string }> {
+async function zoneWhereHourIs(client: PoolClient, localHour: number) {
   const { rows: hourRows } = await client.query<{ utc_hour: number }>(
     "select extract(hour from now() at time zone 'UTC')::int as utc_hour",
   );
@@ -31,11 +30,13 @@ async function zoneWhereHourIs(client: PoolClient, localHour: number): Promise<{
   if (offset > 14) offset -= 24;
   // POSIX sign: Etc/GMT-3 is three hours AHEAD of UTC.
   const zone = offset === 0 ? "Etc/GMT" : `Etc/GMT${offset > 0 ? "-" : "+"}${Math.abs(offset)}`;
-  const { rows } = await client.query<{ today: string }>(
-    "select (now() at time zone $1)::date::text as today",
+  const { rows } = await client.query<{ today: string; yesterday: string; minute: number }>(
+    `select (now() at time zone $1)::date::text as today,
+            ((now() at time zone $1)::date - 1)::text as yesterday,
+            extract(minute from now() at time zone $1)::int as minute`,
     [zone],
   );
-  return { zone, today: rows[0].today };
+  return { zone, ...rows[0], timeMinutes: localHour * 60 + rows[0].minute };
 }
 
 async function assigneeIdFor(client: PoolClient, userId: string): Promise<string> {
@@ -72,6 +73,9 @@ async function createTask(
     reminderDay: string;
     daysBefore: number | null;
     timeZone: string | null;
+    timeMinutes?: number | null;
+    /** Usually the reminder was already scheduled before the scan. */
+    createdNow?: boolean;
     isFinal?: boolean;
     isCancelled?: boolean;
     title?: string;
@@ -86,12 +90,13 @@ async function createTask(
   const { rows } = await client.query<{ id: string }>(
     `insert into public.tasks (
        workspace_id, title, assignee_id, assignee_ids, start_date, end_date,
-       status_id, type_id, reminder_days_before, reminder_time_zone
+       status_id, type_id, reminder_days_before, reminder_time_zone, reminder_time_minutes, created_at
      )
      values (
        $1, $2, $3, $4::uuid[],
        $5::date + coalesce($6::int, 0), $5::date + coalesce($6::int, 0),
-       $7, $8, $6::smallint, $9
+       $7, $8, $6::smallint, $9, $10,
+       case when $11::boolean then now() else now() - interval '1 day' end
      )
      returning id`,
     [
@@ -104,6 +109,8 @@ async function createTask(
       statusId,
       typeId,
       options.timeZone,
+      options.timeMinutes ?? null,
+      options.createdNow ?? false,
     ],
   );
   // Assigning people writes 'task_assigned' rows; they are not what is tested.
@@ -128,7 +135,7 @@ type ReminderRow = {
   task_id: string;
   task_title_snapshot: string;
   task_start_date_snapshot: string;
-  reminder_days_before: number;
+  reminder_days_before: number | null;
   actor_user_id: string | null;
 };
 
@@ -145,15 +152,15 @@ async function reminders(client: PoolClient): Promise<ReminderRow[]> {
   return rows;
 }
 
-describe("task reminders (0190)", () => {
+describe("task reminders (0190, 0193)", () => {
   beforeAll(async () => {
     const client = await getTestPool().connect();
     try {
       await assertCoreSchemaReady(client);
       const { rows } = await client.query<{ ready: boolean }>(
-        "select to_regprocedure('public.fire_task_reminders()') is not null as ready",
+        "select to_regprocedure('public.task_reminder_moment(date,text,integer)') is not null as ready",
       );
-      if (!rows[0]?.ready) throw new Error("0190 not applied: fire_task_reminders() is missing");
+      if (!rows[0]?.ready) throw new Error("0193 not applied: task_reminder_moment(date,text,integer) is missing");
     } finally {
       client.release();
     }
@@ -268,6 +275,80 @@ describe("task reminders (0190)", () => {
     });
   });
 
+  it("fires at the chosen local minute, never early or three hours late", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const afternoon = await zoneWhereHourIs(client, 17);
+      const earlier = await zoneWhereHourIs(client, 16);
+      await setProfileZone(client, bob, afternoon.zone);
+      await setProfileZone(client, charlie, earlier.zone);
+      const settings = {
+        userIds: [bob],
+        reminderDay: afternoon.today,
+        daysBefore: 2,
+        timeZone: earlier.zone,
+        timeMinutes: afternoon.timeMinutes,
+      };
+      const due = await createTask(client, { ...settings, userIds: [bob, charlie] });
+      await createTask(client, { ...settings, timeMinutes: afternoon.timeMinutes + 1 });
+      await createTask(client, { ...settings, timeMinutes: afternoon.timeMinutes - 180 });
+      await createTask(client, { ...settings, daysBefore: null });
+
+      expect(await fire(client)).toBe(1);
+      expect(await reminders(client)).toMatchObject([{ task_id: due, recipient_user_id: bob, reminder_days_before: 2 }]);
+      expect(await fire(client)).toBe(0);
+    });
+  });
+
+  it("uses the task zone at midnight and adjusts delayed push wording once the day changes", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const midnight = await zoneWhereHourIs(client, 0);
+      await setProfileZone(client, bob, null);
+      const settings = {
+        userIds: [bob],
+        reminderDay: midnight.yesterday,
+        daysBefore: 1,
+        timeZone: midnight.zone,
+        timeMinutes: 1439,
+      };
+      const yesterday = await createTask(client, { ...settings, daysBefore: 0 });
+      const today = await createTask(client, settings);
+      const tomorrow = await createTask(client, { ...settings, reminderDay: midnight.today, timeMinutes: 0 });
+
+      expect(await fire(client)).toBe(3);
+      const rows = await reminders(client);
+      expect(rows).toContainEqual(expect.objectContaining({ task_id: yesterday, reminder_days_before: null }));
+      expect(rows).toContainEqual(expect.objectContaining({ task_id: today, reminder_days_before: 0 }));
+      expect(rows).toContainEqual(expect.objectContaining({ task_id: tomorrow, reminder_days_before: 1 }));
+    });
+  });
+
+  it("only catches up reminders scheduled before their due time, surviving unrelated task edits", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const afternoon = await zoneWhereHourIs(client, 17);
+      await setProfileZone(client, bob, afternoon.zone);
+      const settings = {
+        userIds: [bob],
+        reminderDay: afternoon.today,
+        daysBefore: 0,
+        timeZone: afternoon.zone,
+        timeMinutes: afternoon.timeMinutes - 1,
+      };
+      const scheduled = await createTask(client, settings);
+      await createTask(client, { ...settings, createdNow: true });
+      const changed = await createTask(client, { ...settings, timeMinutes: afternoon.timeMinutes + 1 });
+      await client.query(
+        "update public.tasks set title = 'Edited', reminder_time_minutes = $1 where id in ($2, $3)",
+        [settings.timeMinutes, scheduled, changed],
+      );
+
+      expect(await fire(client)).toBe(1);
+      expect(await reminders(client)).toMatchObject([{ task_id: scheduled, task_title_snapshot: "Edited" }]);
+    });
+  });
+
   it("skips finished and cancelled tasks, tasks without a reminder, and other days", async () => {
     await withRollback(async (client) => {
       await loadFixture(client, "account-deletion.sql");
@@ -324,6 +405,50 @@ describe("task reminders (0190)", () => {
     });
   });
 
+  it("calculates the selected wall-clock time on DST transition days and falls back to UTC", async () => {
+    await withRollback(async (client) => {
+      const { rows } = await client.query(
+        `select public.task_reminder_moment(date '2026-03-29', 'Europe/Berlin', 915)
+                  = timestamptz '2026-03-29 13:15+00' as spring,
+                public.task_reminder_moment(date '2026-10-25', 'Europe/Berlin', 915)
+                  = timestamptz '2026-10-25 14:15+00' as autumn,
+                public.task_reminder_moment(date '2026-03-29', 'Mars/Olympus_Mons', 915)
+                  = timestamptz '2026-03-29 15:15+00' as unknown_zone,
+                public.task_reminder_moment(date '2026-03-29', null, 915)
+                  = timestamptz '2026-03-29 15:15+00' as no_zone`,
+      );
+      expect(rows[0]).toEqual({ spring: true, autumn: true, unknown_zone: true, no_zone: true });
+    });
+  });
+
+  it("copies reminder settings from the anchor when extending a repeat series", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const anchor = await createTask(client, {
+        userIds: [bob],
+        reminderDay: "2026-11-25",
+        daysBefore: 2,
+        timeMinutes: 915,
+        timeZone: "Europe/Berlin",
+      });
+      const { rows: series } = await client.query<{ repeat_id: string }>(
+        "update public.tasks set repeat_id = gen_random_uuid() where id = $1 returning repeat_id",
+        [anchor],
+      );
+      await client.query("select set_config('request.jwt.claim.sub', $1, true)", [bob]);
+      await client.query("set local role authenticated");
+      const { rows } = await client.query(
+        `select reminder_days_before, reminder_time_zone, reminder_time_minutes
+         from public.rebuild_repeat_series(
+           $1, $2, $3, '[]', '{}', '[{"start_date":"2026-12-04","end_date":"2026-12-04"}]', 'on'
+         ) where id <> $3`,
+        [WORKSPACE_ID, series[0].repeat_id, anchor],
+      );
+      await client.query("reset role");
+      expect(rows).toEqual([{ reminder_days_before: 2, reminder_time_zone: "Europe/Berlin", reminder_time_minutes: 915 }]);
+    });
+  });
+
   it("hands the reminder to the push ticker and shows it in the bell", async () => {
     await withRollback(async (client) => {
       await loadFixture(client, "account-deletion.sql");
@@ -368,6 +493,20 @@ describe("task reminders (0190)", () => {
       await expect(
         client.query("update public.tasks set reminder_days_before = -1 where id = $1", [taskId]),
       ).rejects.toThrow(/tasks_reminder_days_before_check/);
+    });
+  });
+
+  it("rejects minutes outside the local day", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const taskId = await createTask(client, { userIds: [], reminderDay: "2026-11-25", daysBefore: 0, timeZone: "UTC" });
+      for (const minutes of [-1, 1440]) {
+        await client.query("savepoint before_bad_value");
+        await expect(
+          client.query("update public.tasks set reminder_time_minutes = $1 where id = $2", [minutes, taskId]),
+        ).rejects.toThrow(/tasks_reminder_time_minutes_check/);
+        await client.query("rollback to savepoint before_bad_value");
+      }
     });
   });
 

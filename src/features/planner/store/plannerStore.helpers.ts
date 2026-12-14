@@ -469,6 +469,7 @@ export const mapTaskUpdates = (updates: Partial<Task>) => {
   if ('description' in updates) payload.description = updates.description;
   if ('repeatId' in updates) payload.repeat_id = updates.repeatId;
   if ('reminderDaysBefore' in updates) payload.reminder_days_before = updates.reminderDaysBefore ?? null;
+  if ('reminderTimeMinutes' in updates) payload.reminder_time_minutes = updates.reminderTimeMinutes ?? null;
   if ('reminderTimeZone' in updates) payload.reminder_time_zone = updates.reminderTimeZone ?? null;
   return payload;
 };
