@@ -55,6 +55,12 @@ export const MobileFormSheet: React.FC<MobileFormSheetProps> = ({
     <SheetContent
       side="bottom"
       className="overflow-y-auto rounded-t-2xl"
+      onEscapeKeyDown={(event) => {
+        // Radix observes Escape before the focused combobox receives it.
+        if (event.target instanceof Element && event.target.matches('[role="combobox"][aria-expanded="true"]')) {
+          event.preventDefault();
+        }
+      }}
       style={{
         bottom: keyboardOffset,
         maxHeight: viewportHeight ? `${viewportHeight}px` : undefined,

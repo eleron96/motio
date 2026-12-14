@@ -1,9 +1,11 @@
 import React from 'react';
 import { t } from '@lingui/macro';
+import type { ContactDetails } from '@/shared/domain/contactSuggestions';
 import type { Assignee } from '@/features/planner/types/planner';
 import { type ResolvedMember } from '@/features/projects/lib/teamMembers';
 import type { TeamMemberEdit } from '@/features/projects/hooks/useTeamMemberEdit';
 import type { TeamAddForm } from '@/features/projects/hooks/useTeamAddForm';
+import { TeamAddFields } from './TeamAddFields';
 import { MobileFormSheet } from './MobileFormSheet';
 import { Input } from '@/shared/ui/input';
 import type { AddMemberInput } from './TeamBlock';
@@ -12,6 +14,7 @@ interface TeamMobileSheetsProps {
   canEditMembers: boolean;
   isMobile: boolean;
   addForm: TeamAddForm;
+  people?: readonly ContactDetails[];
   editForm: TeamMemberEdit;
   availableForAdd: Assignee[];
   mobileAddOpen: boolean;
@@ -29,6 +32,7 @@ export const TeamMobileSheets: React.FC<TeamMobileSheetsProps> = ({
   canEditMembers,
   isMobile,
   addForm,
+  people,
   editForm,
   availableForAdd,
   mobileAddOpen,
@@ -46,17 +50,11 @@ export const TeamMobileSheets: React.FC<TeamMobileSheetsProps> = ({
     addAssigneeId,
     setAddAssigneeId,
     addRole,
-    setAddRole,
     addTag,
-    setAddTag,
     addExternalName,
-    setAddExternalName,
     addExternalCompany,
-    setAddExternalCompany,
     addExternalEmail,
-    setAddExternalEmail,
     addExternalPhone,
-    setAddExternalPhone,
     addSubmitting,
     setAddSubmitting,
     resetAddForm,
@@ -141,7 +139,7 @@ export const TeamMobileSheets: React.FC<TeamMobileSheetsProps> = ({
             {t`External`}
           </button>
         </div>
-        {addKind === 'workspace' ? (
+        {addKind === 'workspace' && (
           <select
             value={addAssigneeId ?? ''}
             onChange={(event) => setAddAssigneeId(event.target.value || null)}
@@ -154,42 +152,8 @@ export const TeamMobileSheets: React.FC<TeamMobileSheetsProps> = ({
                 <option key={assignee.id} value={assignee.id}>{assignee.name}</option>
               ))}
           </select>
-        ) : (
-          <>
-            <Input
-              placeholder={t`Full name`}
-              value={addExternalName}
-              onChange={(event) => setAddExternalName(event.target.value)}
-              autoFocus
-            />
-            <Input
-              placeholder={t`Company`}
-              value={addExternalCompany}
-              onChange={(event) => setAddExternalCompany(event.target.value)}
-            />
-            <Input
-              placeholder="Email"
-              type="email"
-              value={addExternalEmail}
-              onChange={(event) => setAddExternalEmail(event.target.value)}
-            />
-            <Input
-              placeholder={t`Phone`}
-              value={addExternalPhone}
-              onChange={(event) => setAddExternalPhone(event.target.value)}
-            />
-          </>
         )}
-        <Input
-          placeholder={t`Role / job title`}
-          value={addRole}
-          onChange={(event) => setAddRole(event.target.value)}
-        />
-        <Input
-          placeholder={t`Company / contractor`}
-          value={addTag}
-          onChange={(event) => setAddTag(event.target.value)}
-        />
+        <TeamAddFields form={addForm} people={people} mobile />
       </MobileFormSheet>
     )}
 

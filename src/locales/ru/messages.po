@@ -613,7 +613,7 @@ msgstr "Журнал"
 #: src/features/planner/components/SubtasksSection.tsx
 #: src/features/projects/components/ContactsPeoplePanel.tsx
 #: src/features/projects/components/projectCard/AddContactForm.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/workspace/components/WorkspaceTemplateSettings.tsx
@@ -663,7 +663,7 @@ msgstr "Добавьте активных исполнителей, чтобы �
 msgid "Add an assignee: the reminder goes to the people on the task."
 msgstr "Добавьте исполнителя: напоминание приходит исполнителям задачи."
 
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 msgid "Add customer contact"
 msgstr "Добавить контакт клиента"
@@ -1728,17 +1728,14 @@ msgstr "Компактная"
 #: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/TeamAddFields.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 msgid "Company"
 msgstr "Компания"
 
+#: src/features/projects/components/projectCard/TeamAddFields.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 msgid "Company / contractor"
 msgstr "Тег"
@@ -3505,10 +3502,8 @@ msgstr "Полный день ≈ {capacityDisplay} задач/чел"
 #: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/TeamAddFields.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 msgid "Full name"
 msgstr "Имя и фамилия"
@@ -5822,10 +5817,8 @@ msgstr "Кто"
 #: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/TeamAddFields.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 msgid "Phone"
 msgstr "Телефон"
@@ -6533,10 +6526,8 @@ msgstr "Роль"
 #: src/features/projects/components/projectCard/AddContactForm.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
+#: src/features/projects/components/projectCard/TeamAddFields.tsx
 #: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamBlock.tsx
-#: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 #: src/features/projects/components/projectCard/TeamMobileSheets.tsx
 msgid "Role / job title"
 msgstr "Роль"
@@ -7492,7 +7483,6 @@ msgstr "Системы, которые пользуются «{0}», сразу 
 #: src/features/projects/components/ContactsPeoplePanel.tsx
 #: src/features/projects/components/ContactsPeoplePanel.tsx
 #: src/features/projects/components/projectCard/AddContactForm.tsx
-#: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 msgid "Tag"
