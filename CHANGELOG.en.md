@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- On your phone, you can now pick a suggestion for a single field when adding a customer contact or an external team member to a project. Selecting a name still fills in the whole contact.
+
 ## [0.10.89] - 2026-12-14
 ### Added
 - You can choose the hour and minute for a task reminder. Each assignee is notified at that time in their own time zone.

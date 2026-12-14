@@ -24,7 +24,7 @@ import {
 import { useTeamMemberEdit } from '@/features/projects/hooks/useTeamMemberEdit';
 import { useTeamAddForm } from '@/features/projects/hooks/useTeamAddForm';
 import { TeamMobileSheets } from './TeamMobileSheets';
-import { PersonSuggestField } from './PersonSuggestField';
+import { TeamAddFields } from './TeamAddFields';
 import { ContactPopup, type ContactPopupTarget } from './ContactPopup';
 import { MobileContactSheet } from './MobileContactSheet';
 
@@ -123,21 +123,9 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
     setAddKind,
     addAssigneeId,
     setAddAssigneeId,
-    addRole,
-    setAddRole,
-    addTag,
-    setAddTag,
     addExternalName,
-    setAddExternalName,
-    addExternalCompany,
-    setAddExternalCompany,
-    addExternalEmail,
-    setAddExternalEmail,
-    addExternalPhone,
-    setAddExternalPhone,
     addSubmitting,
     submitAdd,
-    fillExternalFromPerson,
     resetAddForm,
   } = addForm;
 
@@ -422,7 +410,7 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
               </div>
               <DropdownMenuSeparator />
               <div className="flex flex-col gap-1.5 px-2 py-2">
-                {addKind === 'workspace' ? (
+                {addKind === 'workspace' && (
                   <select
                     value={addAssigneeId ?? ''}
                     onChange={(e) => setAddAssigneeId(e.target.value || null)}
@@ -433,69 +421,8 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                ) : (
-                  <>
-                    <PersonSuggestField
-                      placeholder={t`Full name`}
-                      value={addExternalName}
-                      onChange={setAddExternalName}
-                      field="name"
-                      onPick={fillExternalFromPerson}
-                      people={people}
-                      className={ADD_FIELD_CLASS}
-                      autoFocus
-                    />
-                    <PersonSuggestField
-                      placeholder={t`Company`}
-                      value={addExternalCompany}
-                      onChange={setAddExternalCompany}
-                      field="company"
-                      people={people}
-                      className={ADD_FIELD_CLASS}
-                    />
-                  </>
                 )}
-                <PersonSuggestField
-                  placeholder={t`Role / job title`}
-                  value={addRole}
-                  onChange={setAddRole}
-                  field="role"
-                  people={addKind === 'external' ? people : undefined}
-                  className={ADD_FIELD_CLASS}
-                />
-                <PersonSuggestField
-                  placeholder={t`Company / contractor`}
-                  value={addTag}
-                  onChange={setAddTag}
-                  field="tag"
-                  openAbove
-                  people={addKind === 'external' ? people : undefined}
-                  className={ADD_FIELD_CLASS}
-                />
-                {addKind === 'external' && (
-                  <>
-                    <PersonSuggestField
-                      field="email"
-                      type="email"
-                      openAbove
-                      people={people}
-                      placeholder="Email"
-                      value={addExternalEmail}
-                      onChange={setAddExternalEmail}
-                      className={ADD_FIELD_CLASS}
-                    />
-                    <PersonSuggestField
-                      field="phone"
-                      type="tel"
-                      openAbove
-                      people={people}
-                      placeholder={t`Phone`}
-                      value={addExternalPhone}
-                      onChange={setAddExternalPhone}
-                      className={ADD_FIELD_CLASS}
-                    />
-                  </>
-                )}
+                <TeamAddFields form={addForm} people={people} className={ADD_FIELD_CLASS} />
                 <div className="mt-1 flex justify-end gap-1.5">
                   <Button
                     size="sm"
@@ -578,6 +505,7 @@ export const TeamBlock: React.FC<TeamBlockProps> = ({
         canEditMembers={canEditMembers}
         isMobile={isMobile}
         addForm={addForm}
+        people={people}
         editForm={editForm}
         availableForAdd={availableForAdd}
         mobileAddOpen={mobileAddOpen}

@@ -3,6 +3,7 @@ import { t } from '@lingui/macro';
 import { Button } from '@/shared/ui/button';
 import type { ContactDetails } from '@/shared/domain/contactSuggestions';
 import type { KnownPerson } from '@/features/projects/lib/knownPeople';
+import { MobileFormSheet } from './MobileFormSheet';
 import { PersonSuggestField } from './PersonSuggestField';
 
 const FIELD_CLASS = 'rounded-md border border-border bg-card px-2.5 py-1.5 text-[13px] outline-none focus:border-primary';
@@ -24,9 +25,10 @@ interface AddContactFormProps {
   }) => Promise<boolean | void> | boolean | void;
   onCancel: () => void;
   people?: readonly ContactDetails[];
+  mobile?: boolean;
 }
 
-export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel, people }) => {
+export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel, people, mobile = false }) => {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [role, setRole] = useState('');
@@ -64,6 +66,77 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
     if (person.tag) setTag(person.tag);
   };
 
+  const fieldProps = { people, mobile, className: mobile ? undefined : FIELD_CLASS };
+  const fields = (
+    <>
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder={t`Full name`}
+        value={name}
+        onChange={setName}
+        field="name"
+        onPick={applyPerson}
+        autoFocus
+      />
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder={t`Company`}
+        value={company}
+        onChange={setCompany}
+        field="company"
+      />
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder={t`Role / job title`}
+        value={role}
+        onChange={setRole}
+        field="role"
+      />
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder={t`Tag`}
+        value={tag}
+        onChange={setTag}
+        field="tag"
+        openAbove
+      />
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder="Email"
+        type={mobile ? 'email' : 'text'}
+        value={email}
+        onChange={setEmail}
+        field="email"
+        openAbove
+      />
+      <PersonSuggestField
+        {...fieldProps}
+        placeholder={t`Phone`}
+        value={phone}
+        onChange={setPhone}
+        field="phone"
+        type="tel"
+        openAbove
+      />
+    </>
+  );
+
+  if (mobile) {
+    return (
+      <MobileFormSheet
+        open
+        onClose={onCancel}
+        onSubmit={handleSubmit}
+        title={t`Add customer contact`}
+        submitting={submitting}
+        canSave={!!name.trim()}
+        saveLabel={t`Add`}
+      >
+        {fields}
+      </MobileFormSheet>
+    );
+  }
+
   return (
     <form
       className="mb-3 flex flex-col gap-1.5 rounded-lg bg-muted p-3"
@@ -78,60 +151,7 @@ export const AddContactForm: React.FC<AddContactFormProps> = ({ onSave, onCancel
         }
       }}
     >
-      <PersonSuggestField
-        placeholder={t`Full name`}
-        value={name}
-        onChange={setName}
-        field="name"
-        onPick={applyPerson}
-        people={people}
-        autoFocus
-        className={FIELD_CLASS}
-      />
-      <PersonSuggestField
-        placeholder={t`Company`}
-        value={company}
-        onChange={setCompany}
-        field="company"
-        people={people}
-        className={FIELD_CLASS}
-      />
-      <PersonSuggestField
-        placeholder={t`Role / job title`}
-        value={role}
-        onChange={setRole}
-        field="role"
-        people={people}
-        className={FIELD_CLASS}
-      />
-      <PersonSuggestField
-        placeholder={t`Tag`}
-        value={tag}
-        onChange={setTag}
-        field="tag"
-        openAbove
-        people={people}
-        className={FIELD_CLASS}
-      />
-      <PersonSuggestField
-        placeholder="Email"
-        value={email}
-        onChange={setEmail}
-        field="email"
-        openAbove
-        people={people}
-        className={FIELD_CLASS}
-      />
-      <PersonSuggestField
-        placeholder={t`Phone`}
-        value={phone}
-        onChange={setPhone}
-        field="phone"
-        type="tel"
-        openAbove
-        people={people}
-        className={FIELD_CLASS}
-      />
+      {fields}
       <div className="mt-1 flex justify-end gap-1.5">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
           {t`Cancel`}

@@ -56,17 +56,7 @@ export const CustomerBlock: React.FC<CustomerBlockProps> = ({
   const [adding, setAdding] = useState(false);
   const [popup, setPopup] = useState<{ contact: CustomerContact; rect: DOMRect } | null>(null);
   const [mobileSheetContact, setMobileSheetContact] = useState<CustomerContact | null>(null);
-  const [mobileAddOpen, setMobileAddOpen] = useState(false);
   const [mobileRemoveContact, setMobileRemoveContact] = useState<CustomerContact | null>(null);
-  // Mobile add form values held locally — desktop uses its own AddContactForm
-  // state; we don't share to avoid coupling unrelated lifecycles.
-  const [mAddName, setMAddName] = useState('');
-  const [mAddCompany, setMAddCompany] = useState('');
-  const [mAddRole, setMAddRole] = useState('');
-  const [mAddEmail, setMAddEmail] = useState('');
-  const [mAddPhone, setMAddPhone] = useState('');
-  const [mAddTag, setMAddTag] = useState('');
-  const [mAddSubmitting, setMAddSubmitting] = useState(false);
 
   // Edit-mode state — shared between desktop inline form and mobile sheet.
   // We track which contact is being edited (id) plus the draft values.
@@ -82,15 +72,6 @@ export const CustomerBlock: React.FC<CustomerBlockProps> = ({
 
   const [groupByTag, setGroupByTag] = useState(false);
   const [collapsedTags, setCollapsedTags] = useState<Set<string>>(new Set());
-
-  const resetMobileAddForm = () => {
-    setMAddName('');
-    setMAddCompany('');
-    setMAddRole('');
-    setMAddEmail('');
-    setMAddPhone('');
-    setMAddTag('');
-  };
 
   const beginEditContact = (contact: CustomerContact) => {
     setEditingId(contact.id);
@@ -219,14 +200,7 @@ export const CustomerBlock: React.FC<CustomerBlockProps> = ({
           <button
             type="button"
             className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-            onClick={() => {
-              if (isMobile) {
-                resetMobileAddForm();
-                setMobileAddOpen(true);
-                return;
-              }
-              setAdding((value) => !value);
-            }}
+            onClick={() => setAdding((value) => !value)}
             aria-label={t`Add customer contact`}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -249,8 +223,8 @@ export const CustomerBlock: React.FC<CustomerBlockProps> = ({
         </div>
       </div>
 
-      {adding && !isMobile && (
-        <AddContactForm onSave={handleSave} onCancel={() => setAdding(false)} people={people} />
+      {canEditContacts && adding && (
+        <AddContactForm mobile={isMobile} onSave={handleSave} onCancel={() => setAdding(false)} people={people} />
       )}
 
       {contacts.length === 0 && !adding && (
@@ -303,75 +277,6 @@ export const CustomerBlock: React.FC<CustomerBlockProps> = ({
         contact={mobileSheetContact}
         onClose={() => setMobileSheetContact(null)}
       />
-
-      {/* M4: bottom sheet for adding a contact on mobile (replaces the inline
-          AddContactForm which doesn't fit on narrow viewports). */}
-      {canEditContacts && isMobile && (
-        <MobileFormSheet
-          open={mobileAddOpen}
-          onClose={() => setMobileAddOpen(false)}
-          onSubmit={async () => {
-            if (mAddSubmitting) return;
-            const trimmedName = mAddName.trim();
-            if (!trimmedName) return;
-            setMAddSubmitting(true);
-            try {
-              const ok = await onAddContact({
-                customerId: customer.id,
-                name: trimmedName,
-                company: mAddCompany.trim() || null,
-                role: mAddRole.trim() || null,
-                email: mAddEmail.trim() || null,
-                phone: mAddPhone.trim() || null,
-                tag: mAddTag.trim() || null,
-              });
-              if (ok) {
-                resetMobileAddForm();
-                setMobileAddOpen(false);
-              }
-            } finally {
-              setMAddSubmitting(false);
-            }
-          }}
-          title={t`Add customer contact`}
-          submitting={mAddSubmitting}
-          canSave={mAddName.trim().length > 0}
-          saveLabel={t`Add`}
-        >
-          <Input
-            placeholder={t`Full name`}
-            value={mAddName}
-            onChange={(event) => setMAddName(event.target.value)}
-            autoFocus
-          />
-          <Input
-            placeholder={t`Company`}
-            value={mAddCompany}
-            onChange={(event) => setMAddCompany(event.target.value)}
-          />
-          <Input
-            placeholder={t`Role / job title`}
-            value={mAddRole}
-            onChange={(event) => setMAddRole(event.target.value)}
-          />
-          <Input
-            placeholder={t`Tag`}
-            value={mAddTag}
-            onChange={(event) => setMAddTag(event.target.value)}
-          />
-          <Input
-            type="email"
-            placeholder="Email"
-            value={mAddEmail}
-            onChange={(event) => setMAddEmail(event.target.value)}
-          />
-          <Input
-            placeholder={t`Phone`}
-            value={mAddPhone}
-            onChange={(event) => setMAddPhone(event.target.value)}
-          />
-        </MobileFormSheet>
-      )}
 
       {canEditContacts && isMobile && mobileEditContact && (
         <MobileFormSheet
