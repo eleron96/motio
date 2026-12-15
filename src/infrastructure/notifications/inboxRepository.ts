@@ -28,7 +28,7 @@ export type TaskNotification = {
   type:
     | 'task_assigned' | 'comment_mention' | 'task_updated' | 'task_reminder'
     | 'export_ready' | 'export_failed'
-    | 'project_milestone_added' | 'project_note_added' | 'project_contacts_changed';
+    | 'project_milestone_added' | 'project_milestone_moved' | 'project_note_added' | 'project_contacts_changed';
   // Null for account-level notifications (data export lifecycle).
   workspaceId: string | null;
   workspaceName: string;
@@ -60,6 +60,7 @@ const NOTIFICATION_TYPES: ReadonlySet<TaskNotification['type']> = new Set([
   'export_ready',
   'export_failed',
   'project_milestone_added',
+  'project_milestone_moved',
   'project_note_added',
   'project_contacts_changed',
 ]);
@@ -70,6 +71,7 @@ export const isExportNotification = (notification: Pick<TaskNotification, 'type'
 
 export const isProjectNotification = (notification: Pick<TaskNotification, 'type'>) => (
   notification.type === 'project_milestone_added'
+  || notification.type === 'project_milestone_moved'
   || notification.type === 'project_note_added'
   || notification.type === 'project_contacts_changed'
 );

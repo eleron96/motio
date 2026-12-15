@@ -6,6 +6,7 @@ import type {
   PlannerStore,
 } from '@/features/planner/store/plannerStore.contract';
 import { mapTaskSubtaskRow, TaskSubtaskRow } from '@/features/planner/store/plannerStore.helpers';
+import { buildSubtaskInsertRows } from '@/shared/domain/taskSubtaskImages';
 
 // Subtasks of a task and the pictures they carry.
 type SubtaskActions = Pick<
@@ -77,15 +78,7 @@ export const createSubtaskActions = (
 
     const { error } = await supabase
       .from('task_subtasks')
-      .insert(titles.map((title, index) => ({
-        workspace_id: workspaceId,
-        task_id: taskId,
-        title,
-        is_done: false,
-        done_at: null,
-        position: index,
-        ...(images?.[index]?.length ? { images: images[index] } : {}),
-      })));
+      .insert(buildSubtaskInsertRows(workspaceId, taskId, titles, images));
 
     if (error) {
       return { error: error.message };

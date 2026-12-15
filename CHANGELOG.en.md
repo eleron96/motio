@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.93] - 2026-12-15
+### Added
+- You are also notified when a milestone in a project you track moves to another date.
+
+
+### Fixed
+- Subtasks are no longer lost when creating a task where some of them have a picture and others do not.
+
 ## [0.10.92] - 2026-12-15
 ### Added
 - If you track a project, Motio tells you when a teammate adds a milestone or a note to it, or changes its contacts. New tasks in the project are not announced separately.

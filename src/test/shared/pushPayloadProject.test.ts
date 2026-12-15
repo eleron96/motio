@@ -6,16 +6,16 @@ const link = { taskId: null, workspaceId: 'ws-1', projectId: 'project-1' };
 
 const push = (
   locale: 'ru' | 'en' | 'de',
-  type: 'project_milestone_added' | 'project_note_added' | 'project_contacts_changed',
+  type: 'project_milestone_added' | 'project_milestone_moved' | 'project_note_added' | 'project_contacts_changed',
   actorName: string | null = 'Анна',
 ) => renderNotificationPush(
   locale,
   {
     type,
     actorName,
-    taskTitle: type === 'project_milestone_added' ? 'Сдача АГР' : '',
+    taskTitle: type.startsWith('project_milestone') ? 'Сдача АГР' : '',
     commentPreview: null,
-    taskStartDate: type === 'project_milestone_added' ? '2026-12-17' : null,
+    taskStartDate: type.startsWith('project_milestone') ? '2026-12-17' : null,
     projectName: 'Север',
   },
   link,
@@ -34,6 +34,19 @@ describe('push about a tracked project', () => {
       .toBe('Анна added a milestone to "Север": December 17 — Сдача АГР');
     expect(push('de', 'project_milestone_added').body)
       .toBe('Анна hat einen Meilenstein zu „Север“ hinzugefügt: 17. Dezember — Сдача АГР');
+  });
+
+  it('says where a moved milestone ended up', () => {
+    expect(push('ru', 'project_milestone_moved')).toMatchObject({
+      title: 'Веха перенесена',
+      body: 'Анна перенёс(ла) веху «Сдача АГР» на 17 декабря в проекте «Север»',
+    });
+    expect(push('ru', 'project_milestone_moved', null).body)
+      .toBe('Веха «Сдача АГР» перенесена на 17 декабря в проекте «Север»');
+    expect(push('en', 'project_milestone_moved').body)
+      .toBe('Анна moved the milestone "Сдача АГР" in "Север" to December 17');
+    expect(push('de', 'project_milestone_moved', null).body)
+      .toBe('Der Meilenstein „Сдача АГР“ in „Север“ wurde auf den 17. Dezember verschoben');
   });
 
   it('says a note was added or contacts changed, and in which project', () => {

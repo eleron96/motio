@@ -109,6 +109,44 @@ describe("notifications for tracked projects (0195)", () => {
     });
   });
 
+  it("tells a tracker when a milestone moves to another date, once per run of moves, and not when it is renamed (0196)", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const projectId = await createProject(client, "North");
+      await track(client, projectId, charlie);
+      const milestone = await client.query<{ id: string }>(
+        "insert into public.milestones (workspace_id, project_id, date, title) values ($1, $2, '2026-12-17', 'Handover') returning id",
+        [WORKSPACE_ID, projectId],
+      );
+      const other = await client.query<{ id: string }>(
+        "insert into public.milestones (workspace_id, project_id, date, title) values ($1, $2, '2026-12-01', 'Survey') returning id",
+        [WORKSPACE_ID, projectId],
+      );
+      await actAs(client, bob);
+      const moved = async () => (await notices(client)).filter((n) => n.type === "project_milestone_moved");
+
+      await client.query("update public.milestones set title = 'Handover' where id = $1", [milestone.rows[0].id]);
+      await client.query("update public.milestones set title = 'Handover' , date = date where id = $1", [milestone.rows[0].id]);
+      expect(await moved()).toEqual([]);
+
+      await client.query("update public.milestones set date = '2026-12-18' where id = $1", [milestone.rows[0].id]);
+      await client.query("update public.milestones set date = '2026-12-20' where id = $1", [milestone.rows[0].id]);
+      expect(await moved()).toEqual([expect.objectContaining({
+        recipient_user_id: charlie, actor_user_id: bob, project_id: projectId,
+        task_title_snapshot: "Handover", task_start_date_snapshot: "2026-12-20",
+      })]);
+
+      // Another milestone of the same project is its own news.
+      await client.query("update public.milestones set date = '2026-12-02' where id = $1", [other.rows[0].id]);
+      expect((await moved()).map((n) => n.task_title_snapshot).sort()).toEqual(["Handover", "Survey"]);
+
+      // Once read, the next move is announced again.
+      await client.query("update public.user_notifications set read_at = now() where workspace_id = $1", [WORKSPACE_ID]);
+      await client.query("update public.milestones set date = '2026-12-22' where id = $1", [milestone.rows[0].id]);
+      expect(await moved()).toHaveLength(3);
+    });
+  });
+
   it("stays silent for people who do not track the project, for sample data and for new tasks", async () => {
     await withRollback(async (client) => {
       await loadFixture(client, "account-deletion.sql");

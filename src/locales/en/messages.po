@@ -460,8 +460,8 @@ msgid "A person's colour is used on dashboard charts, on their day-off circles i
 msgstr "A person's colour is used on dashboard charts, on their day-off circles in the calendar and behind their initials."
 
 #: src/features/auth/components/AccountNotificationsSection.tsx
-msgid "A project I track gets a milestone, a note or a contact change"
-msgstr "A project I track gets a milestone, a note or a contact change"
+msgid "A project I track gets a milestone, a note or a contact change, or a milestone moves"
+msgstr "A project I track gets a milestone, a note or a contact change, or a milestone moves"
 
 #: src/features/workspace/components/WorkspaceTimelineDensitySetting.tsx
 msgid "A small photo next to the name; rows only as tall as their tasks."
@@ -4467,6 +4467,10 @@ msgstr "Milestone"
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "Milestone actions"
 msgstr "Milestone actions"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "Milestone moved to {dateLabel}: {milestoneTitle}"
+msgstr "Milestone moved to {dateLabel}: {milestoneTitle}"
 
 #: src/features/planner/components/timeline/MilestoneDialog.tsx
 msgid "Milestone name..."

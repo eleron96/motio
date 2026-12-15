@@ -11,7 +11,7 @@ menu under your avatar, which shows the unread count.
 | someone mentions you in a comment with **@** |
 | someone changes or deletes a task of yours |
 | a [reminder](./tasks.md#reminders) set on a task of yours is due |
-| someone adds a milestone or a note to a project you [track](./projects.md#track-archive-delete), or changes its contacts |
+| someone adds a milestone or a note to a project you [track](./projects.md#track-archive-delete), moves a milestone to another date, or changes its contacts |
 | your data export is ready, or has failed |
 
 Invitations to other workspaces appear in the same list under **Invites**, with
@@ -38,7 +38,7 @@ Push notifications reach you even when Motio isn't open.
 2. Choose what you want to hear about: **A task is assigned to me**,
    **I'm mentioned in a comment**, **One of my tasks changes**,
    **A task reminder is due**,
-   **A project I track gets a milestone, a note or a contact change**.
+   **A project I track gets a milestone, a note or a contact change, or a milestone moves**.
 
 Clicking a push opens the task or the project. Push is set up per browser and device, so switch it on
 on each computer and phone you use.
