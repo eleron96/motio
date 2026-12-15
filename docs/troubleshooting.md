@@ -177,6 +177,15 @@ pgrep -fl 'git (merge|commit)' || rm -f .git/HEAD.lock .git/refs/heads/main.lock
 `MERGE_HEAD` may still be present with a fully merged index: `git commit --no-edit`
 completes it. If the merge state is gone, simply run the merge again.
 
+## A bulk insert fails with `null value in column …` though the column has a default
+
+`supabase.from(table).insert([row, row])` sends the union of the rows' keys as
+the column list. A row that lacks one of those keys gets `NULL` there, not the
+column default, and one such row fails the whole insert. This is how subtasks of
+a new task were lost when only some of them had pictures (fixed in 0.10.93).
+Build the rows with the same keys in each — see `buildSubtaskInsertRows` in
+`src/shared/domain/taskSubtaskImages.ts`. A single-object insert is not affected.
+
 ## A migration is `EXECUTED` but its object is missing
 
 `databasechangelog` records that a changeset ran, not that its object survived.
