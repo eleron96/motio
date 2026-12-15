@@ -49,7 +49,9 @@ Pick a project to open its card:
 From a project's **⋯** menu:
 
 - **Track** — your own shortcut: tracked projects go to the top of every project list,
-  in filters and in the task's **Project** field. Nobody else is affected.
+  in filters and in the task's **Project** field. Nobody else is affected. You also get
+  a [notification](./notifications.md) when someone adds a milestone or a note to a
+  tracked project or changes its contacts.
 - **Archive** — for finished projects. An archived project disappears from the timeline's
   **Projects** rows and from filters; its tasks stay. **Unarchive** brings it back;
   **Show archived** lists them.

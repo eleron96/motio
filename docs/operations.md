@@ -98,6 +98,7 @@ What `up-prod` does (in order):
   undone from that dump (if `AUTO_KEYCLOAK_PRE_SYNC_BACKUP=true`; the very first
   deploy backs up after the start);
 - runs the Keycloak realm drift audit (audit-only by default);
+- rebuilds the backup and notification worker from the deployed source, as does the testing stack;
 - snapshots the database and uploaded files before new service images start
   (`prod-snapshot.sh`, if `AUTO_PRE_START_SNAPSHOT` is not `false`);
 - takes a pre-migration backup (if `AUTO_PRE_MIGRATION_BACKUP=true`);

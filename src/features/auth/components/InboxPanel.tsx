@@ -4,8 +4,8 @@ import { t } from '@lingui/macro';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/lib/classNames';
-import { isExportNotification } from '@/infrastructure/notifications/inboxRepository';
-import { formatNotificationDate, reminderLabel, roleLabel } from '@/features/auth/lib/inboxLabels';
+import { isExportNotification, isProjectNotification } from '@/infrastructure/notifications/inboxRepository';
+import { formatNotificationDate, projectNotificationTitle, reminderLabel, roleLabel } from '@/features/auth/lib/inboxLabels';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import { useTodayKey } from '@/shared/hooks/useTodayKey';
 import type { InboxFeed } from '@/features/auth/hooks/useInboxFeed';
@@ -127,7 +127,10 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ feed, variant = 'popover
                 const isExport = isExportNotification(notification);
                 // The referenced task no longer exists (deleted). The row is
                 // kept (with its title snapshot) but shown as unavailable.
-                const taskGone = !isExport && (!notification.taskId || !notification.taskExists);
+                const isProject = isProjectNotification(notification);
+                const taskGone = !isExport && (isProject
+                  ? !notification.projectId || !notification.projectExists
+                  : !notification.taskId || !notification.taskExists);
 
                 // Secondary line: who acted (and where), shown under the title.
                 // The last branch is a NEUTRAL catch-all, not "assigned":
@@ -142,6 +145,10 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ feed, variant = 'popover
                       ? <>{actorLabel} {t`updated a task`} · {notification.workspaceName}</>
                       : notification.type === 'task_reminder'
                         ? <>{reminderLabel(notification.taskStartDate, todayIso, locale)} · {notification.workspaceName}</>
+                      : notification.type === 'project_milestone_added'
+                        ? <>{actorLabel} · {notification.projectName || t`Project`} · {notification.workspaceName}</>
+                      : isProject
+                        ? <>{actorLabel} · {notification.workspaceName}</>
                       : notification.type === 'export_ready'
                         ? <>{t`Open Account settings to download the file.`}</>
                         : notification.type === 'export_failed'
@@ -152,7 +159,9 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ feed, variant = 'popover
                   ? (notification.type === 'export_ready'
                     ? t`Your data export is ready.`
                     : t`Your data export failed.`)
-                  : notification.taskTitle;
+                  : isProject
+                    ? projectNotificationTitle(notification, locale)
+                    : notification.taskTitle;
 
                 return (
                   // Whole card is clickable (opens the task / marks export read).
@@ -219,7 +228,7 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ feed, variant = 'popover
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">{subNode}</p>
                         {taskGone && (
                           <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
-                            {t`Task deleted`}
+                            {isProject ? t`Project deleted` : t`Task deleted`}
                           </p>
                         )}
                         {dateLabel && (

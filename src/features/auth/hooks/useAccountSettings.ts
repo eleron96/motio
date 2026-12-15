@@ -79,6 +79,7 @@ export const useAccountSettings = (open: boolean) => {
   const [pushOnMention, setPushOnMention] = useState(true);
   const [pushOnTaskChange, setPushOnTaskChange] = useState(true);
   const [pushOnReminder, setPushOnReminder] = useState(true);
+  const [pushOnProjectUpdate, setPushOnProjectUpdate] = useState(true);
   const [weekViewEnabled, setWeekViewEnabled] = useState(false);
   const [weekNumbersEnabled, setWeekNumbersEnabled] = useState(false);
   const [boardViewEnabled, setBoardViewEnabled] = useState(false);
@@ -124,6 +125,7 @@ export const useAccountSettings = (open: boolean) => {
         setPushOnMention(prefs.push_on_mention !== false);
         setPushOnTaskChange(prefs.push_on_task_change !== false);
         setPushOnReminder(prefs.push_on_reminder !== false);
+        setPushOnProjectUpdate(prefs.push_on_project_update !== false);
         // The toggle reflects THIS browser: on only when permission is granted
         // and an active push subscription actually exists here.
         const deviceSubscribed = getNotificationPermission() === 'granted'
@@ -265,7 +267,7 @@ export const useAccountSettings = (open: boolean) => {
   };
 
   const updatePushEventPref = async (
-    key: 'push_on_assignment' | 'push_on_mention' | 'push_on_task_change' | 'push_on_reminder',
+    key: 'push_on_assignment' | 'push_on_mention' | 'push_on_task_change' | 'push_on_reminder' | 'push_on_project_update',
     checked: boolean,
     setLocal: (value: boolean) => void,
     previous: boolean,
@@ -389,6 +391,8 @@ export const useAccountSettings = (open: boolean) => {
     setPushOnTaskChange,
     pushOnReminder,
     setPushOnReminder,
+    pushOnProjectUpdate,
+    setPushOnProjectUpdate,
     weekViewEnabled,
     setWeekViewEnabled,
     weekNumbersEnabled,

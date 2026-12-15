@@ -21,6 +21,7 @@ dist-ssr
 *.local
 .env
 .env.compose
+*.p8
 .env.*
 !.env.example
 !.env.test

@@ -192,6 +192,8 @@ default). Old `VITE_FEATURE_TIME_OFF`, `VITE_FEATURE_WORKLOAD_HEATMAP`,
 
 ## Push notifications
 
+### Browser and PWA
+
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` — the key pair the `push`
   Edge Function signs with. Generate a pair with `npx web-push generate-vapid-keys`;
   use separate keys per server.
@@ -201,13 +203,50 @@ default). Old `VITE_FEATURE_TIME_OFF`, `VITE_FEATURE_WORKLOAD_HEATMAP`,
 
 Without both keys the function reports push as not configured, and nothing is sent.
 
-The server only sends to the browsers' own push services: Google FCM (Chrome, Android
+The Web Push sender only contacts the browsers' own push services, including Google FCM (Chrome, Android
 and other Chromium browsers), Mozilla (Firefox), Apple (Safari on macOS and iOS) and
 Microsoft WNS (Edge on Windows). A subscription pointing anywhere else is refused by
 the database and skipped by the `push` function, so nobody can make the server send
 requests to other addresses. A browser on another push service cannot turn push on;
 its host is added in `infra/supabase/functions/_shared/pushEndpoint.ts` and the
 matching migration.
+
+### Native iOS notifications
+
+The optional worker in the `backup` container sends alerts over HTTP/2 to APNs.
+It uses the same inbox events as Web Push and keeps a separate delivery record
+per device. It never modifies browser subscriptions or the Web Push delivery flag.
+The Web Push switch and VAPID settings have no effect on native delivery.
+The alert shows what the browser notification shows: who did it and the task or
+project it is about, so this text is visible on the lock screen according to the
+phone's own preview setting.
+
+Set the following variables in the server's private `.env` only if you operate
+the iOS app and have an [APNs signing key](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)
+for its bundle identifier.
+
+| Variable | Value |
+| --- | --- |
+| `APNS_ENVIRONMENTS` | Empty disables the worker. Use `development` for development-signed builds or `production` for TestFlight and App Store builds. Only list both, separated by a comma, if the key supports both. |
+| `APNS_BUNDLE_ID` | Exact bundle identifier of the signed app. |
+| `APNS_TEAM_ID` | Apple Developer team ID. |
+| `APNS_KEY_ID` | Key ID from Apple Developer. |
+| `APNS_KEY_BASE64` | The complete APNs private key file encoded as one line of Base64. Treat this as the private key itself. |
+
+Prefer a key limited to the app and the required Apple environment. Never put
+this value in browser variables, a client binary, a repository or a log.
+After migration 0194, recreate `backup` with the new settings. Check the
+`environment` and `last_seen_at` columns in `public.ios_push_workers`. The
+worker refreshes them every minute. A row older than three minutes no longer
+enables registration. A rejected provider credential requires correcting
+the settings and restarting the worker. Clear `APNS_ENVIRONMENTS` and
+recreate `backup` to disable delivery.
+
+The app registers after the user grants permission and can fall back to
+local notifications if registration is unavailable. Bindings expire after
+30 days without renewal. Only unread task notifications created after
+registration within the last hour are eligible. Banners omit names, task
+titles and comment text. A tap resolves the task under the current session.
 
 ## Email (`mailer`)
 

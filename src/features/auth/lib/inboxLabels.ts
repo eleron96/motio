@@ -3,6 +3,7 @@ import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { formatDayAndMonth } from '@/shared/lib/dateFnsLocale';
 import type { Locale } from '@/shared/lib/locale';
 import type { WorkspaceRole } from '@/features/auth/store/authStore';
+import type { TaskNotification } from '@/infrastructure/notifications/inboxRepository';
 
 export const roleLabel = (role: WorkspaceRole) => {
   if (role === 'admin') return t`Admin`;
@@ -24,6 +25,26 @@ export const reminderLabel = (taskStartDate: string | null, todayIso: string, lo
   return taskStartDate > todayIso
     ? t`Reminder: starts on ${dateLabel}`
     : t`Reminder: started on ${dateLabel}`;
+};
+
+/**
+ * The headline of a notice about a followed project: what happened and, for a
+ * new milestone, its date and title ("New milestone: 17 December — Handover").
+ */
+export const projectNotificationTitle = (
+  notification: Pick<TaskNotification, 'type' | 'taskTitle' | 'taskStartDate' | 'projectName'>,
+  locale: Locale,
+) => {
+  const projectName = notification.projectName || t`Project`;
+  if (notification.type === 'project_milestone_added') {
+    const milestone = [
+      notification.taskStartDate ? formatDayAndMonth(notification.taskStartDate, locale) : '',
+      notification.taskTitle,
+    ].filter(Boolean).join(' — ');
+    return t`New milestone: ${milestone}`;
+  }
+  if (notification.type === 'project_note_added') return t`New note in project ${projectName}`;
+  return t`Contacts updated in project ${projectName}`;
 };
 
 export const formatNotificationDate = (isoDate: string) => {

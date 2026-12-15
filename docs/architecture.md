@@ -113,6 +113,16 @@ the chosen time arrives, at most once per assignee per task in 12 hours. If the 
 runs late, it catches up on reminders less than three hours overdue and skips those
 scheduled after their due time.
 
+Notifications for tracked projects (migration 0195) are written by row triggers on
+`milestones` (insert), `project_activity` (insert), `project_members` and
+`customer_contacts` (insert, update, delete). They go to active members who have the
+project in `project_tracking`, never to the person who made the change. Contact edits
+of one project by one person collapse into one unread notification per ten minutes; a
+change to a client's contact produces one notification per recipient, whatever number
+of that client's projects they track. The notification carries `project_id` and a name
+snapshot; for a milestone its title and date travel in `task_title_snapshot` and
+`task_start_date_snapshot`.
+
 ### `api`
 
 The workspace API — other systems read a workspace and import absences —

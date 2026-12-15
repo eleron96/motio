@@ -11,18 +11,21 @@ menu under your avatar, which shows the unread count.
 | someone mentions you in a comment with **@** |
 | someone changes or deletes a task of yours |
 | a [reminder](./tasks.md#reminders) set on a task of yours is due |
+| someone adds a milestone or a note to a project you [track](./projects.md#track-archive-delete), or changes its contacts |
 | your data export is ready, or has failed |
 
 Invitations to other workspaces appear in the same list under **Invites**, with
 **Accept** and **Decline**.
 
 Unread notifications are highlighted. Click one to open its task; opening a task marks
-its notifications as read. Each has **Mark as read** / **Mark as unread** and
+its notifications as read. A notification about a tracked project opens the project. Each has **Mark as read** / **Mark as unread** and
 **Delete**, and **Delete all** clears the list.
 
 To keep the list calm, several changes to one task by the same person within a couple
 of minutes arrive as one notification, and a change to a whole repeating series is one
-notification too. Motio doesn't remind you about every deadline on its own: the
+notification too. Contact changes in one project by the same person within ten minutes
+are one notification as well, and a new task in a tracked project isn't announced at
+all. Motio doesn't remind you about every deadline on its own: the
 [morning brief](#the-morning-brief) does that job once a day, and a
 [reminder](./tasks.md#reminders) comes only for a task somebody set one on.
 
@@ -34,9 +37,10 @@ Push notifications reach you even when Motio isn't open.
    notifications when the browser asks.
 2. Choose what you want to hear about: **A task is assigned to me**,
    **I'm mentioned in a comment**, **One of my tasks changes**,
-   **A task reminder is due**.
+   **A task reminder is due**,
+   **A project I track gets a milestone, a note or a contact change**.
 
-Clicking a push opens the task. Push is set up per browser and device, so switch it on
+Clicking a push opens the task or the project. Push is set up per browser and device, so switch it on
 on each computer and phone you use.
 
 ### On iPhone and iPad

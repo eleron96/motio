@@ -90,6 +90,7 @@ rsync_output="$(
     --exclude 'node_modules' \
     --exclude 'dist' \
     --exclude '.env' \
+    --exclude '*.p8' \
     --exclude 'notes/' \
     --exclude 'infra/seeds/' \
     --exclude 'infra/backups' \

@@ -459,6 +459,10 @@ msgstr "A person you can reuse across projects."
 msgid "A person's colour is used on dashboard charts, on their day-off circles in the calendar and behind their initials."
 msgstr "A person's colour is used on dashboard charts, on their day-off circles in the calendar and behind their initials."
 
+#: src/features/auth/components/AccountNotificationsSection.tsx
+msgid "A project I track gets a milestone, a note or a contact change"
+msgstr "A project I track gets a milestone, a note or a contact change"
+
 #: src/features/workspace/components/WorkspaceTimelineDensitySetting.tsx
 msgid "A small photo next to the name; rows only as tall as their tasks."
 msgstr "A small photo next to the name; rows only as tall as their tasks."
@@ -1790,6 +1794,10 @@ msgstr "Contact details"
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "Contacts"
 msgstr "Contacts"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "Contacts updated in project {projectName}"
+msgstr "Contacts updated in project {projectName}"
 
 #: src/features/projects/components/projectCard/ActivityBlock.tsx
 #: src/features/projects/components/projectCard/ActivityBlock.tsx
@@ -4704,6 +4712,14 @@ msgstr "New group"
 msgid "New milestone"
 msgstr "New milestone"
 
+#: src/features/auth/lib/inboxLabels.ts
+msgid "New milestone: {milestone}"
+msgstr "New milestone: {milestone}"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "New note in project {projectName}"
+msgstr "New note in project {projectName}"
+
 #: src/features/workspace/components/SettingsPanel.tsx
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 msgid "New owner"
@@ -5970,6 +5986,8 @@ msgstr "Profile"
 msgid "Progress: {0} / {1}"
 msgstr "Progress: {0} / {1}"
 
+#: src/features/auth/components/InboxPanel.tsx
+#: src/features/auth/lib/inboxLabels.ts
 #: src/features/dashboard/components/WidgetFilterGroupsEditor.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx
@@ -6009,6 +6027,10 @@ msgstr "Project colours"
 #: src/features/onboarding/lib/onboardingTour.ts
 msgid "Project deadlines live in this row, above everyone's tasks."
 msgstr "Project deadlines live in this row, above everyone's tasks."
+
+#: src/features/auth/components/InboxPanel.tsx
+msgid "Project deleted"
+msgstr "Project deleted"
 
 #: src/features/projects/components/ProjectFormDialogs.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
@@ -7918,6 +7940,10 @@ msgstr "This person already has access to the workspace."
 #: src/features/projects/pages/ProjectsPage.tsx
 msgid "this project"
 msgstr "this project"
+
+#: src/features/auth/hooks/useInboxFeed.ts
+msgid "This project has been deleted."
+msgstr "This project has been deleted."
 
 #. placeholder {0}: deleteTarget.name
 #: src/features/projects/components/ContactsPeoplePanel.tsx

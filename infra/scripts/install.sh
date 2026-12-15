@@ -274,6 +274,13 @@ values = {
     "VAPID_SUBJECT": f"mailto:{email}",
     "VITE_PUSH_VAPID_PUBLIC_KEY": vapid_public,
 
+    # Native push requires credentials for the operator’s iOS bundle.
+    "APNS_ENVIRONMENTS": "",
+    "APNS_BUNDLE_ID": "",
+    "APNS_TEAM_ID": "",
+    "APNS_KEY_ID": "",
+    "APNS_KEY_BASE64": "",
+
     # Without an SMTP server Motio sends nothing anyway (the mailer falls back to
     # a dry run when the host is empty), so the flag stays 0: adding the
     # GOTRUE_SMTP_* settings later is then all it takes. Older installs may

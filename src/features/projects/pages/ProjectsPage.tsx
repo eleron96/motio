@@ -24,7 +24,7 @@ import { useProjectRecordActions } from '@/features/projects/hooks/useProjectRec
 import { useProjectTasksView } from '@/features/projects/hooks/useProjectTasksView';
 import { useContactsDirectory } from '@/features/projects/hooks/useContactsDirectory';
 import { useProjectsLists } from '@/features/projects/hooks/useProjectsLists';
-import { useMilestoneDeepLink } from '@/features/projects/hooks/useMilestoneDeepLink';
+import { useMilestoneDeepLink, useProjectDeepLink } from '@/features/projects/hooks/useMilestoneDeepLink';
 import { useOpenProjectTaskInTimeline } from '@/features/projects/hooks/useOpenProjectTaskInTimeline';
 import { useWorkspaceHeader } from '@/features/workspace/components/WorkspaceLayout';
 import { Button } from '@/shared/ui/button';
@@ -144,6 +144,7 @@ const ProjectsPage = () => {
   }, [currentWorkspaceId, loadWorkspaceData]);
 
   useMilestoneDeepLink({ milestones, preferences, setSelectedMilestoneId });
+  useProjectDeepLink(projects, preferences);
 
   const { addProjectWithGroupSync, updateProjectWithGroupSync } = useProjectGroupSync();
 

@@ -24,6 +24,17 @@ interface PushCopy {
   reminderToday: (title: string) => string;
   reminderTomorrow: (title: string) => string;
   reminderOn: (title: string, date: string) => string;
+  project: string;
+  milestoneHeading: string;
+  /** `what` is "17 December — Handover": the date and the title, whichever exist. */
+  milestoneAddedBy: (actor: string, what: string, project: string) => string;
+  milestoneAdded: (what: string, project: string) => string;
+  noteHeading: string;
+  noteAddedBy: (actor: string, project: string) => string;
+  noteAdded: (project: string) => string;
+  contactsHeading: string;
+  contactsChangedBy: (actor: string, project: string) => string;
+  contactsChanged: (project: string) => string;
 }
 
 const COPY: Record<PushLocale, PushCopy> = {
@@ -44,6 +55,16 @@ const COPY: Record<PushLocale, PushCopy> = {
     reminderToday: (title) => `Сегодня: ${title}`,
     reminderTomorrow: (title) => `Завтра: ${title}`,
     reminderOn: (title, date) => `${title} — начало ${date}`,
+    project: "Проект",
+    milestoneHeading: "Новая веха",
+    milestoneAddedBy: (actor, what, project) => `${actor} добавил(а) веху ${what} в проект «${project}»`,
+    milestoneAdded: (what, project) => `Добавлена новая веха ${what} в проект «${project}»`,
+    noteHeading: "Новая заметка",
+    noteAddedBy: (actor, project) => `${actor} добавил(а) заметку в проекте «${project}»`,
+    noteAdded: (project) => `Добавлена новая заметка в проекте «${project}»`,
+    contactsHeading: "Контакты изменены",
+    contactsChangedBy: (actor, project) => `${actor} изменил(а) контакты в проекте «${project}»`,
+    contactsChanged: (project) => `Изменены контакты в проекте «${project}»`,
   },
   en: {
     testTitle: "Motio — test notification",
@@ -62,6 +83,16 @@ const COPY: Record<PushLocale, PushCopy> = {
     reminderToday: (title) => `Today: ${title}`,
     reminderTomorrow: (title) => `Tomorrow: ${title}`,
     reminderOn: (title, date) => `${title} — starts ${date}`,
+    project: "Project",
+    milestoneHeading: "New milestone",
+    milestoneAddedBy: (actor, what, project) => `${actor} added a milestone to "${project}": ${what}`,
+    milestoneAdded: (what, project) => `New milestone in "${project}": ${what}`,
+    noteHeading: "New note",
+    noteAddedBy: (actor, project) => `${actor} added a note to "${project}"`,
+    noteAdded: (project) => `New note in "${project}"`,
+    contactsHeading: "Contacts updated",
+    contactsChangedBy: (actor, project) => `${actor} updated the contacts of "${project}"`,
+    contactsChanged: (project) => `The contacts of "${project}" were updated`,
   },
   de: {
     testTitle: "Motio – Testbenachrichtigung",
@@ -80,6 +111,16 @@ const COPY: Record<PushLocale, PushCopy> = {
     reminderToday: (title) => `Heute: ${title}`,
     reminderTomorrow: (title) => `Morgen: ${title}`,
     reminderOn: (title, date) => `${title} – Beginn am ${date}`,
+    project: "Projekt",
+    milestoneHeading: "Neuer Meilenstein",
+    milestoneAddedBy: (actor, what, project) => `${actor} hat einen Meilenstein zu „${project}“ hinzugefügt: ${what}`,
+    milestoneAdded: (what, project) => `Neuer Meilenstein in „${project}“: ${what}`,
+    noteHeading: "Neue Notiz",
+    noteAddedBy: (actor, project) => `${actor} hat eine Notiz zu „${project}“ hinzugefügt`,
+    noteAdded: (project) => `Neue Notiz in „${project}“`,
+    contactsHeading: "Kontakte geändert",
+    contactsChangedBy: (actor, project) => `${actor} hat die Kontakte von „${project}“ geändert`,
+    contactsChanged: (project) => `Die Kontakte von „${project}“ wurden geändert`,
   },
 };
 
@@ -106,7 +147,10 @@ export type NotificationPushType =
   | "task_assigned"
   | "comment_mention"
   | "task_updated"
-  | "task_reminder";
+  | "task_reminder"
+  | "project_milestone_added"
+  | "project_note_added"
+  | "project_contacts_changed";
 
 export interface NotificationPushInput {
   type: NotificationPushType;
@@ -116,6 +160,8 @@ export interface NotificationPushInput {
   /** Reminders only: the task's first day (YYYY-MM-DD) and how far ahead it was when the reminder fired. */
   taskStartDate?: string | null;
   reminderDaysBefore?: number | null;
+  /** Project notices only. The milestone's title and date travel in taskTitle / taskStartDate. */
+  projectName?: string | null;
 }
 
 const DATE_LOCALES: Record<PushLocale, string> = { ru: "ru-RU", en: "en-US", de: "de-DE" };
@@ -135,6 +181,7 @@ export const formatPushDate = (locale: PushLocale, isoDate: string | null | unde
 export interface PushLink {
   taskId: string | null;
   workspaceId: string | null;
+  projectId?: string | null;
 }
 
 // Deep link the notification click opens: straight to the task on the timeline
@@ -150,6 +197,14 @@ export const buildPushUrl = (
   const params = new URLSearchParams({ ws: link.workspaceId, task: link.taskId });
   if (openPanel) params.set("panel", "1");
   return `${base}/app?${params.toString()}`;
+};
+
+// Deep link of a project notice: the project card (/app/projects?ws=..&project=..).
+export const buildProjectPushUrl = (appUrl: string, link: PushLink): string => {
+  const base = (appUrl || "").replace(/\/+$/, "");
+  if (!link.projectId || !link.workspaceId) return base || "/";
+  const params = new URLSearchParams({ ws: link.workspaceId, project: link.projectId });
+  return `${base}/app/projects?${params.toString()}`;
 };
 
 // Turn a user_notifications row into the notification the browser shows. Text is
@@ -191,6 +246,29 @@ export const renderNotificationPush = (
       else if (input.reminderDaysBefore === 1) body = copy.reminderTomorrow(title);
       else body = date ? copy.reminderOn(title, date) : title;
       break;
+    }
+    case "project_milestone_added":
+    case "project_note_added":
+    case "project_contacts_changed": {
+      const project = (input.projectName ?? "").trim() || copy.project;
+      if (input.type === "project_milestone_added") {
+        const what = [formatPushDate(locale, input.taskStartDate), input.taskTitle.trim()]
+          .filter(Boolean).join(" — ");
+        heading = copy.milestoneHeading;
+        body = actor ? copy.milestoneAddedBy(actor, what, project) : copy.milestoneAdded(what, project);
+      } else if (input.type === "project_note_added") {
+        heading = copy.noteHeading;
+        body = actor ? copy.noteAddedBy(actor, project) : copy.noteAdded(project);
+      } else {
+        heading = copy.contactsHeading;
+        body = actor ? copy.contactsChangedBy(actor, project) : copy.contactsChanged(project);
+      }
+      return {
+        title: heading,
+        body,
+        url: buildProjectPushUrl(appUrl, link),
+        tag: link.projectId ? `motio-project-${link.projectId}-${input.type}` : undefined,
+      };
     }
   }
 

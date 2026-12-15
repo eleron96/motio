@@ -108,7 +108,7 @@ async function seedNotifications(client: PoolClient) {
 // Every notification the client parses (inboxRepository.parseTaskNotifications).
 const NOTIFICATION_KEYS = [
   "actorDisplayName", "actorEmail", "actorUserId", "commentId", "commentPreview", "createdAt",
-  "id", "readAt", "taskExists", "taskId", "taskStartDate", "taskTitle", "type",
+  "id", "projectExists", "projectId", "projectName", "readAt", "taskExists", "taskId", "taskStartDate", "taskTitle", "type",
   "workspaceId", "workspaceName",
 ];
 

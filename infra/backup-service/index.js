@@ -18,6 +18,7 @@ const { runDailyBackup, createHeartbeat } = require('./dailyRun');
 const { parseAgeRecipient, encryptWithAge, createS3Uploader } = require('./encryption');
 const { FILES_PREFIX, listLocalFiles, syncFilesToS3 } = require('./fileSync');
 const { checkBucketBudget } = require('./bucketBudget');
+const { startIOSPushWorker } = require('./iosPushWorker');
 const {
   tickAccountPurge,
   tickDataExportWorker,
@@ -1038,6 +1039,10 @@ if (ACCOUNT_DELETION_CRON_ENABLED) {
   console.log('Account-deletion cron disabled (SUPABASE_INTERNAL_URL / SUPABASE_SERVICE_ROLE_KEY not set).');
 }
 
+// Native delivery is independent of the Web Push cron and its credentials.
+const stopIOSPush = startIOSPushWorker({ pool });
+delete process.env.APNS_KEY_BASE64; // Don't pass the signing key to pg_dump, tar, etc.
+
 app.listen(PORT, () => {
   console.log(`Backup service listening on ${PORT}`);
-});
+}).once('close', stopIOSPush);

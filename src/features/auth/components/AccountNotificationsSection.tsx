@@ -30,11 +30,13 @@ export const AccountNotificationsSection: React.FC<AccountNotificationsSectionPr
     pushOnAssignment,
     pushOnMention,
     pushOnReminder,
+    pushOnProjectUpdate,
     pushOnTaskChange,
     pushSupported,
     setPushOnAssignment,
     setPushOnMention,
     setPushOnReminder,
+    setPushOnProjectUpdate,
     setPushOnTaskChange,
     updatePushEventPref,
     user,
@@ -145,6 +147,18 @@ export const AccountNotificationsSection: React.FC<AccountNotificationsSectionPr
                   id="push-reminder"
                   checked={pushOnReminder}
                   onCheckedChange={(checked) => updatePushEventPref('push_on_reminder', checked, setPushOnReminder, pushOnReminder)}
+                  disabled={pushBusy}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="push-project-update" className="cursor-pointer text-sm font-normal">
+                  {t`A project I track gets a milestone, a note or a contact change`}
+                </Label>
+                <Switch
+                  size={switchSize}
+                  id="push-project-update"
+                  checked={pushOnProjectUpdate}
+                  onCheckedChange={(checked) => updatePushEventPref('push_on_project_update', checked, setPushOnProjectUpdate, pushOnProjectUpdate)}
                   disabled={pushBusy}
                 />
               </div>
