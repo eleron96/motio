@@ -61,3 +61,20 @@ describe('pastedImageFiles', () => {
     expect(pastedImageFiles(null)).toEqual([]);
   });
 });
+
+describe('buildSubtaskInsertRows', () => {
+  it('gives every row the same columns, so a subtask without pictures next to one with pictures is not written as NULL', async () => {
+    const { buildSubtaskInsertRows } = await import('@/shared/domain/taskSubtaskImages');
+    const picture = { id: 'media-1', token: 'token-1' };
+    const rows = buildSubtaskInsertRows('ws-1', 'task-1', ['With picture', 'Plain', 'Also plain'], [[picture], [], []]);
+
+    expect(rows.map((row) => row.images)).toEqual([[picture], [], []]);
+    expect(new Set(rows.map((row) => Object.keys(row).sort().join(','))).size).toBe(1);
+    expect(rows.map((row) => row.position)).toEqual([0, 1, 2]);
+  });
+
+  it('writes an empty picture list when the form has no pictures at all', async () => {
+    const { buildSubtaskInsertRows } = await import('@/shared/domain/taskSubtaskImages');
+    expect(buildSubtaskInsertRows('ws-1', 'task-1', ['One', 'Two']).map((row) => row.images)).toEqual([[], []]);
+  });
+});

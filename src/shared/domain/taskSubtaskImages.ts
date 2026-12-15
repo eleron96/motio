@@ -84,3 +84,25 @@ export const selectSubtaskImageFiles = <F extends { type: string; size: number }
     overLimit: Math.max(0, valid.length - room),
   };
 };
+
+/**
+ * Rows for writing several new subtasks in one request. Every row carries
+ * `images`, even an empty list: a bulk insert names the union of the rows'
+ * keys as its columns, and a row that lacks one of them gets NULL there, not
+ * the column default — one subtask with a picture next to one without would
+ * fail the whole insert on `images not null`.
+ */
+export const buildSubtaskInsertRows = (
+  workspaceId: string,
+  taskId: string,
+  titles: string[],
+  images?: TaskSubtaskImage[][],
+) => titles.map((title, index) => ({
+  workspace_id: workspaceId,
+  task_id: taskId,
+  title,
+  is_done: false,
+  done_at: null,
+  position: index,
+  images: images?.[index] ?? [],
+}));
