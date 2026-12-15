@@ -244,9 +244,14 @@ recreate `backup` to disable delivery.
 
 The app registers after the user grants permission and can fall back to
 local notifications if registration is unavailable. Bindings expire after
-30 days without renewal. Only unread task notifications created after
-registration within the last hour are eligible. Banners omit names, task
-titles and comment text. A tap resolves the task under the current session.
+30 days without renewal. Only unread notifications created after
+registration within the last hour are eligible, and only of the kinds the
+device asked for at registration: `task_assigned`, `comment_mention`,
+`task_updated`, `task_reminder`, and for tracked projects
+`project_milestone_added`, `project_milestone_moved`, `project_note_added`,
+`project_contacts_changed` (migrations 0195 and 0196). The payload carries
+`taskId`, or `projectId` for a project notification; a tap opens it under the
+current session.
 
 ## Email (`mailer`)
 
