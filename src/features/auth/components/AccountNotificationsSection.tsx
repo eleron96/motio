@@ -152,7 +152,7 @@ export const AccountNotificationsSection: React.FC<AccountNotificationsSectionPr
               </div>
               <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="push-project-update" className="cursor-pointer text-sm font-normal">
-                  {t`A project I track gets a milestone, a note or a contact change`}
+                  {t`A project I track gets a milestone, a note or a contact change, or a milestone moves`}
                 </Label>
                 <Switch
                   size={switchSize}

@@ -34,6 +34,7 @@ const PREF_KEY_BY_TYPE: Record<string, string> = {
   task_updated: "push_on_task_change",
   task_reminder: "push_on_reminder",
   project_milestone_added: "push_on_project_update",
+  project_milestone_moved: "push_on_project_update",
   project_note_added: "push_on_project_update",
   project_contacts_changed: "push_on_project_update",
 };

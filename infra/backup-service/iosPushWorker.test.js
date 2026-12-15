@@ -200,6 +200,11 @@ test('a project notice names the project and opens it instead of a task', async 
   });
   assert.equal(body.projectId, project.project_id);
   assert.equal('taskId' in body, false);
+  await client.send({ ...project, kind: 'project_milestone_moved' });
+  assert.deepEqual(f.requests.at(-1).body.aps.alert, {
+    title: 'Веха перенесена',
+    body: 'Анна перенёс(ла) веху «Сдача АГР» на 17 декабря в проекте «Север»',
+  });
   await client.send({ ...project, kind: 'project_note_added', actor_name: null, language: 'en' });
   assert.equal(f.requests.at(-1).body.aps.alert.body, 'New note in "Север"');
   await client.send({ ...project, kind: 'project_contacts_changed', language: 'de' });

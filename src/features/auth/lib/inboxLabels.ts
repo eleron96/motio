@@ -43,6 +43,11 @@ export const projectNotificationTitle = (
     ].filter(Boolean).join(' — ');
     return t`New milestone: ${milestone}`;
   }
+  if (notification.type === 'project_milestone_moved') {
+    const milestoneTitle = notification.taskTitle;
+    const dateLabel = notification.taskStartDate ? formatDayAndMonth(notification.taskStartDate, locale) : '';
+    return t`Milestone moved to ${dateLabel}: ${milestoneTitle}`;
+  }
   if (notification.type === 'project_note_added') return t`New note in project ${projectName}`;
   return t`Contacts updated in project ${projectName}`;
 };

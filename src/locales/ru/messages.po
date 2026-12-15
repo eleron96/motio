@@ -460,8 +460,8 @@ msgid "A person's colour is used on dashboard charts, on their day-off circles i
 msgstr "Цвет человека используется на графиках дашборда, на кружках его отпусков в календаре и за инициалами."
 
 #: src/features/auth/components/AccountNotificationsSection.tsx
-msgid "A project I track gets a milestone, a note or a contact change"
-msgstr "В отслеживаемом проекте появилась веха, заметка или изменились контакты"
+msgid "A project I track gets a milestone, a note or a contact change, or a milestone moves"
+msgstr "В отслеживаемом проекте появилась или перенесена веха, добавлена заметка или изменились контакты"
 
 #: src/features/workspace/components/WorkspaceTimelineDensitySetting.tsx
 msgid "A small photo next to the name; rows only as tall as their tasks."
@@ -4467,6 +4467,10 @@ msgstr "Веха"
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "Milestone actions"
 msgstr "Действия с вехой"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "Milestone moved to {dateLabel}: {milestoneTitle}"
+msgstr "Веха перенесена на {dateLabel}: {milestoneTitle}"
 
 #: src/features/planner/components/timeline/MilestoneDialog.tsx
 msgid "Milestone name..."

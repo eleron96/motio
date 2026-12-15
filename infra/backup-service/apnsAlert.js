@@ -10,6 +10,7 @@ const copy = {
     task_updated: ['Задача изменилась', (a, t) => `${a} изменил(а) задачу: ${t}`, (t) => `Изменена задача: ${t}`],
     reminder: ['Напоминание о задаче', (t) => `Сегодня: ${t}`, (t) => `Завтра: ${t}`, (t, d) => `${t} — начало ${d}`],
     project_milestone_added: ['Новая веха', (a, p, w) => `${a} добавил(а) веху ${w} в проект «${p}»`, (p, w) => `Добавлена новая веха ${w} в проект «${p}»`],
+    project_milestone_moved: ['Веха перенесена', (a, p, t, d) => `${a} перенёс(ла) веху «${t}» на ${d} в проекте «${p}»`, (p, t, d) => `Веха «${t}» перенесена на ${d} в проекте «${p}»`],
     project_note_added: ['Новая заметка', (a, p) => `${a} добавил(а) заметку в проекте «${p}»`, (p) => `Добавлена новая заметка в проекте «${p}»`],
     project_contacts_changed: ['Контакты изменены', (a, p) => `${a} изменил(а) контакты в проекте «${p}»`, (p) => `Изменены контакты в проекте «${p}»`],
   },
@@ -21,6 +22,7 @@ const copy = {
     task_updated: ['Task updated', (a, t) => `${a} updated: ${t}`, (t) => `Updated: ${t}`],
     reminder: ['Task reminder', (t) => `Today: ${t}`, (t) => `Tomorrow: ${t}`, (t, d) => `${t} — starts ${d}`],
     project_milestone_added: ['New milestone', (a, p, w) => `${a} added a milestone to "${p}": ${w}`, (p, w) => `New milestone in "${p}": ${w}`],
+    project_milestone_moved: ['Milestone moved', (a, p, t, d) => `${a} moved the milestone "${t}" in "${p}" to ${d}`, (p, t, d) => `The milestone "${t}" in "${p}" moved to ${d}`],
     project_note_added: ['New note', (a, p) => `${a} added a note to "${p}"`, (p) => `New note in "${p}"`],
     project_contacts_changed: ['Contacts updated', (a, p) => `${a} updated the contacts of "${p}"`, (p) => `The contacts of "${p}" were updated`],
   },
@@ -32,12 +34,13 @@ const copy = {
     task_updated: ['Aufgabe geändert', (a, t) => `${a} hat geändert: ${t}`, (t) => `Geändert: ${t}`],
     reminder: ['Erinnerung an eine Aufgabe', (t) => `Heute: ${t}`, (t) => `Morgen: ${t}`, (t, d) => `${t} – Beginn am ${d}`],
     project_milestone_added: ['Neuer Meilenstein', (a, p, w) => `${a} hat einen Meilenstein zu „${p}“ hinzugefügt: ${w}`, (p, w) => `Neuer Meilenstein in „${p}“: ${w}`],
+    project_milestone_moved: ['Meilenstein verschoben', (a, p, t, d) => `${a} hat den Meilenstein „${t}“ in „${p}“ auf den ${d} verschoben`, (p, t, d) => `Der Meilenstein „${t}“ in „${p}“ wurde auf den ${d} verschoben`],
     project_note_added: ['Neue Notiz', (a, p) => `${a} hat eine Notiz zu „${p}“ hinzugefügt`, (p) => `Neue Notiz in „${p}“`],
     project_contacts_changed: ['Kontakte geändert', (a, p) => `${a} hat die Kontakte von „${p}“ geändert`, (p) => `Die Kontakte von „${p}“ wurden geändert`],
   },
 };
 const dateLocales = { ru: 'ru-RU', en: 'en-US', de: 'de-DE' };
-const projectKinds = ['project_milestone_added', 'project_note_added', 'project_contacts_changed'];
+const projectKinds = ['project_milestone_added', 'project_milestone_moved', 'project_note_added', 'project_contacts_changed'];
 const taskKinds = ['task_assigned', 'comment_mention', 'task_updated', 'task_reminder'];
 
 // APNs caps the whole payload at 4 KB; a title or a comment can be longer.
@@ -68,6 +71,11 @@ function alertFor(row) {
   if (projectKinds.includes(row.kind)) {
     const [title, withActor, plain] = text[row.kind];
     const project = clip(row.project_name, 80) || text.project;
+    if (row.kind === 'project_milestone_moved') {
+      const milestone = clip(row.title, 120);
+      const date = dayAndMonth(language, row.start_date);
+      return { title, body: actor ? withActor(actor, project, milestone, date) : plain(project, milestone, date) };
+    }
     const what = [dayAndMonth(language, row.start_date), clip(row.title, 120)].filter(Boolean).join(' — ');
     return { title, body: actor ? withActor(actor, project, what) : plain(project, what) };
   }

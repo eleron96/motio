@@ -145,7 +145,7 @@ export const InboxPanel: React.FC<InboxPanelProps> = ({ feed, variant = 'popover
                       ? <>{actorLabel} {t`updated a task`} · {notification.workspaceName}</>
                       : notification.type === 'task_reminder'
                         ? <>{reminderLabel(notification.taskStartDate, todayIso, locale)} · {notification.workspaceName}</>
-                      : notification.type === 'project_milestone_added'
+                      : notification.type === 'project_milestone_added' || notification.type === 'project_milestone_moved'
                         ? <>{actorLabel} · {notification.projectName || t`Project`} · {notification.workspaceName}</>
                       : isProject
                         ? <>{actorLabel} · {notification.workspaceName}</>

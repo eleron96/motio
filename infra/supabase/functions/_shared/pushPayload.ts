@@ -29,6 +29,9 @@ interface PushCopy {
   /** `what` is "17 December — Handover": the date and the title, whichever exist. */
   milestoneAddedBy: (actor: string, what: string, project: string) => string;
   milestoneAdded: (what: string, project: string) => string;
+  milestoneMovedHeading: string;
+  milestoneMovedBy: (actor: string, title: string, date: string, project: string) => string;
+  milestoneMoved: (title: string, date: string, project: string) => string;
   noteHeading: string;
   noteAddedBy: (actor: string, project: string) => string;
   noteAdded: (project: string) => string;
@@ -59,6 +62,9 @@ const COPY: Record<PushLocale, PushCopy> = {
     milestoneHeading: "Новая веха",
     milestoneAddedBy: (actor, what, project) => `${actor} добавил(а) веху ${what} в проект «${project}»`,
     milestoneAdded: (what, project) => `Добавлена новая веха ${what} в проект «${project}»`,
+    milestoneMovedHeading: "Веха перенесена",
+    milestoneMovedBy: (actor, title, date, project) => `${actor} перенёс(ла) веху «${title}» на ${date} в проекте «${project}»`,
+    milestoneMoved: (title, date, project) => `Веха «${title}» перенесена на ${date} в проекте «${project}»`,
     noteHeading: "Новая заметка",
     noteAddedBy: (actor, project) => `${actor} добавил(а) заметку в проекте «${project}»`,
     noteAdded: (project) => `Добавлена новая заметка в проекте «${project}»`,
@@ -87,6 +93,9 @@ const COPY: Record<PushLocale, PushCopy> = {
     milestoneHeading: "New milestone",
     milestoneAddedBy: (actor, what, project) => `${actor} added a milestone to "${project}": ${what}`,
     milestoneAdded: (what, project) => `New milestone in "${project}": ${what}`,
+    milestoneMovedHeading: "Milestone moved",
+    milestoneMovedBy: (actor, title, date, project) => `${actor} moved the milestone "${title}" in "${project}" to ${date}`,
+    milestoneMoved: (title, date, project) => `The milestone "${title}" in "${project}" moved to ${date}`,
     noteHeading: "New note",
     noteAddedBy: (actor, project) => `${actor} added a note to "${project}"`,
     noteAdded: (project) => `New note in "${project}"`,
@@ -115,6 +124,9 @@ const COPY: Record<PushLocale, PushCopy> = {
     milestoneHeading: "Neuer Meilenstein",
     milestoneAddedBy: (actor, what, project) => `${actor} hat einen Meilenstein zu „${project}“ hinzugefügt: ${what}`,
     milestoneAdded: (what, project) => `Neuer Meilenstein in „${project}“: ${what}`,
+    milestoneMovedHeading: "Meilenstein verschoben",
+    milestoneMovedBy: (actor, title, date, project) => `${actor} hat den Meilenstein „${title}“ in „${project}“ auf den ${date} verschoben`,
+    milestoneMoved: (title, date, project) => `Der Meilenstein „${title}“ in „${project}“ wurde auf den ${date} verschoben`,
     noteHeading: "Neue Notiz",
     noteAddedBy: (actor, project) => `${actor} hat eine Notiz zu „${project}“ hinzugefügt`,
     noteAdded: (project) => `Neue Notiz in „${project}“`,
@@ -149,6 +161,7 @@ export type NotificationPushType =
   | "task_updated"
   | "task_reminder"
   | "project_milestone_added"
+  | "project_milestone_moved"
   | "project_note_added"
   | "project_contacts_changed";
 
@@ -248,6 +261,7 @@ export const renderNotificationPush = (
       break;
     }
     case "project_milestone_added":
+    case "project_milestone_moved":
     case "project_note_added":
     case "project_contacts_changed": {
       const project = (input.projectName ?? "").trim() || copy.project;
@@ -256,6 +270,13 @@ export const renderNotificationPush = (
           .filter(Boolean).join(" — ");
         heading = copy.milestoneHeading;
         body = actor ? copy.milestoneAddedBy(actor, what, project) : copy.milestoneAdded(what, project);
+      } else if (input.type === "project_milestone_moved") {
+        const date = formatPushDate(locale, input.taskStartDate);
+        const milestone = input.taskTitle.trim();
+        heading = copy.milestoneMovedHeading;
+        body = actor
+          ? copy.milestoneMovedBy(actor, milestone, date, project)
+          : copy.milestoneMoved(milestone, date, project);
       } else if (input.type === "project_note_added") {
         heading = copy.noteHeading;
         body = actor ? copy.noteAddedBy(actor, project) : copy.noteAdded(project);

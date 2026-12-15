@@ -114,7 +114,7 @@ runs late, it catches up on reminders less than three hours overdue and skips th
 scheduled after their due time.
 
 Notifications for tracked projects (migration 0195) are written by row triggers on
-`milestones` (insert), `project_activity` (insert), `project_members` and
+`milestones` (insert; a change of the date — migration 0196), `project_activity` (insert), `project_members` and
 `customer_contacts` (insert, update, delete). They go to active members who have the
 project in `project_tracking`, never to the person who made the change. Contact edits
 of one project by one person collapse into one unread notification per ten minutes; a
