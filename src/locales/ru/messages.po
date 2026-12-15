@@ -459,6 +459,10 @@ msgstr "Человек, которого можно переиспользова
 msgid "A person's colour is used on dashboard charts, on their day-off circles in the calendar and behind their initials."
 msgstr "Цвет человека используется на графиках дашборда, на кружках его отпусков в календаре и за инициалами."
 
+#: src/features/auth/components/AccountNotificationsSection.tsx
+msgid "A project I track gets a milestone, a note or a contact change"
+msgstr "В отслеживаемом проекте появилась веха, заметка или изменились контакты"
+
 #: src/features/workspace/components/WorkspaceTimelineDensitySetting.tsx
 msgid "A small photo next to the name; rows only as tall as their tasks."
 msgstr "Маленькое фото рядом с именем; строки не выше своих задач."
@@ -1790,6 +1794,10 @@ msgstr "Контактные данные"
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "Contacts"
 msgstr "Контакты"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "Contacts updated in project {projectName}"
+msgstr "Изменены контакты в проекте {projectName}"
 
 #: src/features/projects/components/projectCard/ActivityBlock.tsx
 #: src/features/projects/components/projectCard/ActivityBlock.tsx
@@ -4704,6 +4712,14 @@ msgstr "Новая группа"
 msgid "New milestone"
 msgstr "Новая веха"
 
+#: src/features/auth/lib/inboxLabels.ts
+msgid "New milestone: {milestone}"
+msgstr "Новая веха: {milestone}"
+
+#: src/features/auth/lib/inboxLabels.ts
+msgid "New note in project {projectName}"
+msgstr "Новая заметка в проекте {projectName}"
+
 #: src/features/workspace/components/SettingsPanel.tsx
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 msgid "New owner"
@@ -5970,6 +5986,8 @@ msgstr "Профиль"
 msgid "Progress: {0} / {1}"
 msgstr "Прогресс: {0} / {1}"
 
+#: src/features/auth/components/InboxPanel.tsx
+#: src/features/auth/lib/inboxLabels.ts
 #: src/features/dashboard/components/WidgetFilterGroupsEditor.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx
@@ -6009,6 +6027,10 @@ msgstr "Цвета проектов"
 #: src/features/onboarding/lib/onboardingTour.ts
 msgid "Project deadlines live in this row, above everyone's tasks."
 msgstr "В этой строке — сроки проектов, над задачами всей команды."
+
+#: src/features/auth/components/InboxPanel.tsx
+msgid "Project deleted"
+msgstr "Проект удалён"
 
 #: src/features/projects/components/ProjectFormDialogs.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
@@ -7918,6 +7940,10 @@ msgstr "У этого человека уже есть доступ к прос�
 #: src/features/projects/pages/ProjectsPage.tsx
 msgid "this project"
 msgstr "этот проект"
+
+#: src/features/auth/hooks/useInboxFeed.ts
+msgid "This project has been deleted."
+msgstr "Этот проект был удалён."
 
 #. placeholder {0}: deleteTarget.name
 #: src/features/projects/components/ContactsPeoplePanel.tsx

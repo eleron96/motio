@@ -217,6 +217,9 @@ The optional worker in the `backup` container sends alerts over HTTP/2 to APNs.
 It uses the same inbox events as Web Push and keeps a separate delivery record
 per device. It never modifies browser subscriptions or the Web Push delivery flag.
 The Web Push switch and VAPID settings have no effect on native delivery.
+The alert shows what the browser notification shows: who did it and the task or
+project it is about, so this text is visible on the lock screen according to the
+phone's own preview setting.
 
 Set the following variables in the server's private `.env` only if you operate
 the iOS app and have an [APNs signing key](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)

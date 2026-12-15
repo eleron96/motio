@@ -6,6 +6,7 @@ import {
   deleteAllTaskNotifications,
   fetchInbox,
   isExportNotification,
+  isProjectNotification,
   markAllTaskNotificationsRead,
   markTaskNotificationsReadForTask,
   subscribeToInboxChanges,
@@ -489,6 +490,19 @@ export function useInboxFeed({ enabled = true, onDismiss }: UseInboxFeedOptions 
 
     if (!notification.readAt) {
       await updateTaskNotification(notification.id, 'markRead');
+    }
+
+    // A notice about a followed project opens the project card.
+    if (isProjectNotification(notification)) {
+      if (!notification.projectId || !notification.projectExists) {
+        toast(t`This project has been deleted.`);
+      } else {
+        if (currentWorkspaceId !== notification.workspaceId) setCurrentWorkspaceId(notification.workspaceId);
+        dismissRef.current?.();
+        navigate(`${basePath}/projects?project=${encodeURIComponent(notification.projectId)}`);
+      }
+      setOpeningNotificationId(null);
+      return;
     }
 
     // The task is gone (deleted -> task_id nulled, or otherwise missing). Don't

@@ -1,17 +1,11 @@
 const { createPrivateKey, sign } = require('node:crypto');
 const http2 = require('node:http2');
+const { alertFor, projectKinds } = require('./apnsAlert');
 
 const origins = {
   development: 'https://api.sandbox.push.apple.com',
   production: 'https://api.push.apple.com',
 };
-const messages = {
-  task_assigned: { en: 'A task was assigned to you.', ru: 'Вам назначили задачу.', de: 'Dir wurde eine Aufgabe zugewiesen.' },
-  comment_mention: { en: 'You were mentioned in a comment.', ru: 'Вас упомянули в комментарии.', de: 'Du wurdest in einem Kommentar erwähnt.' },
-  task_updated: { en: 'A task was updated.', ru: 'Задача обновлена.', de: 'Eine Aufgabe wurde aktualisiert.' },
-  task_reminder: { en: 'Task reminder', ru: 'Напоминание о задаче', de: 'Aufgabenerinnerung' },
-};
-
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 // Apple requires a P-256 signing key and raw R || S signatures, not ASN.1 DER.
@@ -45,21 +39,22 @@ function makeSigner(env) {
   };
 }
 
+const isId = (id) => typeof id === 'string' && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id);
+
 function payload(row) {
-  // Keep task content, names and other inbox fields off the lock screen.
-  if (!Object.hasOwn(messages, row.kind)
-    || ![row.task_id, row.workspace_id, row.notification_id, row.binding_id].every(
-      (id) => typeof id === 'string' && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id),
-    )) return null;
-  const text = messages[row.kind];
-  const body = Object.hasOwn(text, row.language) ? text[row.language] : text.en;
+  // A project notice opens the project card, everything else opens a task.
+  const aboutProject = projectKinds.includes(row.kind);
+  const alert = alertFor(row);
+  if (!alert || ![row.workspace_id, row.notification_id, row.binding_id, aboutProject ? row.project_id : row.task_id].every(isId)) {
+    return null;
+  }
   const badge = Number.isSafeInteger(row.badge) && row.badge >= 0 ? row.badge : 0;
   return JSON.stringify({
-    aps: { alert: { title: 'Motio', body }, sound: 'default', badge },
+    aps: { alert, sound: 'default', badge },
     notificationId: row.notification_id,
     bindingId: row.binding_id,
     type: row.kind,
-    taskId: row.task_id,
+    ...(aboutProject ? { projectId: row.project_id } : { taskId: row.task_id }),
     workspaceId: row.workspace_id,
     openPanel: row.kind === 'comment_mention',
   });

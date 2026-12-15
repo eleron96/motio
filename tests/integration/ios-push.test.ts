@@ -213,6 +213,35 @@ describe("native iOS alert delivery (0194)", () => {
     });
   });
 
+  it("delivers a notice about a tracked project, which has no task, with the project to open (0195)", async () => {
+    await withRollback(async (db) => {
+      await task(db);
+      await heartbeat(db);
+      await register(db, { kinds: ["project_milestone_added"] });
+      const project = await db.query<{ id: string }>(
+        "insert into public.projects (workspace_id, name, color) values ($1, 'North', '#94a3b8') returning id",
+        [workspace],
+      );
+      await db.query(`
+        insert into public.user_notifications
+          (recipient_user_id, workspace_id, type, project_id, project_name_snapshot, task_title_snapshot,
+           task_start_date_snapshot, created_at)
+        values ($1, $2, 'project_milestone_added', $3, 'North', 'Handover', '2026-12-17', clock_timestamp()),
+               ($1, $2, 'project_note_added', $3, 'North', '', null, clock_timestamp())
+      `, [bob, workspace, project.rows[0].id]);
+      const rows = await claim(db);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        kind: "project_milestone_added", task_id: null, project_id: project.rows[0].id,
+        project_name: "North", title: "Handover",
+      });
+      // A task notice whose task is gone still goes nowhere.
+      await register(db);
+      await notify(db, null);
+      expect(await claim(db)).toEqual([]);
+    });
+  });
+
   it("delivers reminders to subscribed devices and caps a worker batch at 200", async () => {
     await withRollback(async (db) => {
       const id = await task(db);
@@ -246,9 +275,11 @@ describe("native iOS alert delivery (0194)", () => {
       expect(await claim(db, [])).toEqual([]);
       expect(await claim(db, environments, 0)).toEqual([]);
       const [delivery] = await claim(db);
-      expect(delivery).toEqual({
+      expect(delivery).toMatchObject({
         notification_id: mention, binding_id: binding, environment: "development", token, language: "de",
         kind: "comment_mention", task_id: id, workspace_id: workspace, badge: 3, attempt: 1,
+        // 0195: what the alert text is built from.
+        title: "Test task", actor_name: null, preview: null, project_id: null, project_name: null,
       });
       expect(await claim(db)).toEqual([]);
       await finish(db, delivery, "sent");

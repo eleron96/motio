@@ -33,6 +33,9 @@ const PREF_KEY_BY_TYPE: Record<string, string> = {
   comment_mention: "push_on_mention",
   task_updated: "push_on_task_change",
   task_reminder: "push_on_reminder",
+  project_milestone_added: "push_on_project_update",
+  project_note_added: "push_on_project_update",
+  project_contacts_changed: "push_on_project_update",
 };
 
 const jsonResponse = (body: Record<string, unknown>, status = 200) =>
@@ -132,6 +135,8 @@ interface ClaimedNotification {
   task_start_date_snapshot: string | null;
   comment_preview: string | null;
   reminder_days_before: number | null;
+  project_id: string | null;
+  project_name_snapshot: string | null;
 }
 
 interface RecipientProfile {
@@ -241,8 +246,9 @@ const handleFlush = async () => {
         commentPreview: row.comment_preview,
         taskStartDate: row.task_start_date_snapshot,
         reminderDaysBefore: row.reminder_days_before,
+        projectName: row.project_name_snapshot,
       },
-      { taskId: row.task_id, workspaceId: row.workspace_id },
+      { taskId: row.task_id, workspaceId: row.workspace_id, projectId: row.project_id },
       appUrl,
     );
     payload.badge = unreadByUser.get(row.recipient_user_id);

@@ -27,8 +27,9 @@ const row = {
   workspace_id: '33333333-3333-4333-8333-333333333333',
   task_id: '44444444-4444-4444-8444-444444444444',
   attempt: 1,
-  title: 'never send this task title',
-  actor: 'never send this actor',
+  title: 'Site visit',
+  actor_name: 'Анна',
+  preview: 'Посмотрите, пожалуйста',
 };
 
 function fixture() {
@@ -113,7 +114,7 @@ test('a DB error during configuration failure cannot block the backup service st
   assert.ok(!JSON.stringify(f.log).includes(row.token));
 });
 
-test('signs ES256 JWTs, reuses until rotation, and sends only the neutral allowlist', async () => {
+test('signs ES256 JWTs, reuses until rotation, and names the sender and the subject', async () => {
   const f = fixture();
   const client = createApnsClient(f.options);
   const initialTime = f.state.time;
@@ -127,7 +128,11 @@ test('signs ES256 JWTs, reuses until rotation, and sends only the neutral allowl
   assert.equal(headers['apns-expiration'], String(Math.floor(initialTime / 1000) + 900));
   assert.equal(headers['apns-collapse-id'], row.notification_id);
   assert.deepEqual(body, {
-    aps: { alert: { title: 'Motio', body: 'Вас упомянули в комментарии.' }, sound: 'default', badge: 7 },
+    aps: {
+      alert: { title: 'Упоминание в комментарии · Site visit', body: 'Анна: Посмотрите, пожалуйста' },
+      sound: 'default',
+      badge: 7,
+    },
     notificationId: row.notification_id,
     bindingId: row.binding_id,
     type: row.kind,
@@ -165,9 +170,9 @@ test('language and kind are selected locally, all other types and unsafe rows st
       assert.equal(origin, 'https://api.push.apple.com');
       assert.equal(body.openPanel, kind === 'comment_mention');
       assert.equal(body.type, kind);
-      assert.doesNotMatch(JSON.stringify(body), /never send/);
+      assert.match(body.aps.alert.body, /Site visit|Посмотрите/);
     }
-    const texts = f.requests.slice(-4).map((r) => r.body.aps.alert.body);
+    const texts = f.requests.slice(-4).map((r) => `${r.body.aps.alert.title} ${r.body.aps.alert.body}`);
     assert.equal(new Set(texts).size, 3);
     assert.equal(texts[0], texts[3]);
   }
@@ -177,6 +182,32 @@ test('language and kind are selected locally, all other types and unsafe rows st
   }
   assert.equal((await client.send({ ...production, token: '../not-a-token' })).result, 'invalid');
   assert.equal(f.requests.length, 16);
+});
+
+test('a project notice names the project and opens it instead of a task', async () => {
+  const f = fixture();
+  const client = createApnsClient(f.options);
+  const project = {
+    ...row, kind: 'project_milestone_added', task_id: null, preview: null,
+    project_id: '55555555-5555-4555-8555-555555555555', project_name: 'Север',
+    title: 'Сдача АГР', start_date: '2026-12-17',
+  };
+  await client.send(project);
+  const { body } = f.requests.at(-1);
+  assert.deepEqual(body.aps.alert, {
+    title: 'Новая веха',
+    body: 'Анна добавил(а) веху 17 декабря — Сдача АГР в проект «Север»',
+  });
+  assert.equal(body.projectId, project.project_id);
+  assert.equal('taskId' in body, false);
+  await client.send({ ...project, kind: 'project_note_added', actor_name: null, language: 'en' });
+  assert.equal(f.requests.at(-1).body.aps.alert.body, 'New note in "Север"');
+  await client.send({ ...project, kind: 'project_contacts_changed', language: 'de' });
+  assert.equal(f.requests.at(-1).body.aps.alert.body, 'Анна hat die Kontakte von „Север“ geändert');
+  assert.equal((await client.send({ ...project, project_id: null })).result, 'drop');
+  // A long title must not push the payload past the 4 KB APNs limit.
+  await client.send({ ...row, kind: 'task_updated', title: 'x'.repeat(9000) });
+  assert.ok(JSON.stringify(f.requests.at(-1).body).length < 1000);
 });
 
 test('APNs outcome handling distinguishes revoked devices, provider errors and transient failures', async () => {

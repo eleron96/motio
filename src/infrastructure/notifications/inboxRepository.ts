@@ -25,7 +25,10 @@ export type SentInviteSummary = {
 
 export type TaskNotification = {
   id: string;
-  type: 'task_assigned' | 'comment_mention' | 'task_updated' | 'task_reminder' | 'export_ready' | 'export_failed';
+  type:
+    | 'task_assigned' | 'comment_mention' | 'task_updated' | 'task_reminder'
+    | 'export_ready' | 'export_failed'
+    | 'project_milestone_added' | 'project_note_added' | 'project_contacts_changed';
   // Null for account-level notifications (data export lifecycle).
   workspaceId: string | null;
   workspaceName: string;
@@ -36,6 +39,11 @@ export type TaskNotification = {
   taskTitle: string;
   taskStartDate: string | null;
   taskExists: boolean;
+  // Notices about a followed project: the project they point at. For a new
+  // milestone, taskTitle and taskStartDate carry the milestone's title and date.
+  projectId?: string | null;
+  projectName?: string | null;
+  projectExists?: boolean;
   commentId: string | null;
   commentPreview: string | null;
   createdAt: string;
@@ -51,10 +59,19 @@ const NOTIFICATION_TYPES: ReadonlySet<TaskNotification['type']> = new Set([
   'task_reminder',
   'export_ready',
   'export_failed',
+  'project_milestone_added',
+  'project_note_added',
+  'project_contacts_changed',
 ]);
 
 export const isExportNotification = (notification: Pick<TaskNotification, 'type'>) => (
   notification.type === 'export_ready' || notification.type === 'export_failed'
+);
+
+export const isProjectNotification = (notification: Pick<TaskNotification, 'type'>) => (
+  notification.type === 'project_milestone_added'
+  || notification.type === 'project_note_added'
+  || notification.type === 'project_contacts_changed'
 );
 
 const isPendingInvite = (value: unknown): value is PendingInvite => {

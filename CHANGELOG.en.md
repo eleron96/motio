@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- If you track a project, Motio tells you when a teammate adds a milestone or a note to it, or changes its contacts. New tasks in the project are not announced separately.
+
+
+### Changed
+- Notifications in the iPhone app now show who did it and which task it is about, instead of a generic phrase.
 ## [0.10.91] - 2026-12-14
 ### Added
 - The iPhone app can now receive assignments, mentions, task updates and reminders while closed when the server is configured for Apple push notifications.
