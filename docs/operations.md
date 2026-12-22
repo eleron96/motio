@@ -44,6 +44,11 @@ make logs    # follow logs
 | Supabase Auth health | http://localhost:8080/auth/v1/health |
 | Postgres | `localhost:54322` |
 
+All of this is open to your computer only: `make up` publishes its ports on
+`127.0.0.1`, and `npm run dev` listens on `localhost:8080`. Keep it that way: the
+database and Keycloak have default passwords here, and anyone who can reach a Vite 5
+dev server (`--host`, `0.0.0.0`) can run code on your computer (GHSA-p4f5-76q4-ffq7).
+
 ### Alternative mode — Supabase CLI
 
 ```bash
