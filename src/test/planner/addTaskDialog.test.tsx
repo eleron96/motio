@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -186,6 +186,42 @@ describe('AddTaskDialog project defaults', () => {
         projectId: 'project-1',
       }));
     });
+  });
+});
+
+describe('AddTaskDialog list of people', () => {
+  const person = (id: string, name: string) => ({ id, name, userId: `user-${id}`, isActive: true });
+  const listedPeople = () => screen.getAllByRole('button')
+    .map((button) => button.textContent ?? '')
+    .filter((text) => /(Anna|Boris|Clara)$/.test(text))
+    .map((text) => text.match(/(Anna|Boris|Clara)$/)?.[0]);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.plannerState.assignees = [person('a', 'Anna'), person('b', 'Boris'), person('c', 'Clara')];
+  });
+
+  afterEach(() => {
+    mocks.plannerState.assignees = [];
+  });
+
+  it('keeps everyone in the same place, whoever is ticked and however often it opens', async () => {
+    const user = userEvent.setup();
+    render(<AddTaskDialog open onOpenChange={vi.fn()} initialAssigneeIds={['c']} />);
+
+    const field = await screen.findByRole('button', { name: 'Clara' });
+    await user.click(field);
+    await screen.findByRole('button', { name: /Anna$/ });
+    // The field behind the list also reads "Clara": the list itself is the tail.
+    expect(listedPeople().slice(-3)).toEqual(['Anna', 'Boris', 'Clara']);
+
+    await user.click(screen.getByRole('button', { name: /Boris$/ }));
+    expect(listedPeople().slice(-3)).toEqual(['Anna', 'Boris', 'Clara']);
+
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: '2 assignees' }));
+    await screen.findByRole('button', { name: /Anna$/ });
+    expect(listedPeople()).toEqual(['Anna', 'Boris', 'Clara']);
   });
 });
 

@@ -38,7 +38,6 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
     tags,
     activeProjects,
     selectableAssignees,
-    orderedSelectableAssignees,
     assigneeLabel,
     noProjectDisabled,
     projectId,
@@ -57,13 +56,11 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
     endDate,
     setEndDate,
     tagIds,
-    assigneePopoverOpen,
     markChanged,
     repeat,
     handleTagToggle,
     setAssigneeChecked,
     handleStartDateChange,
-    handleAssigneePopoverOpenChange,
   } = form;
   const {
     repeatCount,
@@ -101,7 +98,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
         {isMobile ? (
           <MobileAssigneeField
             label={assigneeLabel}
-            assignees={orderedSelectableAssignees}
+            assignees={selectableAssignees}
             selectedIds={assigneeIds}
             onChange={(ids) => {
               markChanged();
@@ -109,7 +106,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
             }}
           />
         ) : (
-        <Popover open={assigneePopoverOpen} onOpenChange={handleAssigneePopoverOpenChange}>
+        <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full justify-between bg-background font-normal">
               <span className="truncate">{assigneeLabel}</span>
@@ -144,7 +141,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
                     />
                     <span className="text-sm truncate">{t`Unassigned`}</span>
                   </button>
-                  {orderedSelectableAssignees.map((assignee) => (
+                  {selectableAssignees.map((assignee) => (
                     <button
                       key={assignee.id}
                       type="button"

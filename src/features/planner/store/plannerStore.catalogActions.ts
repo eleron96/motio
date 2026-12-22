@@ -5,6 +5,7 @@ import {
   normalizeWorkspaceTemplate,
   type WorkspaceTemplate,
 } from '@/shared/domain/workspaceTemplate';
+import { comparePeopleByName } from '@/shared/domain/personName';
 import { splitStatusLabel } from '@/shared/lib/statusLabels';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import type {
@@ -84,7 +85,7 @@ export const createCatalogActions = (
 
     const added = mapAssigneeRow(data as AssigneeRow);
     set((state) => ({
-      assignees: [...state.assignees, added].sort((left, right) => left.name.localeCompare(right.name)),
+      assignees: [...state.assignees, added].sort(comparePeopleByName),
     }));
     return { assigneeId: added.id };
   },
@@ -116,7 +117,10 @@ export const createCatalogActions = (
 
     const updated = mapAssigneeRow(data as AssigneeRow);
     set((state) => ({
-      assignees: state.assignees.map((assignee) => (assignee.id === id ? updated : assignee)),
+      // A new name can mean a new place in the list.
+      assignees: state.assignees
+        .map((assignee) => (assignee.id === id ? updated : assignee))
+        .sort(comparePeopleByName),
     }));
 
     if (currentAssignee && 'isActive' in updates && currentAssignee.isActive !== updated.isActive) {

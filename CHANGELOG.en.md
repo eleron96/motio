@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- When creating a task, people in the assignee list are now always in alphabetical order.
+
 ## [0.10.93] - 2026-12-15
 ### Added
 - You are also notified when a milestone in a project you track moves to another date.
