@@ -13,14 +13,15 @@ import {
   DashboardStatus,
 } from '@/features/dashboard/types/dashboard';
 import { filterDashboardAssigneeOptions } from '@/features/dashboard/lib/dashboardAssigneeOptions';
-import { createWidgetId } from '@/features/dashboard/lib/dashboardUtils';
+import { MILESTONE_FILTER_FIELDS } from '@/features/dashboard/lib/dashboardMilestoneFilter';
+import { UNASSIGNED_FILTER_VALUE, createWidgetId } from '@/features/dashboard/lib/dashboardUtils';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
 import { t } from '@lingui/macro';
 
-const UNASSIGNED_FILTER_VALUE = '__unassigned__';
-
 interface WidgetFilterGroupsEditorProps {
+  /** What the rules pick: tasks, or milestones (by owner team and project only). */
+  target: 'tasks' | 'milestones';
   filterGroups: DashboardFilterGroup[];
   setFilterGroups: React.Dispatch<React.SetStateAction<DashboardFilterGroup[]>>;
   statuses: DashboardStatus[];
@@ -32,10 +33,12 @@ interface WidgetFilterGroupsEditorProps {
 }
 
 /**
- * "Advanced filters" of a task widget: groups of rules (user, group, status,
- * project equals / not equals), matched with AND or OR inside a group.
+ * "Advanced filters" of a widget: groups of rules (user, group, status, project
+ * equals / not equals), matched with AND or OR inside a group. For milestones
+ * the group is the team that owns the project.
  */
 export const WidgetFilterGroupsEditor: React.FC<WidgetFilterGroupsEditorProps> = ({
+  target,
   filterGroups,
   setFilterGroups,
   statuses,
@@ -44,12 +47,16 @@ export const WidgetFilterGroupsEditor: React.FC<WidgetFilterGroupsEditorProps> =
   groups,
   includeDisabledAssignees,
 }) => {
-  const filterFieldOptions: Array<{ value: DashboardFilterField; label: string }> = [
+  const forMilestones = target === 'milestones';
+  const allFieldOptions: Array<{ value: DashboardFilterField; label: string }> = [
     { value: 'assignee', label: t`User` },
-    { value: 'group', label: t`Group` },
+    { value: 'group', label: forMilestones ? t`Owner team` : t`Group` },
     { value: 'status', label: t`Status` },
     { value: 'project', label: t`Project` },
   ];
+  const filterFieldOptions = forMilestones
+    ? allFieldOptions.filter((option) => MILESTONE_FILTER_FIELDS.includes(option.value))
+    : allFieldOptions;
 
   const filterOperatorOptions: Array<{ value: DashboardFilterOperator; label: string }> = [
     { value: 'eq', label: t`Equals` },
@@ -61,16 +68,18 @@ export const WidgetFilterGroupsEditor: React.FC<WidgetFilterGroupsEditorProps> =
     { value: 'or', label: t`Match any rule (OR)` },
   ];
 
-  const createRule = (field: DashboardFilterField = 'assignee'): DashboardFilterRule => ({
+  const createRule = (): DashboardFilterRule => ({
     id: createWidgetId(),
-    field,
+    field: forMilestones ? 'group' : 'assignee',
     operator: 'eq',
     value: '',
   });
 
   const createGroup = (): DashboardFilterGroup => ({
     id: createWidgetId(),
-    match: 'and',
+    // A milestone has one project and one team, so "this team and that team"
+    // would match nothing: several rules start as alternatives.
+    match: forMilestones ? 'or' : 'and',
     rules: [createRule()],
   });
 
@@ -142,7 +151,9 @@ export const WidgetFilterGroupsEditor: React.FC<WidgetFilterGroupsEditorProps> =
       }));
     }
     if (field === 'group') {
-      return orderedGroups;
+      return forMilestones
+        ? [{ id: UNASSIGNED_FILTER_VALUE, name: t`No team` }, ...orderedGroups]
+        : orderedGroups;
     }
     if (field === 'status') {
       return orderedStatuses.map((status) => ({

@@ -5274,6 +5274,7 @@ msgstr "Задач пока нет."
 msgid "No tasks yet. Double-click any day to create one."
 msgstr "Задач пока нет. Дважды кликните по любому дню, чтобы создать первую."
 
+#: src/features/dashboard/components/WidgetFilterGroupsEditor.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
@@ -5700,6 +5701,7 @@ msgstr "Владеет"
 msgid "Owner"
 msgstr "Владелец"
 
+#: src/features/dashboard/components/WidgetFilterGroupsEditor.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
 #: src/features/projects/components/ProjectFormDialogs.tsx
 #: src/features/projects/components/ProjectsMobileFiltersScreen.tsx

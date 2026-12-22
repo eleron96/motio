@@ -210,3 +210,77 @@ describe('WidgetEditorDialog entity colour toggles', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ useProjectColors: false }));
   });
 });
+
+describe('WidgetEditorDialog milestone filters', () => {
+  const renderEditor = (widget: Partial<DashboardWidget>, onSave = vi.fn()) => {
+    render(
+      <WidgetEditorDialog
+        open
+        onOpenChange={vi.fn()}
+        statuses={[]}
+        projects={[{ id: 'north', name: 'North' }]}
+        assignees={[{ id: 'active-1', name: 'Active User', isActive: true }]}
+        groups={[{ id: 'design', name: 'Design' }, { id: 'field', name: 'Field' }]}
+        initialWidget={buildChartWidget(widget)}
+        onSave={onSave}
+      />,
+    );
+    return onSave;
+  };
+  const milestoneWidget: Partial<DashboardWidget> = { type: 'milestone', groupBy: 'none', milestoneView: 'list' };
+
+  it('narrows a milestones widget to one team', async () => {
+    const user = userEvent.setup();
+    const onSave = renderEditor(milestoneWidget);
+
+    await user.click(screen.getByRole('button', { name: 'Add group' }));
+    const comboboxes = screen.getAllByRole('combobox');
+    await user.click(comboboxes[comboboxes.length - 1]);
+    expect(await screen.findByRole('option', { name: 'No team' })).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Design' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'milestone',
+      filterGroups: [expect.objectContaining({
+        match: 'or',
+        rules: [expect.objectContaining({ field: 'group', operator: 'eq', value: 'design' })],
+      })],
+    }));
+  });
+
+  it('offers only what a milestone has: the owner team and the project', async () => {
+    const user = userEvent.setup();
+    renderEditor(milestoneWidget);
+
+    await user.click(screen.getByRole('button', { name: 'Add group' }));
+    const comboboxes = screen.getAllByRole('combobox');
+    await user.click(comboboxes[comboboxes.length - 3]);
+
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Owner team', 'Project']);
+  });
+
+  it('hides rules about people when a chart becomes a milestones widget, and drops them on save', async () => {
+    const user = userEvent.setup();
+    const onSave = renderEditor({
+      filterGroups: [{
+        id: 'fg',
+        match: 'and',
+        rules: [
+          { id: 'r1', field: 'assignee', operator: 'eq', value: 'active-1' },
+          { id: 'r2', field: 'project', operator: 'eq', value: 'north' },
+        ],
+      }],
+    });
+    expect(screen.getByText('Active User')).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('combobox')[0]);
+    await user.click(await screen.findByRole('option', { name: 'Milestones' }));
+    expect(screen.queryByText('Active User')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave.mock.calls[0][0].filterGroups[0].rules).toEqual([
+      { id: 'r2', field: 'project', operator: 'eq', value: 'north' },
+    ]);
+  });
+});

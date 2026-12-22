@@ -26,16 +26,21 @@ empty dashboard), and change one with the pencil in its header or by right-click
 |---|---|
 | **Text value** | one number: active tasks, tasks done in the last 30 days… |
 | **Chart** | **Bar**, **Line**, **Area** or **Pie (Donut)**, grouped **by user**, **by project**, **by status** or **by task type**, over a **day**, **week** or **month** |
+| **Milestones** | the coming milestones as a **List** or a **Calendar (month)** |
 
 A widget's **day**, **week** and **month** are the last day, the last seven days and
 the last month up to today. Where your server allows it there are also **This calendar
 week**, **Next calendar week** (Monday to Sunday), **This calendar month** and **Next
 calendar month**; a milestones list then shows the milestones of that week or month.
-| **Milestones** | the coming milestones as a **List** or a **Calendar (month)** |
 
-Each widget can be narrowed with filters — by person, project or status, and with
-**Advanced filters**, groups of rules combined with AND or OR. Charts can use a palette, or
-everyone's, every project's or every status's own colour.
+Each widget can be narrowed with **Advanced filters**, groups of rules combined with AND or
+OR. Numbers and charts filter by person, their group, project and status; milestones by
+**owner team** and project. Charts can use a palette, or everyone's, every project's or
+every status's own colour.
+
+To follow each team's milestones, add one **Milestones** widget per team: under **Advanced
+filters** press **Add group** and pick the team. A milestone's team is the **Owner team** of
+its [project](./projects.md); milestones of projects without one are found under **No team**.
 
 Drag a widget by its header to move it, and by its bottom-right corner to resize it. On
 a tablet or phone, hold the header first until moving switches on.

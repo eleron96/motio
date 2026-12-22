@@ -5,6 +5,7 @@ import type {
   DashboardStatus,
   DashboardWidget,
 } from '@/features/dashboard/types/dashboard';
+import { UNASSIGNED_FILTER_VALUE } from '@/features/dashboard/lib/dashboardUtils';
 
 // Dashboards to and from a file (server setting dashboards.transfer). Widgets
 // point at statuses, projects, people and groups by id, and ids differ from one
@@ -127,6 +128,8 @@ export const adaptDashboardFile = (
 
   const missing = new Set<string>();
   const translate = (kind: ReferenceKind, id: string): string | null => {
+    // "Unassigned" / "No team" point at nothing and mean the same everywhere.
+    if (id === UNASSIGNED_FILTER_VALUE) return id;
     const name = file.references[kind][id];
     const found = name ? lookups.get(kind)?.get(nameKey(name)) : undefined;
     if (!found) {

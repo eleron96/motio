@@ -45,7 +45,7 @@ export const createDashboardDataActions = (
         .order('created_at', { ascending: true }),
       supabase
         .from('projects')
-        .select('id, name, code, color')
+        .select('id, name, code, color, owner_group_id')
         .eq('workspace_id', workspaceId)
         .order('created_at', { ascending: true }),
       supabase
@@ -99,6 +99,7 @@ export const createDashboardDataActions = (
       name: row.name as string,
       code: (row as { code?: string | null }).code ?? null,
       color: row.color ?? undefined,
+      ownerGroupId: (row as { owner_group_id?: string | null }).owner_group_id ?? null,
     }));
     const assignees = (assigneesRes.data ?? [])
       .filter((row) => (adminUserId ? row.user_id !== adminUserId : true))
