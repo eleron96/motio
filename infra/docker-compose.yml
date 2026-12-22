@@ -22,7 +22,7 @@ services:
       - -c
       - listen_addresses=*
     ports:
-      - "54322:5432"
+      - "127.0.0.1:54322:5432"
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       # Used only when a new database is created: the image runs its setup as
@@ -84,7 +84,7 @@ services:
       - ./keycloak/realm:/opt/keycloak/data/import:ro
       - ./keycloak/themes:/opt/keycloak/themes:ro
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
 
   auth:
     image: supabase/gotrue:v2.197.0
@@ -306,7 +306,7 @@ services:
       - storage
       - backup
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./supabase/nginx.conf:/etc/nginx/nginx.conf:ro
 
@@ -335,6 +335,8 @@ services:
     volumes:
       - ../:/app
       - web_node_modules:/app/node_modules
+    # 0.0.0.0 inside the container, so that oauth2-proxy can reach it. The port is
+    # not published; the way in from the host is oauth2-proxy below.
     command: sh -c "if [ ! -f node_modules/.bin/vite ] || [ ! -d node_modules/@vitejs/plugin-react ] || [ ! -f node_modules/date-fns/index.mjs ] || [ ! -d node_modules/@lingui/babel-plugin-lingui-macro ]; then rm -rf node_modules/date-fns; npm install; fi && npm run dev -- --host 0.0.0.0 --port 5173"
 
   oauth2-proxy:
@@ -346,8 +348,10 @@ services:
         condition: service_started
       keycloak:
         condition: service_started
+    # Loopback only: behind this proxy is the Vite dev server, which must not be
+    # reachable from the network (GHSA-p4f5-76q4-ffq7).
     ports:
-      - "5173:4180"
+      - "127.0.0.1:5173:4180"
     environment:
       OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
       OAUTH2_PROXY_PROVIDER: oidc

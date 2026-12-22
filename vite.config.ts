@@ -20,7 +20,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     server: {
-      host: "::",
+      // This computer only: anyone who can reach a Vite 5 dev server over the
+      // network can run code here (GHSA-p4f5-76q4-ffq7). The container in
+      // infra/docker-compose.yml passes its own --host.
+      host: "localhost",
       port: 8080,
       hmr: {
         overlay: false,
