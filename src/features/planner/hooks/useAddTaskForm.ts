@@ -9,7 +9,6 @@ import { useDraftSubtasks } from '@/features/planner/hooks/useDraftSubtasks';
 import { useNewTaskRepeat } from '@/features/planner/hooks/useNewTaskRepeat';
 import { useAddTaskTimeOff } from '@/features/planner/hooks/useAddTaskTimeOff';
 import { sortProjectsByTracking } from '@/shared/lib/projectSorting';
-import { orderAssigneesForPopover } from '@/features/planner/lib/assigneePopoverOrder';
 import { clampTaskDates, format, isCompleteDateValue } from '@/features/planner/lib/dateUtils';
 import { resolveDefaultStatusId } from '@/features/planner/lib/defaultStatus';
 import {
@@ -85,6 +84,8 @@ export const useAddTaskForm = ({
     ),
     [projects, trackedProjectIds],
   );
+  // In the workspace's order of people (by name), whoever is ticked: the same
+  // person is always in the same place, here and in the task card.
   const selectableAssignees = useMemo(
     () => filteredAssignees.filter((assignee) => assignee.isActive),
     [filteredAssignees],
@@ -117,8 +118,6 @@ export const useAddTaskForm = ({
   // Second mode of this dialog: "Отметить выходной". Task fields stay mounted
   // but hidden, so switching back and forth keeps what was already typed.
   const [mode, setMode] = useState<'task' | 'time_off'>(timeOffOnly ? 'time_off' : 'task');
-  const [assigneePopoverOpen, setAssigneePopoverOpen] = useState(false);
-  const [assigneePopoverFrozenOrderIds, setAssigneePopoverFrozenOrderIds] = useState<string[] | null>(null);
   const [waitingForImages, setWaitingForImages] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
@@ -229,23 +228,6 @@ export const useAddTaskForm = ({
     setEndDate((prev) => clampTaskDates(value, prev).endDate);
     repeat.followStartDate(value);
   };
-
-  const handleAssigneePopoverOpenChange = useCallback((nextOpen: boolean) => {
-    setAssigneePopoverOpen(nextOpen);
-    if (nextOpen) {
-      // Freeze a "selected first" order on open: already-chosen people sit at the
-      // top (easier to see), and the list stays stable while open instead of
-      // jumping as more are checked. Newly checked ones rise to the top next open.
-      const ordered = orderAssigneesForPopover({
-        assignees: selectableAssignees,
-        selectedAssigneeIds: assigneeIds,
-        frozenOrderIds: null,
-      });
-      setAssigneePopoverFrozenOrderIds(ordered.map((assignee) => assignee.id));
-      return;
-    }
-    setAssigneePopoverFrozenOrderIds(null);
-  }, [selectableAssignees, assigneeIds]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -377,8 +359,6 @@ export const useAddTaskForm = ({
     repeat.resetRepeat(defaultStart);
     setRepeatCreating(false);
     setHasChanges(false);
-    setAssigneePopoverOpen(false);
-    setAssigneePopoverFrozenOrderIds(null);
     setSubtasks([]);
 
     onCreated?.();
@@ -397,8 +377,6 @@ export const useAddTaskForm = ({
       setProjectInitialized(false);
       setHasChanges(false);
       setConfirmCloseOpen(false);
-      setAssigneePopoverOpen(false);
-      setAssigneePopoverFrozenOrderIds(null);
       // Closed without creating: nothing will show these pictures.
       clearDraftSubtasks();
       setTimeOffError('');
@@ -427,8 +405,6 @@ export const useAddTaskForm = ({
     );
     resetRepeat(nextStart);
     setHasChanges(false);
-    setAssigneePopoverOpen(false);
-    setAssigneePopoverFrozenOrderIds(null);
     setSubtasks([]);
     setMode(timeOffOnly ? 'time_off' : 'task');
     // Prefill the person: an admin who double-clicked someone's row marks that
@@ -486,14 +462,6 @@ export const useAddTaskForm = ({
     return t`${assigneeIds.length} assignees`;
   }, [assigneeIds, selectableAssignees]);
 
-  const orderedSelectableAssignees = useMemo(() => {
-    return orderAssigneesForPopover({
-      assignees: selectableAssignees,
-      selectedAssigneeIds: assigneeIds,
-      frozenOrderIds: assigneePopoverOpen ? assigneePopoverFrozenOrderIds : null,
-    });
-  }, [assigneeIds, assigneePopoverFrozenOrderIds, assigneePopoverOpen, selectableAssignees]);
-
   return {
     currentWorkspaceId,
     statuses,
@@ -501,7 +469,6 @@ export const useAddTaskForm = ({
     tags,
     activeProjects,
     selectableAssignees,
-    orderedSelectableAssignees,
     assigneeLabel,
     noProjectDisabled,
     title,
@@ -529,7 +496,6 @@ export const useAddTaskForm = ({
     setConfirmCloseOpen,
     mode,
     setMode,
-    assigneePopoverOpen,
     waitingForImages,
     titleInputRef,
     markChanged,
@@ -542,7 +508,6 @@ export const useAddTaskForm = ({
     handleDialogOpenChange,
     discardAndClose,
     handleStartDateChange,
-    handleAssigneePopoverOpenChange,
     handleSubmit,
   };
 };

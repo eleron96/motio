@@ -95,7 +95,8 @@ export const TaskDetailHeader: React.FC<TaskDetailHeaderProps> = ({
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-3 h-8 w-8 text-muted-foreground lg:right-10 lg:top-2.5"
+            // Above the parameters column, which moves up beside it in a short window.
+            className="absolute right-2 top-3 h-8 w-8 text-muted-foreground lg:right-10 lg:top-2.5 lg:z-10"
             aria-label={t`Task actions`}
           >
             <MoreVertical className="h-4 w-4" />

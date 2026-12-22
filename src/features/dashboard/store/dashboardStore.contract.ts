@@ -4,6 +4,7 @@ import {
   DashboardLayouts,
   DashboardPeriod,
   DashboardOption,
+  DashboardProjectOption,
   DashboardStatus,
   DashboardSummary,
   DashboardMilestone,
@@ -66,7 +67,7 @@ export type DashboardState = {
   widgets: DashboardWidget[];
   layouts: DashboardLayouts;
   statuses: DashboardStatus[];
-  projects: DashboardOption[];
+  projects: DashboardProjectOption[];
   assignees: DashboardAssigneeOption[];
   groups: DashboardOption[];
   assigneeGroupMap: Record<string, string | null>;

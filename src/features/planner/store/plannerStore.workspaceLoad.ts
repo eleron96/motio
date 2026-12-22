@@ -1,4 +1,5 @@
 import { isAssigneeRowListed } from '@/shared/domain/accountlessPeople';
+import { comparePeopleByName } from '@/shared/domain/personName';
 import { useInstanceSettingsStore } from '@/shared/store/instanceSettingsStore';
 import { addYears, format, parseISO } from 'date-fns';
 import { supabase } from '@/shared/lib/supabaseClient';
@@ -334,7 +335,7 @@ export const loadFullWorkspaceData = async (
         { accountlessPeopleEnabled },
       );
     })
-    .sort((left, right) => left.name.localeCompare(right.name))
+    .sort(comparePeopleByName)
     .map(mapAssigneeRow)
     .map((assignee) => (
       assignee.userId ? withAssigneeProfile(assignee, memberProfileBits.get(assignee.userId)) : assignee

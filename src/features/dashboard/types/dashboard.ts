@@ -106,6 +106,11 @@ export type DashboardOption = {
   color?: string;
 };
 
+export type DashboardProjectOption = DashboardOption & {
+  /** The team that owns the project; milestones are filtered by it. */
+  ownerGroupId?: string | null;
+};
+
 export type DashboardAssigneeOption = DashboardOption & {
   isActive: boolean;
   /** Local ISO day the person was added; the workload heatmap's team by day. */

@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
+import { cn } from '@/shared/lib/classNames';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { ResponsiveSelect } from '@/shared/ui/responsive-select';
 import { PersonAvatar } from '@/shared/components/PersonAvatar';
@@ -27,10 +28,12 @@ interface AddTaskParametersProps {
   isMobile: boolean;
   /** The project is fixed (the projects page adds tasks to its open project). */
   lockProject: boolean;
+  /** The "task / time off" switch sits above the form's title, so the header is taller. */
+  hasModeSwitch: boolean;
 }
 
 /** The right column of the add-task dialog: project, people, status, priority, type, dates, reminder, repeat and tags. */
-export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMobile, lockProject }) => {
+export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMobile, lockProject, hasModeSwitch }) => {
   const hasNoAccount = useAccountlessMark();
   const {
     statuses,
@@ -38,7 +41,6 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
     tags,
     activeProjects,
     selectableAssignees,
-    orderedSelectableAssignees,
     assigneeLabel,
     noProjectDisabled,
     projectId,
@@ -57,13 +59,11 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
     endDate,
     setEndDate,
     tagIds,
-    assigneePopoverOpen,
     markChanged,
     repeat,
     handleTagToggle,
     setAssigneeChecked,
     handleStartDateChange,
-    handleAssigneePopoverOpenChange,
   } = form;
   const {
     repeatCount,
@@ -78,7 +78,14 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
   } = repeat;
 
   return (
-    <div className="min-w-0 space-y-3.5 border-t border-border bg-secondary/70 px-5 pb-6 pt-4 md:border-0 md:bg-transparent md:pt-0">
+    // In a short window the column moves up beside the form's title and tightens,
+    // so the whole form, buttons included, fits without scrolling.
+    <div
+      className={cn(
+        'min-w-0 space-y-3.5 border-t border-border bg-secondary/70 px-5 pb-6 pt-4 md:border-0 md:bg-transparent md:pt-0 lg:short-window:space-y-3 lg:short-window:pb-4 lg:short-window:[&_label]:block',
+        hasModeSwitch ? 'lg:short-window:-mt-24' : 'lg:short-window:-mt-12',
+      )}
+    >
       <ComposerEyebrow>{t`Parameters`}</ComposerEyebrow>
 
       <div className="space-y-1.5">
@@ -101,7 +108,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
         {isMobile ? (
           <MobileAssigneeField
             label={assigneeLabel}
-            assignees={orderedSelectableAssignees}
+            assignees={selectableAssignees}
             selectedIds={assigneeIds}
             onChange={(ids) => {
               markChanged();
@@ -109,7 +116,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
             }}
           />
         ) : (
-        <Popover open={assigneePopoverOpen} onOpenChange={handleAssigneePopoverOpenChange}>
+        <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full justify-between bg-background font-normal">
               <span className="truncate">{assigneeLabel}</span>
@@ -144,7 +151,7 @@ export const AddTaskParameters: React.FC<AddTaskParametersProps> = ({ form, isMo
                     />
                     <span className="text-sm truncate">{t`Unassigned`}</span>
                   </button>
-                  {orderedSelectableAssignees.map((assignee) => (
+                  {selectableAssignees.map((assignee) => (
                     <button
                       key={assignee.id}
                       type="button"

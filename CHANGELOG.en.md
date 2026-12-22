@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.94] - 2026-12-22
+### Added
+- On the dashboard, the Milestones widget can be filtered by team and by project, for example to keep a separate list of milestones for each team.
+
+### Fixed
+- When creating a task, people in the assignee list are now always in alphabetical order.
+- The task card and the new-task form fit on a laptop screen again, including the buttons at the bottom.
+
 ## [0.10.93] - 2026-12-15
 ### Added
 - You are also notified when a milestone in a project you track moves to another date.

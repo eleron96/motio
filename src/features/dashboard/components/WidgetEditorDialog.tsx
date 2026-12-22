@@ -20,6 +20,7 @@ import {
 } from '@/features/dashboard/types/dashboard';
 import { usesDashboardAssigneeGrouping } from '@/features/dashboard/lib/dashboardAssigneeOptions';
 import { BAR_PALETTES, DEFAULT_BAR_PALETTE, createWidgetId } from '@/features/dashboard/lib/dashboardUtils';
+import { pickMilestoneFilterGroups } from '@/features/dashboard/lib/dashboardMilestoneFilter';
 import { dashboardPeriodOptions } from '@/features/dashboard/lib/dashboardPeriodOptions';
 import { useInstanceSetting } from '@/shared/store/instanceSettingsStore';
 import { t } from '@lingui/macro';
@@ -218,7 +219,6 @@ export const WidgetEditorDialog: React.FC<WidgetEditorDialogProps> = ({
   }, [initialWidget, type]);
 
   const showGroupBy = isChartType;
-  const showTaskFilters = isTaskWidget;
   const showAssigneeGroupingControls = showGroupBy && usesDashboardAssigneeGrouping(groupBy);
   const showProjectColorToggle = showGroupBy && groupBy === 'project';
   const showStatusColorToggle = showGroupBy && groupBy === 'status';
@@ -239,14 +239,12 @@ export const WidgetEditorDialog: React.FC<WidgetEditorDialogProps> = ({
     const nextIsTaskWidget = normalizedType === 'kpi' || nextIsChartType;
     const normalizedGroupBy = nextIsChartType ? groupBy : 'none';
     const usesAssigneeGrouping = usesDashboardAssigneeGrouping(normalizedGroupBy);
-    const normalizedGroups = nextIsTaskWidget
-      ? filterGroups
-        .map((group) => ({
-          ...group,
-          rules: group.rules.filter((rule) => rule.value),
-        }))
-        .filter((group) => group.rules.length > 0)
-      : [];
+    const normalizedGroups = (nextIsMilestone ? pickMilestoneFilterGroups(filterGroups) : filterGroups)
+      .map((group) => ({
+        ...group,
+        rules: group.rules.filter((rule) => rule.value),
+      }))
+      .filter((group) => group.rules.length > 0);
     const normalizedPeriod = nextIsMilestone && milestoneView === 'calendar' ? 'month' : period;
     const nextWidget: DashboardWidget = {
       id: widgetId,
@@ -554,17 +552,16 @@ export const WidgetEditorDialog: React.FC<WidgetEditorDialogProps> = ({
             </div>
           )}
 
-          {showTaskFilters && (
-            <WidgetFilterGroupsEditor
-              filterGroups={filterGroups}
-              setFilterGroups={setFilterGroups}
-              statuses={statuses}
-              projects={projects}
-              assignees={assignees}
-              groups={groups}
-              includeDisabledAssignees={showAssigneeGroupingControls ? includeDisabledAssignees : true}
-            />
-          )}
+          <WidgetFilterGroupsEditor
+            target={isMilestoneWidget ? 'milestones' : 'tasks'}
+            filterGroups={isMilestoneWidget ? pickMilestoneFilterGroups(filterGroups) : filterGroups}
+            setFilterGroups={setFilterGroups}
+            statuses={statuses}
+            projects={projects}
+            assignees={assignees}
+            groups={groups}
+            includeDisabledAssignees={showAssigneeGroupingControls ? includeDisabledAssignees : true}
+          />
         </div>
 
         <DialogFooter>

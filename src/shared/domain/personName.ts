@@ -6,6 +6,18 @@ const getLeadingLetter = (value: string) => (
   Array.from(value).find((char) => /\p{L}|\p{N}/u.test(char))?.toUpperCase() ?? ''
 );
 
+/**
+ * The one order people are listed in: by name, and namesakes always the same
+ * way round (the server returns rows in no particular order).
+ */
+export const comparePeopleByName = (
+  left: { id: string; name: string },
+  right: { id: string; name: string },
+) => (
+  normalizeWhitespace(left.name).localeCompare(normalizeWhitespace(right.name))
+  || left.id.localeCompare(right.id)
+);
+
 export const getPersonMonogram = (
   value: string | null | undefined,
   fallback = '?',

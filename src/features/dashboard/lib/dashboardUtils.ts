@@ -185,7 +185,8 @@ const getFieldValue = (
   return row.status_id;
 };
 
-const UNASSIGNED_FILTER_VALUE = '__unassigned__';
+/** A rule's value for "nobody" / "no team": matches rows where the field is empty. */
+export const UNASSIGNED_FILTER_VALUE = '__unassigned__';
 const NO_TYPE_LABEL = 'No type';
 
 const matchesOperator = (value: string | null, operator: DashboardFilterOperator, target: string) => {
@@ -204,7 +205,7 @@ const matchesGroup = (row: FilterRow, group: DashboardFilterGroup) => {
   return group.match === 'and' ? matches.every(Boolean) : matches.some(Boolean);
 };
 
-const matchesFilterGroups = (row: FilterRow, groups?: DashboardFilterGroup[]) => {
+export const matchesFilterGroups = (row: FilterRow, groups?: DashboardFilterGroup[]) => {
   if (!groups || groups.length === 0) return true;
   const meaningfulGroups = groups.filter((group) => group.rules.some((rule) => rule.value));
   if (!meaningfulGroups.length) return true;

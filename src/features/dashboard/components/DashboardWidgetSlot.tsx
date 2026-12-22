@@ -16,6 +16,7 @@ import {
   type DashboardViewportProfile,
 } from '@/features/dashboard/lib/dashboardResponsive';
 import { buildTimeSeriesData, buildWidgetData, shouldUseAssigneeRows } from '@/features/dashboard/lib/dashboardUtils';
+import { filterMilestones } from '@/features/dashboard/lib/dashboardMilestoneFilter';
 import { getWidgetStatsVariantKey, isTaskWidget } from '@/features/dashboard/lib/dashboardWidgetKinds';
 import type { WidgetTouchReorder } from '@/features/dashboard/hooks/useWidgetTouchReorder';
 import type { DashboardWidget } from '@/features/dashboard/types/dashboard';
@@ -108,7 +109,7 @@ export const DashboardWidgetSlot: React.FC<DashboardWidgetSlotProps> = ({
         loading={loading}
         error={widgetError}
         editing={canEdit}
-        milestones={milestones}
+        milestones={taskWidget ? undefined : filterMilestones(milestones, projects, widget.filterGroups)}
         projects={projects}
         assignees={assignees}
         statuses={statuses}

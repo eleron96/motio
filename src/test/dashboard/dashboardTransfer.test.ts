@@ -75,6 +75,22 @@ describe('dashboards to and from a file', () => {
     ]);
   });
 
+  it('carries "Unassigned" and "No team" over as they are', () => {
+    const empty = '__unassigned__';
+    const rules = [
+      { id: 'r1', field: 'group' as const, operator: 'eq' as const, value: empty },
+      { id: 'r2', field: 'assignee' as const, operator: 'neq' as const, value: empty },
+    ];
+    const file = buildDashboardFile({
+      name: 'Weekly',
+      widgets: [{ ...widget, statusIds: [], filterGroups: [{ id: 'fg1', match: 'or', rules }] }],
+      layouts,
+    }, source, '');
+    const adapted = adaptDashboardFile(file, { statuses: [], projects: [], assignees: [], groups: [] });
+    expect(adapted.unmatched).toBe(0);
+    expect(adapted.widgets[0].filterGroups?.[0].rules).toEqual(rules);
+  });
+
   it('refuses files that are not dashboards', () => {
     expect(parseDashboardFile('{oops')).toEqual({ problem: 'not_json' });
     expect(parseDashboardFile('{"format":"something"}')).toEqual({ problem: 'not_dashboard' });
