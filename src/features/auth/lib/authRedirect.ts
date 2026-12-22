@@ -9,7 +9,9 @@ const PROBE_ORIGIN = 'https://motio.invalid';
  * browsers read `\` as `/` and drop tabs and newlines, so `/\evil.example`
  * becomes `//evil.example` — another site. The target is therefore resolved
  * the way the browser will resolve it, and the normalised path is returned, so
- * what the app navigates to is exactly what was checked.
+ * what the app navigates to is exactly what was checked. Resolving can itself
+ * produce a leading `//`: `/.//evil.example` stays on this site, but its
+ * normalised path, `//evil.example`, does not.
  */
 export const getRedirectTargetFromSearch = (search: string): string | null => {
   const searchParams = new URLSearchParams(search);
@@ -23,7 +25,7 @@ export const getRedirectTargetFromSearch = (search: string): string | null => {
   } catch {
     return null;
   }
-  if (resolved.origin !== PROBE_ORIGIN) {
+  if (resolved.origin !== PROBE_ORIGIN || resolved.pathname.startsWith('//')) {
     return null;
   }
   return `${resolved.pathname}${resolved.search}${resolved.hash}`;

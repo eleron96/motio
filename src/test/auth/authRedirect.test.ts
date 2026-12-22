@@ -24,6 +24,11 @@ describe('auth redirect helpers', () => {
     ['newline between the slashes', '/\n/evil.example'],
     ['carriage return between the slashes', '/\r/evil.example'],
     ['backslash with a path', '/\\evil.example/app?x=1'],
+    ['a dot segment before the slashes', '/.//evil.example'],
+    ['a dot segment and a tab', '/./\t/evil.example'],
+    ['a dot segment and backslashes', '/.\\\\evil.example'],
+    ['an encoded dot segment', '/%2e//evil.example'],
+    ['a parent segment before the slashes', '/app/..//evil.example'],
   ])('rejects a target that leaves the site: %s', (_label, target) => {
     expect(getRedirectTargetFromSearch(`?redirect=${encodeURIComponent(target)}`)).toBeNull();
   });
