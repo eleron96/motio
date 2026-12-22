@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.94] - 2026-12-22
 ### Added
 - На дашборде виджет «Вехи» можно отфильтровать по команде и по проекту — например, сделать отдельный список вех для каждой команды.
 
