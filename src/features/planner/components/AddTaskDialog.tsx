@@ -123,6 +123,8 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
     handleSubmitTimeOff,
   } = timeOffMode;
 
+  const hasModeSwitch = timeOffAvailable && !timeOffOnly;
+
   const formBody = (
     <>
       {mode === 'time_off' && (
@@ -219,7 +221,12 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
         </div>
 
         {/* ── Right column: parameters panel */}
-        <AddTaskParameters form={form} isMobile={isMobile} lockProject={lockProject} />
+        <AddTaskParameters
+          form={form}
+          isMobile={isMobile}
+          lockProject={lockProject}
+          hasModeSwitch={hasModeSwitch}
+        />
       </div>
 
     </>
@@ -230,7 +237,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
     ? t`Pick the days you will be away.`
     : t`Fill out task fields and create a new task.`;
 
-  const modeSwitch = timeOffAvailable && !timeOffOnly ? (
+  const modeSwitch = hasModeSwitch ? (
     <SegmentedControl surface="compact" className="w-fit">
       <SegmentedControlItem
         type="button"

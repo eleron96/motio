@@ -83,7 +83,9 @@ export const TaskDetailParameters: React.FC<TaskDetailParametersProps> = ({
   };
 
   return (
-    <div className="space-y-3.5 border-t border-border bg-secondary/70 px-5 pb-6 pt-4 lg:border-0 lg:bg-transparent lg:pt-1">
+    // In a short window the column moves up beside the card's title and tightens,
+    // so the whole card, buttons included, fits without scrolling.
+    <div className="space-y-3.5 border-t border-border bg-secondary/70 px-5 pb-6 pt-4 lg:border-0 lg:bg-transparent lg:pt-1 lg:short-window:-mt-20 lg:short-window:space-y-3 lg:short-window:pb-4 lg:short-window:[&_label]:block">
       <ComposerEyebrow>{t`Parameters`}</ComposerEyebrow>
 
       <div className="space-y-1.5">

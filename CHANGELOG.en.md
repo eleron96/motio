@@ -12,6 +12,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 - When creating a task, people in the assignee list are now always in alphabetical order.
+- The task card and the new-task form fit on a laptop screen again, including the buttons at the bottom.
 
 ## [0.10.93] - 2026-12-15
 ### Added

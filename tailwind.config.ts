@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
 import typography from "@tailwindcss/typography";
 
@@ -134,5 +135,11 @@ export default {
       },
     },
   },
-  plugins: [tailwindcssAnimate, typography],
+  plugins: [
+    tailwindcssAnimate,
+    typography,
+    // A laptop-sized browser window: the task card at its roomy spacing ends
+    // about 940px down, so anything lower would cut off its buttons.
+    plugin(({ addVariant }) => addVariant("short-window", "@media (max-height: 940px)")),
+  ],
 } satisfies Config;

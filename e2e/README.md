@@ -10,7 +10,7 @@ only a browser can show:
 
 | Project | Screen | Covers |
 | --- | --- | --- |
-| `desktop` | 1440×900, mouse | `desktop/timeline-drag.spec.ts`: moving a task bar by whole days and undoing it with Ctrl/Cmd+Z; stretching either end; holding a dragged bar at the edge so the timeline scrolls under it; a click without moving opens the task |
+| `desktop` | 1440×900, mouse | `desktop/timeline-drag.spec.ts`: moving a task bar by whole days and undoing it with Ctrl/Cmd+Z; stretching either end; holding a dragged bar at the edge so the timeline scrolls under it; a click without moving opens the task. `desktop/task-card-fit.spec.ts` (1512×828, a 14-inch laptop): the task card and the new-task form fit the window with their buttons |
 | `phone` | Pixel 7, touch | `phone/gestures.spec.ts`: swiping along the header between sections; pulling the View sheet down to close it; swiping a full-screen panel away to the right; a sideways swipe over a task bar scrolls the timeline and leaves the task alone; double tap opens a task; holding it opens the quick actions |
 | both | as above | `desktop/a11y.spec.ts`, `phone/a11y.spec.ts`: axe (WCAG 2.1 A and AA) on the timeline, the open task card, the dashboard, projects and the team page, and on the phone timeline. A rule a screen did not break before fails the test. |
 
