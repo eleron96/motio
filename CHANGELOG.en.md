@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.95] - 2026-12-23
 ### Added
 - There is now a support page at motio.nikog.net/support, and the privacy policy also covers the iPhone app.
 
