@@ -10,6 +10,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Changed
 - Milestones in the dashboard list now sit on plates in their project's colour, like tasks on the timeline.
 
+### Fixed
+- The milestones widget now counts a single milestone correctly.
+- Dates on the dashboard and in timeline tooltips now follow the order of the interface language in Russian and German.
+
 ## [0.10.98] - 2026-12-23
 ### Changed
 - The list of latest changes is shorter and clearer.

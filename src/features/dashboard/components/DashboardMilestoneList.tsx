@@ -1,11 +1,11 @@
 import React from 'react';
 import { addMonths, addWeeks, endOfDay, format, isWithinInterval, parseISO, startOfDay } from 'date-fns';
-import { t } from '@lingui/macro';
+import { plural, t } from '@lingui/macro';
 import { cn } from '@/shared/lib/classNames';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { useLocaleStore } from '@/shared/store/localeStore';
-import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
+import { getShortDatePatterns, resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { DEFAULT_NEUTRAL_COLOR, getPlateTextColors } from '@/shared/lib/colors';
 import { formatShortDateRange, getPeriodRange, isCalendarPeriod } from '@/features/dashboard/lib/dashboardUtils';
 import type {
@@ -86,7 +86,7 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
   const plateProps = (milestone: DashboardMilestone): MilestonePlateProps => ({
     title: milestone.title,
     projectLabel: projectNameById.get(milestone.projectId) ?? t`No project`,
-    dateLabel: format(parseISO(milestone.date), 'MMM d', { locale: dateLocale }),
+    dateLabel: format(parseISO(milestone.date), getShortDatePatterns(dateLocale).day, { locale: dateLocale }),
     color: projectColorById.get(milestone.projectId) ?? DEFAULT_NEUTRAL_COLOR,
   });
   const now = new Date();
@@ -209,7 +209,7 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
                       type="button"
                       className="text-xs text-muted-foreground underline-offset-4 hover:underline"
                     >
-                      {t`+${hiddenMilestones.length} more milestones`}
+                      {plural(hiddenMilestones.length, { one: '+# more milestone', other: '+# more milestones' })}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs p-2 text-xs">

@@ -5,6 +5,9 @@ vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) => (
     strings.reduce((acc, str, index) => acc + str + (values[index] ?? ''), '')
   ),
+  plural: (value: number, forms: { one: string; other: string }) => (
+    (value === 1 ? forms.one : forms.other).replace('#', String(value))
+  ),
 }));
 
 import { DashboardMilestoneList } from '@/features/dashboard/components/DashboardMilestoneList';
@@ -72,6 +75,13 @@ describe('DashboardMilestoneList', () => {
     // The date takes the plate's own text colour, as the title does, not a fainter one.
     expect(within(plate('Milestone 2')).getByText('Dec 28').style.color).toBe('');
     expect(within(plate('Milestone 2')).getByText('South').style.color).not.toBe('');
+  });
+
+  it('writes the day before the month in Russian', () => {
+    useLocaleStore.setState({ locale: 'ru' });
+    renderList([milestone('1', 'light', '2026-12-25')]);
+
+    expect(within(plate('Milestone 1')).getByText('25 дек.')).toBeInTheDocument();
   });
 
   it('falls back to the neutral colour without a project or a project colour', () => {

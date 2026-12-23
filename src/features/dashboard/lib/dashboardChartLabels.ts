@@ -1,5 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import type { Locale } from 'date-fns';
+import { getShortDatePatterns } from '@/shared/lib/dateFnsLocale';
 import { DashboardWidgetType } from '@/features/dashboard/types/dashboard';
 
 export const getDashboardChartLabelDataKey = (widgetType: DashboardWidgetType) => {
@@ -25,5 +26,5 @@ export const formatDashboardChartTooltipLabel = (
     return normalizedLabel;
   }
 
-  return format(parsedDate, 'MMM d, yyyy', { locale: dateLocale });
+  return format(parsedDate, getShortDatePatterns(dateLocale).dayWithYear, { locale: dateLocale });
 };

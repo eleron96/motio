@@ -53,6 +53,11 @@ msgstr "(you)"
 msgid "{0, plural, one {# day streak} other {# day streak}}"
 msgstr "{0, plural, one {# day streak} other {# day streak}}"
 
+#. placeholder {0}: milestonesInCalendar.length
+#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
+msgid "{0, plural, one {# milestone} other {# milestones}}"
+msgstr "{0, plural, one {# milestone} other {# milestones}}"
+
 #. placeholder {0}: overdueTasks.length
 #. placeholder {0}: todayTasks.length
 #: src/features/daily-brief/components/DailyBriefModal.tsx
@@ -64,6 +69,11 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{0, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{0, plural, one {# week ago} other {# weeks ago}}"
+
+#. placeholder {0}: hiddenMilestones.length
+#: src/features/dashboard/components/DashboardMilestoneList.tsx
+msgid "{0, plural, one {+# more milestone} other {+# more milestones}}"
+msgstr "{0, plural, one {+# more milestone} other {+# more milestones}}"
 
 #. placeholder {0}: entry.rows.length
 #: src/features/planner/hooks/useTaskUndoToasts.ts
@@ -104,11 +114,6 @@ msgstr "{0} leaves \"{1}\" and ends up without a group. Their tasks are not affe
 #: src/features/admin/components/AdminWorkspaceMembersDialog.tsx
 msgid "{0} loses access to {workspaceName}. Their tasks stay."
 msgstr "{0} loses access to {workspaceName}. Their tasks stay."
-
-#. placeholder {0}: milestonesInCalendar.length
-#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
-msgid "{0} milestones"
-msgstr "{0} milestones"
 
 #. placeholder {0}: focusedIndex + 1
 #. placeholder {1}: hits.length
@@ -369,11 +374,6 @@ msgstr "{selectedTaskCommentCount} comments"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
-
-#. placeholder {0}: hiddenMilestones.length
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
-msgid "+{0} more milestones"
-msgstr "+{0} more milestones"
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "+{count} more"

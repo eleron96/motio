@@ -26,7 +26,8 @@ vi.mock('@/shared/store/localeStore', () => ({
   ),
 }));
 
-vi.mock('@/shared/lib/dateFnsLocale', () => ({
+vi.mock('@/shared/lib/dateFnsLocale', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/lib/dateFnsLocale')>()),
   resolveDateFnsLocale: () => undefined,
 }));
 

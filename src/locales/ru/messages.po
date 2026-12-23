@@ -53,6 +53,11 @@ msgstr "(вы)"
 msgid "{0, plural, one {# day streak} other {# day streak}}"
 msgstr "{0, plural, one {# день подряд} few {# дня подряд} many {# дней подряд} other {# дня подряд}}"
 
+#. placeholder {0}: milestonesInCalendar.length
+#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
+msgid "{0, plural, one {# milestone} other {# milestones}}"
+msgstr "{0, plural, one {# веха} few {# вехи} many {# вех} other {# вехи}}"
+
 #. placeholder {0}: overdueTasks.length
 #. placeholder {0}: todayTasks.length
 #: src/features/daily-brief/components/DailyBriefModal.tsx
@@ -64,6 +69,11 @@ msgstr "{0, plural, one {# задача} few {# задачи} many {# задач
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{0, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{0, plural, one {# неделю назад} few {# недели назад} many {# недель назад} other {# недели назад}}"
+
+#. placeholder {0}: hiddenMilestones.length
+#: src/features/dashboard/components/DashboardMilestoneList.tsx
+msgid "{0, plural, one {+# more milestone} other {+# more milestones}}"
+msgstr "{0, plural, one {ещё # веха} few {ещё # вехи} many {ещё # вех} other {ещё # вехи}}"
 
 #. placeholder {0}: entry.rows.length
 #: src/features/planner/hooks/useTaskUndoToasts.ts
@@ -104,11 +114,6 @@ msgstr "{0} покидает «{1}» и остаётся без группы. Н
 #: src/features/admin/components/AdminWorkspaceMembersDialog.tsx
 msgid "{0} loses access to {workspaceName}. Their tasks stay."
 msgstr "{0} потеряет доступ к пространству {workspaceName}. Задачи останутся."
-
-#. placeholder {0}: milestonesInCalendar.length
-#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
-msgid "{0} milestones"
-msgstr "{0} этапов"
 
 #. placeholder {0}: focusedIndex + 1
 #. placeholder {1}: hits.length
@@ -369,11 +374,6 @@ msgstr "{selectedTaskCommentCount} комментариев"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{weeksAgo, plural, one {# неделю назад} few {# недели назад} many {# недель назад} other {# недели назад}}"
-
-#. placeholder {0}: hiddenMilestones.length
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
-msgid "+{0} more milestones"
-msgstr "+{0} ещё этапов"
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "+{count} more"
@@ -5098,7 +5098,7 @@ msgstr "Поиск не нашел участников."
 
 #: src/features/dashboard/components/DashboardMilestoneList.tsx
 msgid "No milestones"
-msgstr "Нет этапов"
+msgstr "Нет вех"
 
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "No milestones match the current filters."

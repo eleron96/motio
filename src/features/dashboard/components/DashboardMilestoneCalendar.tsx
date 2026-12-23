@@ -13,13 +13,14 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
-import { t } from '@lingui/macro';
+import { plural, t } from '@lingui/macro';
 import { cn } from '@/shared/lib/classNames';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import { formatWeekdayLabel, resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { DEFAULT_NEUTRAL_COLOR } from '@/shared/lib/colors';
+import { formatShortDateRange } from '@/features/dashboard/lib/dashboardUtils';
 import type {
   DashboardMilestone,
   DashboardMilestoneCalendarMode,
@@ -69,7 +70,7 @@ export const DashboardMilestoneCalendar: React.FC<DashboardMilestoneCalendarProp
   ));
   const calendarLabel = calendarMode === 'month'
     ? format(monthStart, 'LLLL yyyy', { locale: dateLocale })
-    : `${format(calendarStart, 'MMM d', { locale: dateLocale })} - ${format(calendarEnd, 'MMM d', { locale: dateLocale })}`;
+    : formatShortDateRange(format(calendarStart, 'yyyy-MM-dd'), format(calendarEnd, 'yyyy-MM-dd'), dateLocale);
   const milestonesByDate = milestones.reduce((map, milestone) => {
     const list = map.get(milestone.date) ?? [];
     list.push(milestone);
@@ -85,7 +86,7 @@ export const DashboardMilestoneCalendar: React.FC<DashboardMilestoneCalendarProp
       <div className={cn('flex h-full min-h-0 flex-col', gapClass)}>
         <div className={cn('flex items-center justify-between text-muted-foreground', isSmall ? 'text-[10px]' : 'text-xs')}>
           <span className={cn('truncate', isSmall && 'max-w-[120px]')}>{calendarLabel}</span>
-          {!isSmall && <span>{t`${milestonesInCalendar.length} milestones`}</span>}
+          {!isSmall && <span>{plural(milestonesInCalendar.length, { one: '# milestone', other: '# milestones' })}</span>}
         </div>
         <div className={cn('grid grid-cols-7', isSmall ? 'text-[9px]' : 'text-[10px]')}>
           {weekdayLabels.map((label, index) => (

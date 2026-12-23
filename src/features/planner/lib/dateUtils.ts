@@ -17,7 +17,7 @@ import {
 import type { Locale as DateFnsLocale } from 'date-fns';
 import { ViewMode } from '@/features/planner/types/planner';
 import type { Locale as UiLocale } from '@/shared/lib/locale';
-import { formatWeekdayLabel } from '@/shared/lib/dateFnsLocale';
+import { formatWeekdayLabel, getShortDatePatterns } from '@/shared/lib/dateFnsLocale';
 
 export const DAY_WIDTH = 120; // pixels per day in day view
 export const WEEK_DAY_WIDTH = 48; // pixels per day in week view
@@ -122,16 +122,17 @@ export const formatDateRange = (
   const start = parseISO(startDate);
   const end = parseISO(endDate);
   const formatOptions = dateLocale ? { locale: dateLocale } : undefined;
-  
+  const patterns = getShortDatePatterns(dateLocale);
+
   if (isSameDay(start, end)) {
-    return format(start, 'MMM d, yyyy', formatOptions);
+    return format(start, patterns.dayWithYear, formatOptions);
   }
-  
+
   if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return `${format(start, 'MMM d', formatOptions)} - ${format(end, 'd, yyyy', formatOptions)}`;
+    return `${format(start, patterns.sameMonthStart, formatOptions)} - ${format(end, patterns.sameMonthEnd, formatOptions)}`;
   }
   
-  return `${format(start, 'MMM d', formatOptions)} - ${format(end, 'MMM d, yyyy', formatOptions)}`;
+  return `${format(start, patterns.day, formatOptions)} - ${format(end, patterns.dayWithYear, formatOptions)}`;
 };
 
 export const formatDayHeader = (

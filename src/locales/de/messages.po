@@ -53,6 +53,11 @@ msgstr "(Sie)"
 msgid "{0, plural, one {# day streak} other {# day streak}}"
 msgstr "{0, plural, one {# Tag in Folge} other {# Tage in Folge}}"
 
+#. placeholder {0}: milestonesInCalendar.length
+#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
+msgid "{0, plural, one {# milestone} other {# milestones}}"
+msgstr "{0, plural, one {# Meilenstein} other {# Meilensteine}}"
+
 #. placeholder {0}: overdueTasks.length
 #. placeholder {0}: todayTasks.length
 #: src/features/daily-brief/components/DailyBriefModal.tsx
@@ -64,6 +69,11 @@ msgstr "{0, plural, one {# Aufgabe} other {# Aufgaben}}"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{0, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{0, plural, one {vor # Woche} other {vor # Wochen}}"
+
+#. placeholder {0}: hiddenMilestones.length
+#: src/features/dashboard/components/DashboardMilestoneList.tsx
+msgid "{0, plural, one {+# more milestone} other {+# more milestones}}"
+msgstr "{0, plural, one {+# weiterer Meilenstein} other {+# weitere Meilensteine}}"
 
 #. placeholder {0}: entry.rows.length
 #: src/features/planner/hooks/useTaskUndoToasts.ts
@@ -104,11 +114,6 @@ msgstr "{0} verlässt „{1}“ und ist danach ohne Gruppe. Die Aufgaben bleiben
 #: src/features/admin/components/AdminWorkspaceMembersDialog.tsx
 msgid "{0} loses access to {workspaceName}. Their tasks stay."
 msgstr "{0} verliert den Zugriff auf {workspaceName}. Die Aufgaben bleiben erhalten."
-
-#. placeholder {0}: milestonesInCalendar.length
-#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
-msgid "{0} milestones"
-msgstr "{0} Meilensteine"
 
 #. placeholder {0}: focusedIndex + 1
 #. placeholder {1}: hits.length
@@ -369,11 +374,6 @@ msgstr "{selectedTaskCommentCount} Kommentare"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{weeksAgo, plural, one {vor # Woche} other {vor # Wochen}}"
-
-#. placeholder {0}: hiddenMilestones.length
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
-msgid "+{0} more milestones"
-msgstr "+{0} weitere Meilensteine"
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "+{count} more"

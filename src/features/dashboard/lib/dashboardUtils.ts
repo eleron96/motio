@@ -13,6 +13,7 @@ import {
   subWeeks,
 } from 'date-fns';
 import type { Locale as DateFnsLocale } from 'date-fns';
+import { getShortDatePatterns } from '@/shared/lib/dateFnsLocale';
 import {
   DashboardBarPalette,
   DashboardFilterField,
@@ -129,8 +130,9 @@ export const getPeriodRange = (period: DashboardPeriod, now: Date = new Date()) 
 export const formatShortDateRange = (startDate: string, endDate: string, dateLocale: DateFnsLocale) => {
   const start = parseISO(startDate);
   const end = parseISO(endDate);
-  const startLabel = format(start, 'MMM d', { locale: dateLocale });
-  const endLabel = format(end, 'MMM d', { locale: dateLocale });
+  const { day } = getShortDatePatterns(dateLocale);
+  const startLabel = format(start, day, { locale: dateLocale });
+  const endLabel = format(end, day, { locale: dateLocale });
   return startLabel === endLabel ? startLabel : `${startLabel} - ${endLabel}`;
 };
 
