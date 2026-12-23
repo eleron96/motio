@@ -40,13 +40,13 @@ function PrivacyContentEn() {
           number — only if you turn on notifications
         </li>
         <li>
-          Usage statistics: once a day, the type of device (phone, tablet or computer),
+          Website usage statistics: once a day, the type of device (phone, tablet or computer),
           its operating system, whether Motio is installed as an app, and which planner
           view you use (see section 7)
         </li>
         <li>
-          Technical data: anonymous visit statistics and error reports (see sections 5
-          and 7)
+          Website technical data: anonymous visit statistics and error reports (see
+          sections 5 and 7)
         </li>
       </ul>
 
@@ -78,8 +78,8 @@ function PrivacyContentEn() {
         or on the website (Account settings → Danger zone). For 30 days you can restore it
         by signing in again. After that your email, profile photo, sign-in details and the
         files you uploaded are removed for good. Tasks and comments in shared workspaces
-        stay with the team, and your name stays next to them. To have your name removed as
-        well, write to us (see section 6).
+        stay with the team, and your name stays next to them so that the team can see who
+        did what. To have your name removed as well, write to us (see section 6).
       </p>
       <p>
         The iPhone app keeps a copy of the plan on the phone so that it opens offline.
@@ -146,11 +146,16 @@ function PrivacyContentEn() {
         not your name or email.
       </p>
       <p>
-        To decide what to improve, the app records once a day which kind of device you
+        To decide what to improve, the website records once a day which kind of device you
         use Motio on (phone, tablet or computer), its operating system, whether Motio is
         installed as an app, and which planner view you work in (day, week, calendar or
         board). It is linked to your account, has no IP address or browser details,
         stays on our server, is never shared, and is deleted together with your account.
+      </p>
+      <p>
+        All of these statistics and error reports come from the website, including when it is
+        installed as an app. The Motio app for iPhone collects no usage statistics and sends
+        no error reports.
       </p>
 
       <h2>8. Security</h2>
@@ -214,13 +219,13 @@ function PrivacyContentRu() {
           только если вы включили уведомления
         </li>
         <li>
-          Статистика использования: раз в день — тип устройства (телефон, планшет или
+          Статистика использования сайта: раз в день — тип устройства (телефон, планшет или
           компьютер), его операционная система, установлен ли Motio как приложение и
           какой вид планировщика вы используете (см. раздел 7)
         </li>
         <li>
-          Технические данные: анонимная статистика посещений и отчёты об ошибках (см.
-          разделы 5 и 7)
+          Технические данные сайта: анонимная статистика посещений и отчёты об ошибках
+          (см. разделы 5 и 7)
         </li>
       </ul>
 
@@ -255,8 +260,8 @@ function PrivacyContentRu() {
         аккаунт») или на сайте («Настройки аккаунта» → «Опасная зона»). В течение 30 дней
         его можно восстановить, войдя снова. После этого email, фотография профиля, данные
         для входа и загруженные вами файлы удаляются без возможности восстановления. Задачи
-        и комментарии в общих пространствах остаются у команды, а рядом с ними — ваше имя.
-        Чтобы убрать и имя, напишите нам (см. раздел 6).
+        и комментарии в общих пространствах остаются у команды, а рядом с ними — ваше имя,
+        чтобы команда видела, кто что делал. Чтобы убрать и имя, напишите нам (см. раздел 6).
       </p>
       <p>
         Приложение для iPhone хранит на телефоне копию плана, чтобы открываться без сети.
@@ -323,12 +328,17 @@ function PrivacyContentRu() {
         не ваше имя и не email.
       </p>
       <p>
-        Чтобы понимать, что улучшать, приложение раз в день отмечает, с какого устройства
+        Чтобы понимать, что улучшать, сайт раз в день отмечает, с какого устройства
         вы работаете в Motio (телефон, планшет или компьютер), его операционную систему,
         установлен ли Motio как приложение и какой вид планировщика вы используете
         (день, неделя, календарь или доска). Эти данные привязаны к аккаунту, не содержат
         IP-адреса и сведений о браузере, хранятся на нашем сервере, никому не передаются
         и удаляются вместе с аккаунтом.
+      </p>
+      <p>
+        Вся эта статистика и отчёты об ошибках относятся к сайту, в том числе когда он
+        установлен как приложение. Приложение Motio для iPhone не собирает статистику
+        использования и не отправляет отчёты об ошибках.
       </p>
 
       <h2>8. Безопасность</h2>

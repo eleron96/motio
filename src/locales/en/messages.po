@@ -848,8 +848,8 @@ msgid "Advanced filters"
 msgstr "Advanced filters"
 
 #: src/features/auth/components/DeleteAccountWizard.tsx
-msgid "After the grace period, all data (comments, tasks, profile) will be anonymized and cannot be recovered."
-msgstr "After the grace period, all data (comments, tasks, profile) will be anonymized and cannot be recovered."
+msgid "After that, your email, photo, sign-in details and the files you uploaded are deleted for good."
+msgstr "After that, your email, photo, sign-in details and the files you uploaded are deleted for good."
 
 #: src/features/workspace/components/WorkspaceApiTokensSection.tsx
 msgid "AI assistants"
@@ -7493,6 +7493,7 @@ msgstr "Super admin: through a group."
 msgid "Super admins from a group"
 msgstr "Super admins from a group"
 
+#: src/features/marketing/components/landing/LandingFooter.tsx
 #: src/features/workspace/lib/starterTemplates/bimTemplate.ts
 msgid "Support"
 msgstr "Support"
@@ -7641,6 +7642,10 @@ msgstr "Task was created, but subtasks were not saved."
 #: src/features/workspace/components/WorkspaceDisplaySettings.tsx
 msgid "Tasks"
 msgstr "Tasks"
+
+#: src/features/auth/components/DeleteAccountWizard.tsx
+msgid "Tasks and comments stay with the team, with your name next to them:"
+msgstr "Tasks and comments stay with the team, with your name next to them:"
 
 #: src/features/marketing/components/landing/LandingDashboardDemo.tsx
 msgid "Tasks by project"
@@ -9115,10 +9120,6 @@ msgstr "Your data export is ready to download."
 #: src/features/auth/components/InboxPanel.tsx
 msgid "Your data export is ready."
 msgstr "Your data export is ready."
-
-#: src/features/auth/components/DeleteAccountWizard.tsx
-msgid "Your display name stays visible in historical comments:"
-msgstr "Your display name stays visible in historical comments:"
 
 #: src/features/workspace/components/CreateWorkspaceDialog.tsx
 msgid "Your own set of statuses, types and tags"

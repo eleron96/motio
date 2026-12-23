@@ -267,13 +267,13 @@ export const DeleteAccountWizard: React.FC<DeleteAccountWizardProps> = ({
                 <div className="space-y-1">
                   <p>{t`Your account will be scheduled for deletion in ${preview.purgeDelayDays} days.`}</p>
                   <p>{t`During this period, you can sign in to restore the account.`}</p>
-                  <p>{t`After the grace period, all data (comments, tasks, profile) will be anonymized and cannot be recovered.`}</p>
+                  <p>{t`After that, your email, photo, sign-in details and the files you uploaded are deleted for good.`}</p>
                 </div>
               </div>
             </div>
 
             <div className="rounded-md border p-3">
-              <div className="text-xs text-muted-foreground">{t`Your display name stays visible in historical comments:`}</div>
+              <div className="text-xs text-muted-foreground">{t`Tasks and comments stay with the team, with your name next to them:`}</div>
               <div className="mt-1">
                 <span className="font-medium">{profileDisplayName ?? user?.email ?? t`(no name set)`}</span>
               </div>
