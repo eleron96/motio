@@ -11,6 +11,7 @@ import { useIsMobile } from '@/shared/hooks/use-mobile';
 import { formatDateRange } from '@/features/planner/lib/dateUtils';
 import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { formatPriorityLabel } from '@/shared/lib/priorityLabels';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
 import { hasRichTags } from '@/shared/domain/taskDescription';
 import { useLocaleStore } from '@/shared/store/localeStore';
@@ -174,7 +175,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
               <MobileListRow title={t`Status`} value={statusLabel} />
               <MobileListRow title={t`Dates`} value={datesLabel} />
               <MobileListRow title={t`Type`} value={typeLabel} />
-              <MobileListRow title={t`Priority`} value={selectedTask.priority ?? t`None`} />
+              <MobileListRow title={t`Priority`} value={formatPriorityLabel(selectedTask.priority)} />
               <MobileListRow title={t`Comments`} value={commentsLabel} />
             </MobileListGroup>
 
@@ -271,7 +272,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">{t`Priority`}</div>
-                  <div className="text-sm">{selectedTask.priority ?? t`None`}</div>
+                  <div className="text-sm">{formatPriorityLabel(selectedTask.priority)}</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">{t`Comments`}</div>

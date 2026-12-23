@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- The task card in Team and Projects now shows the priority in the interface language.
+
 ## [0.10.99] - 2026-12-23
 ### Changed
 - Milestones in the dashboard list now sit on plates in their project's colour, like tasks on the timeline.

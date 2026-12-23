@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { formatDateRange } from '@/features/planner/lib/dateUtils';
 import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { formatPriorityLabel } from '@/shared/lib/priorityLabels';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
 import {
   formatRepeatCadenceLabel,
@@ -159,7 +160,7 @@ export const ProjectTaskDetailsDialog: React.FC<ProjectTaskDetailsDialogProps> =
               </div>
               <div>
                 <div className="text-xs text-muted-foreground">{t`Priority`}</div>
-                <div className="text-sm">{selectedTask.priority ?? t`None`}</div>
+                <div className="text-sm">{formatPriorityLabel(selectedTask.priority)}</div>
               </div>
               <div className="sm:col-span-2">
                 <div className="text-xs text-muted-foreground">{t`Tags`}</div>

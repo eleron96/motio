@@ -3719,6 +3719,7 @@ msgstr "high"
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "High"
 msgstr "High"
 
@@ -4312,6 +4313,7 @@ msgstr "low"
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "Low"
 msgstr "Low"
 
@@ -4395,6 +4397,7 @@ msgstr "Maximum image size is 5 MB."
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "Medium"
 msgstr "Medium"
 
@@ -5342,9 +5345,7 @@ msgstr "Non-working day"
 msgid "Non-working days of the country set for the workspace."
 msgstr "Non-working days of the country set for the workspace."
 
-#: src/features/members/components/TaskDetailsDialog.tsx
-#: src/features/members/components/TaskDetailsDialog.tsx
-#: src/features/projects/components/ProjectTaskDetailsDialog.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "None"
 msgstr "None"
 

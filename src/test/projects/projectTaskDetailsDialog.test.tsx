@@ -10,7 +10,10 @@ vi.mock('@lingui/macro', () => ({
   ),
 }));
 
-const renderDialog = ({ description = '' }: { description?: string } = {}) => render(
+const renderDialog = ({
+  description = '',
+  priority = null,
+}: { description?: string; priority?: string | null } = {}) => render(
   <ProjectTaskDetailsDialog
     open
     onOpenChange={vi.fn()}
@@ -22,7 +25,7 @@ const renderDialog = ({ description = '' }: { description?: string } = {}) => re
       startDate: '2026-08-14',
       endDate: '2026-08-14',
       typeId: 'type-1',
-      priority: null,
+      priority,
       tagIds: [],
       description,
     } as never}
@@ -49,6 +52,17 @@ describe('ProjectTaskDetailsDialog', () => {
     renderDialog();
 
     expect(screen.getByText('14 авг. 2026')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['low', 'Low'],
+    ['medium', 'Medium'],
+    ['high', 'High'],
+    [null, 'None'],
+  ])('shows priority %s as "%s"', (priority, label) => {
+    renderDialog({ priority });
+
+    expect(screen.getByText('Priority').nextElementSibling).toHaveTextContent(new RegExp(`^${label}$`));
   });
 
   it('scrolls a long description inside a capped card, buttons outside it', () => {
