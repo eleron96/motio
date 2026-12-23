@@ -516,3 +516,4 @@
 2026-12-23T13:15:53Z | 0.10.97 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-131509.dump | [internal] Added private storage for updates of the Android app.
 2026-12-23T13:55:39Z | 0.10.98 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-135453.dump | The list of latest changes is shorter and clearer.
 2026-12-23T15:36:33Z | 0.10.99 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-153549.dump | Milestones in the dashboard list now sit on plates in their project's colour, like tasks on the timeline.
+2026-12-23T15:50:47Z | 0.10.100 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-155002.dump | The task card in Team and Projects now shows the priority in the interface language.

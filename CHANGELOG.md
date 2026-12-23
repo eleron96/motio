@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.100] - 2026-12-23
 ### Fixed
 - В карточке задачи в «Команде» и «Проектах» приоритет теперь написан на языке интерфейса.
 
