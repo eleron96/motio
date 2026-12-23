@@ -6441,8 +6441,8 @@ msgid "Replace the display name of a deleted (purged) account. The change applie
 msgstr "Den Anzeigenamen eines gelöschten Kontos ersetzen. Die Änderung gilt überall, wo diese Person erwähnt wird."
 
 #: src/features/legal/pages/SupportPage.tsx
-msgid "Report content: “Report” in the menu of a comment, note or task in the iPhone app, or an email to <0>{CONTACT}</0>."
-msgstr "Inhalte melden: „Melden“ im Menü eines Kommentars, einer Notiz oder einer Aufgabe in der iPhone-App oder eine E-Mail an <0>{CONTACT}</0>."
+msgid "Report content: “Report” in the menu of a task or note, or on a member’s page, in the iPhone app, or an email to <0>{CONTACT}</0>."
+msgstr "Inhalte melden: „Melden“ im Menü einer Aufgabe oder Notiz oder auf der Seite eines Mitglieds in der iPhone-App oder eine E-Mail an <0>{CONTACT}</0>."
 
 #: src/app/NotFoundPage.tsx
 msgid "Requested path"

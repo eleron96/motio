@@ -512,3 +512,4 @@
 2026-12-15T12:15:39Z | 0.10.93 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261215-121452.dump | You are also notified when a milestone in a project you track moves to another date.
 2026-12-22T16:15:44Z | 0.10.94 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261222-161459.dump | On the dashboard, the Milestones widget can be filtered by team and by project, for example to keep a separate list of milestones for each team.
 2026-12-23T06:14:54Z | 0.10.95 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-061413.dump | There is now a support page at motio.nikog.net/support, and the privacy policy also covers the iPhone app.
+2026-12-23T07:00:59Z | 0.10.96 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-070016.dump | The support page now says correctly where to find “Report” in the iPhone app: in the menu of a task or note, and on a member’s page.
