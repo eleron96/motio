@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- The list of latest changes is shorter and clearer.
+
 ## [0.10.97] - 2026-12-23
 ### Changed
 - Minor internal improvements.
