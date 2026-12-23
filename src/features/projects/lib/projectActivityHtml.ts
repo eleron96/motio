@@ -1,9 +1,6 @@
 import { sanitizeCommentRichText } from '@/shared/lib/sanitizer';
-import {
-  ACTIVITY_HTML_TAG_RE,
-  ALL_TAGS_RE,
-  IMG_TAG_RE,
-} from '@/features/projects/lib/projectActivityContent';
+import { decodeTextEntities, hasRichTags } from '@/shared/domain/storedText';
+import { ALL_TAGS_RE, IMG_TAG_RE } from '@/features/projects/lib/projectActivityContent';
 
 // How project notes are shown: the clamped feed preview, the search snippet
 // and the full body in the read modal. What is stored is decided in
@@ -18,9 +15,10 @@ export const isContentMeaningful = (raw: string) => {
   return text.length > 0;
 };
 
+/** The note as people read it. Plain text, not markup: escape it before showing. */
 export const stripHtmlForSearch = (raw: string) => {
-  if (!ACTIVITY_HTML_TAG_RE.test(raw)) return raw;
-  return raw.replace(ALL_TAGS_RE, ' ').replace(/&nbsp;/gi, ' ');
+  if (!hasRichTags(raw)) return raw;
+  return decodeTextEntities(raw.replace(ALL_TAGS_RE, ' '));
 };
 
 const escapeHtml = (raw: string): string => (
@@ -56,7 +54,7 @@ export const buildSearchSnippetHtml = (content: string, query: string): string |
 
 export const renderRichTextHtml = (raw: string) => {
   if (!raw) return { __html: '' };
-  if (ACTIVITY_HTML_TAG_RE.test(raw)) {
+  if (hasRichTags(raw)) {
     // For the read-modal we trust the editor's HTML wholesale (after
     // DOMPurify): block structure (p/div/ul/ol/li/blockquote) survives,
     // inline formatting (b/strong/i/em/u/s/strike/span/img) survives. The
@@ -98,7 +96,7 @@ export const renderRichTextHtml = (raw: string) => {
  */
 export const buildFeedSnippetHtml = (raw: string, blockquoteClass: string): string => {
   if (!raw) return '';
-  if (!ACTIVITY_HTML_TAG_RE.test(raw)) {
+  if (!hasRichTags(raw)) {
     return raw
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

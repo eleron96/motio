@@ -46,8 +46,10 @@ you can change depends on your [role](#roles).
 
 ### Display
 
-- **Example data** — **Remove examples** clears the sample projects, people and tasks
-  the workspace started with.
+- **Example data** — **Remove examples** deletes the sample projects, milestones, people
+  and tasks the workspace started with, even if you changed them. Milestones, notes and
+  team lists you added to a sample project go with it, and so does the time off of sample
+  people. Your own tasks stay. Motio asks first: this can't be undone.
 - **Show unassigned** — a row for tasks nobody is assigned to. This one is your own
   view setting.
 - **Workload heatmap** (*experimental*) — turns on
@@ -74,7 +76,9 @@ your own chat or mail, and **Revoke**.
 **Manage members** on the tabs below:
 
 - **Active** — change someone's role or group; **Disable member** switches their access
-  off but keeps their tasks and history; **Remove** takes them out of the workspace.
+  off but keeps their tasks and history; **Remove** takes them out of the workspace. If
+  they have its timeline open, Motio tells them and opens another workspace of theirs the
+  next time it syncs.
 - **Disabled** — people whose access is off; **Enable member** brings them back.
 - **History** — who changed roles, groups and access, and when; also who created or
   revoked an [API token](#api).

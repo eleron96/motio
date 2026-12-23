@@ -1,5 +1,6 @@
 import { createSupabaseClients } from "../_shared/supabaseAuth.ts";
 import { toPublicTaskMediaUrl } from "../_shared/taskMediaPublicUrl.ts";
+import { checkTaskMediaUnused } from "../_shared/taskMediaReferences.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -500,7 +501,8 @@ const handleRevoke = async (req: Request, mediaId: string) => {
 };
 
 // ---------------------------------------------------------------------------
-// Delete — removes Storage blob and task_media row (owner or workspace admin)
+// Delete — removes Storage blob and task_media row (owner or workspace admin),
+// unless something still shows the picture: then it stays, `kept: true`
 // ---------------------------------------------------------------------------
 
 const handleDelete = async (req: Request, mediaId: string) => {
@@ -531,6 +533,25 @@ const handleDelete = async (req: Request, mediaId: string) => {
     if ("error" in adminAccess) {
       return jsonResponse({ error: adminAccess.error }, adminAccess.status ?? 403);
     }
+  }
+
+  // Only after the caller proved the right to delete, and without saying where
+  // the picture is shown: it may be a workspace they are not in. A success for
+  // clients that don't know `kept`: they have nothing left to do either way.
+  // The id is the database's own: the one in the address may be written otherwise.
+  const usage = await checkTaskMediaUnused(supabaseAdmin, data.id);
+  if (!usage.unused) {
+    if (usage.error) {
+      console.warn(JSON.stringify({
+        module: "task-media",
+        action: "delete",
+        workspaceId: data.workspace_id,
+        entityId: data.id,
+        result: "error",
+        message: `reference check failed, file kept: ${usage.error}`,
+      }));
+    }
+    return jsonResponse({ success: true, kept: true });
   }
 
   if (data.storage_path) {

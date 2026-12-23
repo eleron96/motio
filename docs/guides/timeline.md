@@ -31,7 +31,8 @@ The toolbar above the timeline switches what you see:
 
 **People** is where you plan: you see at a glance who is busy and who is free.
 **Projects** is where you review: what is happening in each project and who is on it.
-Archived projects are hidden in the **Projects** rows.
+In the **Projects** rows the projects you [track](./projects.md#track-archive-delete) come
+first, then the rest by name; archived projects are hidden.
 
 ![The Projects rows: the same tasks, one row per project](images/timeline-projects.png)
 
@@ -94,6 +95,8 @@ glass in the toolbar. Type at least two characters of a task or subtask title.
 - The strip at the top shows matches on any date, not only the ones on screen. Move
   between them with **↑** and **↓** or by clicking; **Enter** opens the task.
 - When a subtask matches, the preview shows its title and opens its task.
+- If the server could not search, a line above the strip says that only the loaded tasks
+  were checked. **Retry** searches them all again.
 - **Esc** closes the search.
 
 Search works in the **Day** and **Week** scales on a computer.

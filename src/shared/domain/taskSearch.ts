@@ -58,7 +58,7 @@ const daysBetween = (from: string, to: string) => (
 );
 
 /** How far a task is from `today`: 0 if it is running, else days to its nearer end. */
-const distanceFromToday = (task: TaskSearchCandidate, today: string) => {
+const distanceFromToday = (task: Pick<TaskSearchCandidate, 'startDate' | 'endDate'>, today: string) => {
   if (task.startDate <= today && task.endDate >= today) return 0;
   return task.startDate > today ? daysBetween(today, task.startDate) : daysBetween(task.endDate, today);
 };
@@ -105,6 +105,36 @@ export const collectTaskSearchResults = <T extends TaskSearchCandidate>(
     left.startDate.localeCompare(right.startDate) || left.title.localeCompare(right.title)
   ));
   return { hits, matchedTaskIds };
+};
+
+/**
+ * Which matches are kept when there are more than fit, as in the server's
+ * search_workspace_tasks (0201): one occurrence per series (the one nearest to
+ * today) and every single task, nearest first, then the other repeats.
+ */
+export const orderTaskSearchHits = <T extends Pick<TaskSearchCandidate, 'id' | 'startDate' | 'endDate' | 'repeatId'>>(
+  tasks: readonly T[],
+  today: string,
+): T[] => {
+  const nearestFirst = tasks
+    .map((task) => ({ task, distance: distanceFromToday(task, today) }))
+    .sort((left, right) => (
+      left.distance - right.distance
+      || left.task.startDate.localeCompare(right.task.startDate)
+      || left.task.id.localeCompare(right.task.id)
+    ));
+  const seenSeries = new Set<string>();
+  const first: T[] = [];
+  const otherRepeats: T[] = [];
+  nearestFirst.forEach(({ task }) => {
+    if (task.repeatId && seenSeries.has(task.repeatId)) {
+      otherRepeats.push(task);
+      return;
+    }
+    if (task.repeatId) seenSeries.add(task.repeatId);
+    first.push(task);
+  });
+  return [...first, ...otherRepeats];
 };
 
 /** Hits before, on and after the visible part of the timeline. */

@@ -26,6 +26,14 @@ msgstr "…and {hiddenChanges} more."
 msgid "\"{0}\" disappears from the workspace. The people in it stay, just without a group."
 msgstr "\"{0}\" disappears from the workspace. The people in it stay, just without a group."
 
+#: src/features/projects/components/ProjectsDialogs.tsx
+msgid "\"{deleteCustomerLabel}\" will be deleted with its contacts. Its projects will stay without a customer. This cannot be undone."
+msgstr "\"{deleteCustomerLabel}\" will be deleted with its contacts. Its projects will stay without a customer. This cannot be undone."
+
+#: src/features/projects/components/ProjectsDialogs.tsx
+msgid "\"{deleteProjectLabel}\" will be deleted with its milestones, notes and team list. Its tasks will stay without a project. This cannot be undone."
+msgstr "\"{deleteProjectLabel}\" will be deleted with its milestones, notes and team list. Its tasks will stay without a project. This cannot be undone."
+
 #: src/features/members/components/TaskDetailsDialog.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx
 #: src/features/projects/components/projectCard/ProjectTasksFiltersScreen.tsx
@@ -904,6 +912,10 @@ msgstr "All groups"
 msgid "All projects"
 msgstr "All projects"
 
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "All projects, milestones, people and tasks from the template will be deleted, even if you changed them. Example projects take with them the milestones, notes and team lists you added, and example people their time off."
+msgstr "All projects, milestones, people and tasks from the template will be deleted, even if you changed them. Example projects take with them the milestones, notes and team lists you added, and example people their time off."
+
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "All results"
 msgstr "All results"
@@ -1382,6 +1394,7 @@ msgstr "Call"
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1613,10 +1626,6 @@ msgstr "Clear photo"
 #: src/features/workspace/components/WorkspaceMembersPanel.tsx
 msgid "Clear search"
 msgstr "Clear search"
-
-#: src/features/workspace/components/WorkspaceDisplaySettings.tsx
-msgid "Clearing…"
-msgstr "Clearing…"
 
 #: src/features/onboarding/lib/onboardingTour.ts
 msgid "Click a task to open it"
@@ -1939,9 +1948,21 @@ msgstr "Couldn't enable notifications. Please try again."
 msgid "Couldn't load the history"
 msgstr "Couldn't load the history"
 
+#: src/features/planner/lib/imageUploadFailure.ts
+msgid "Couldn't open this image. The file may be damaged."
+msgstr "Couldn't open this image. The file may be damaged."
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Couldn't remove the examples. Try again."
+msgstr "Couldn't remove the examples. Try again."
+
 #: src/features/planner/hooks/useTaskWriteFailureToasts.ts
 msgid "Couldn't save the task. Check your connection and try again."
 msgstr "Couldn't save the task. Check your connection and try again."
+
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
+msgid "Couldn't search all tasks: only the loaded ones were checked"
+msgstr "Couldn't search all tasks: only the loaded ones were checked"
 
 #: src/features/workspace/components/StarterTemplateChooser.tsx
 msgid "Couldn't set up the workspace. Try again."
@@ -2330,6 +2351,7 @@ msgstr "default"
 #: src/features/projects/components/ProjectsSidebar.tsx
 #: src/features/workspace/components/SettingsPanel.tsx
 #: src/features/workspace/components/WorkspaceClosuresSettings.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Delete"
 msgstr "Delete"
 
@@ -2439,6 +2461,10 @@ msgstr "Delete task?"
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 msgid "Delete the contact from this customer's list. This cannot be undone."
 msgstr "Delete the contact from this customer's list. This cannot be undone."
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Delete the examples?"
+msgstr "Delete the examples?"
 
 #: src/features/workspace/components/WorkspaceClosuresSettings.tsx
 msgid "Delete these days off?"
@@ -3306,12 +3332,7 @@ msgstr "Failed to update comment"
 msgid "Failed to update subtask."
 msgstr "Failed to update subtask."
 
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
+#: src/features/planner/lib/imageUploadFailure.ts
 msgid "Failed to upload image"
 msgstr "Failed to upload image"
 
@@ -3322,11 +3343,6 @@ msgstr "Feature"
 #: src/features/workspace/lib/starterTemplates/bimTemplate.ts
 msgid "Federated model for the design review"
 msgstr "Federated model for the design review"
-
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-msgid "File is too large"
-msgstr "File is too large"
 
 #: src/features/admin/pages/AdminSystemPage.tsx
 msgid "File storage"
@@ -4388,10 +4404,7 @@ msgstr "Matches over time"
 msgid "Material delivery"
 msgstr "Material delivery"
 
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
+#: src/features/planner/lib/imageUploadFailure.ts
 msgid "Maximum image size is 5 MB."
 msgstr "Maximum image size is 5 MB."
 
@@ -6346,7 +6359,7 @@ msgstr "Removed {target} from the workspace"
 msgid "Removed a group mapping"
 msgstr "Removed a group mapping"
 
-#: src/features/onboarding/components/SampleDataBanner.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Removing…"
 msgstr "Removing…"
 
@@ -6501,6 +6514,7 @@ msgstr "Restoring…"
 
 #: src/features/dashboard/components/WorkloadHeatmapBoard.tsx
 #: src/features/dashboard/components/WorkloadHeatmapMobile.tsx
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -6832,6 +6846,10 @@ msgstr "Search tasks..."
 #: src/features/planner/components/FilterPanel.tsx
 msgid "Search types..."
 msgstr "Search types..."
+
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
+msgid "Searching…"
+msgstr "Searching…"
 
 #: src/features/onboarding/components/MobileOnboardingCards.tsx
 msgid "Sections"
@@ -7894,6 +7912,10 @@ msgstr "This and following"
 msgid "This announcement will go to {0} opted-in users."
 msgstr "This announcement will go to {0} opted-in users."
 
+#: src/features/planner/lib/imageUploadFailure.ts
+msgid "This browser can't open HEIC photos. Save the photo as JPEG and add it again."
+msgstr "This browser can't open HEIC photos. Save the photo as JPEG and add it again."
+
 #: src/features/auth/hooks/useAccountSettings.ts
 msgid "This browser can't show notifications here."
 msgstr "This browser can't show notifications here."
@@ -8047,16 +8069,8 @@ msgid "This will remove \"{0}\". Widgets and layouts will be lost."
 msgstr "This will remove \"{0}\". Widgets and layouts will be lost."
 
 #: src/features/projects/components/ProjectsDialogs.tsx
-msgid "This will remove \"{deleteCustomerLabel}\". Projects will remain, but the customer will be cleared from them."
-msgstr "This will remove \"{deleteCustomerLabel}\". Projects will remain, but the customer will be cleared from them."
-
-#: src/features/projects/components/ProjectsDialogs.tsx
 msgid "This will remove \"{deleteMilestoneLabel}\" from the project timeline."
 msgstr "This will remove \"{deleteMilestoneLabel}\" from the project timeline."
-
-#: src/features/projects/components/ProjectsDialogs.tsx
-msgid "This will remove \"{deleteProjectLabel}\". Tasks will remain, but the project will be cleared from them."
-msgstr "This will remove \"{deleteProjectLabel}\". Tasks will remain, but the project will be cleared from them."
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "This will schedule immediate purge for user {forcePurgeTrimmed}. The user must be in PENDING_DELETION. This action cannot be undone."
@@ -9008,6 +9022,10 @@ msgstr "yesterday"
 msgid "You"
 msgstr "You"
 
+#: src/features/planner/lib/emptyWorkspace.ts
+msgid "You are no longer in the workspace \"{lostWorkspaceName}\""
+msgstr "You are no longer in the workspace \"{lostWorkspaceName}\""
+
 #: src/features/workspace/hooks/useLeaveWorkspace.ts
 #: src/features/workspace/hooks/useWorkspaceAccess.ts
 msgid "You are the only admin. Promote another member to admin before leaving."
@@ -9124,6 +9142,10 @@ msgstr "Your data export is ready."
 #: src/features/workspace/components/CreateWorkspaceDialog.tsx
 msgid "Your own set of statuses, types and tags"
 msgstr "Your own set of statuses, types and tags"
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Your own tasks will stay, but without a project or assignee from the examples. This cannot be undone."
+msgstr "Your own tasks will stay, but without a project or assignee from the examples. This cannot be undone."
 
 #: src/features/admin/components/AdminLayout.tsx
 msgid "Your session has ended"

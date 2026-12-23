@@ -21,6 +21,18 @@ export const fallbackPollDelayMs = (failureCount: number, random: () => number =
   backoffDelayMs({ baseMs: 45_000, maxMs: 180_000, minMs: 20_000, jitterRatio: 0.18 }, failureCount, random)
 );
 
+const FALLBACK_FAILURE_MAX = 6;
+
+/** The failures in a row of one live sync, and the delay before its next poll. */
+export const createFallbackBackoff = () => {
+  let failureCount = 0;
+  return {
+    reset: () => { failureCount = 0; },
+    grow: () => { failureCount = Math.min(failureCount + 1, FALLBACK_FAILURE_MAX); },
+    delayMs: () => fallbackPollDelayMs(failureCount),
+  };
+};
+
 /** The notification bell's poll on a visible tab: 75 s doubling to 8 min, ±20%. */
 export const inboxPollDelayMs = (failureCount: number, random: () => number = Math.random) => (
   backoffDelayMs({ baseMs: 75_000, maxMs: 8 * 60_000, minMs: 15_000, jitterRatio: 0.2 }, failureCount, random)

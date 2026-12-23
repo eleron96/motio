@@ -82,10 +82,11 @@ export const TaskCommentItem: React.FC<TaskCommentItemProps> = ({
     const result = await updateTaskComment(workspaceId, comment.id, html);
     if ('error' in result) {
       toast(t`Failed to update comment`, { description: result.error });
-    } else {
-      onUpdated(result.data);
-      setEditing(false);
+      // The editor keeps the text only when the save throws.
+      throw new Error(result.error);
     }
+    onUpdated(result.data);
+    setEditing(false);
   };
 
   return (

@@ -2,6 +2,7 @@ import { Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect, use
 import { t } from '@lingui/macro';
 import { toast } from '@/shared/ui/sonner';
 import { buildTaskMediaUrl, uploadTaskMediaFile } from '@/infrastructure/tasks/taskMediaRepository';
+import { showImageUploadFailure } from '@/features/planner/lib/imageUploadFailure';
 import {
   appendSubtaskImages,
   MAX_SUBTASK_IMAGES,
@@ -46,15 +47,6 @@ export interface UseSubtaskImagesResult {
   clearDraftImages: () => void;
   restoreDraftImages: (images: TaskSubtaskImage[]) => void;
 }
-
-const reportRejectedFiles = (selection: ReturnType<typeof selectSubtaskImageFiles<File>>) => {
-  if (selection.rejected.some((item) => item.reason === 'too-large')) {
-    toast(t`Failed to upload image`, { description: t`Maximum image size is 5 MB.` });
-  }
-  if (selection.overLimit > 0) {
-    toast(t`A subtask can have up to ${MAX_SUBTASK_IMAGES} images.`);
-  }
-};
 
 /**
  * Pictures on subtasks: uploads go through task media like description
@@ -140,7 +132,9 @@ export const useSubtaskImages = ({
       ? subtasksRef.current.find((item) => item.id === subtaskId)?.images.length ?? 0
       : draftImagesRef.current.length;
     const selection = selectSubtaskImageFiles(files, existing, uploading[key] ?? 0);
-    reportRejectedFiles(selection);
+    if (selection.overLimit > 0) {
+      toast(t`A subtask can have up to ${MAX_SUBTASK_IMAGES} images.`);
+    }
     if (selection.accepted.length === 0) return;
 
     const uploadTaskId = taskId;
@@ -149,8 +143,7 @@ export const useSubtaskImages = ({
       try {
         return await uploadTaskMediaFile(currentWorkspaceId, file);
       } catch (error) {
-        const message = error instanceof Error ? error.message : '';
-        toast(t`Failed to upload image`, message ? { description: message } : undefined);
+        showImageUploadFailure(error);
         return null;
       } finally {
         if (activeTaskIdRef.current === uploadTaskId) bumpUploading(key, -1);

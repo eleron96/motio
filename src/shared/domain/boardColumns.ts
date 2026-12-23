@@ -1,5 +1,6 @@
 import type { Status, Task, TaskPriority } from '@/features/planner/types/planner';
 import { isTaskInBoardScope, type TaskBoardScope } from '@/shared/domain/taskLoadScopes';
+import { normalizeSearchText } from '@/shared/domain/taskSearch';
 
 /**
  * Board (kanban) layout rules: one column per workspace status, cards are the
@@ -104,14 +105,14 @@ export const isBoardTaskOverdue = (task: Pick<Task, 'endDate'>, kind: BoardColum
 
 /** Board-only quick filters (not shared with the timeline, not persisted). */
 export type BoardQuickFilters = {
-  /** Case-insensitive substring of the title; blank means no search. */
+  /** Substring of the title, case- and «ё»-insensitive; blank means no search. */
   search?: string;
   /** Only open tasks past their end date — finished columns stay empty. */
   overdueOnly?: boolean;
 };
 
 const matchesSearch = (task: Task, query: string) => (
-  task.title.toLocaleLowerCase().includes(query)
+  normalizeSearchText(task.title).includes(query)
 );
 
 const tasksOnBoard = (tasks: Task[], statuses: Status[], scope: TaskBoardScope | null): Task[] => {
@@ -147,7 +148,7 @@ export const buildBoardColumns = ({
   const visibleStatuses = statusFilterIds.length > 0
     ? statuses.filter((status) => statusFilterIds.includes(status.id))
     : statuses;
-  const query = quick.search?.trim().toLocaleLowerCase() ?? '';
+  const query = normalizeSearchText(quick.search?.trim() ?? '');
   const onBoard = query
     ? tasksOnBoard(tasks, statuses, scope).filter((task) => matchesSearch(task, query))
     : tasksOnBoard(tasks, statuses, scope);

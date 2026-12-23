@@ -105,7 +105,9 @@ make check-prod-secrets-remote   # check .env on the remote server
 
 ## Supabase · Postgres
 
-- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — the second is the public client key
+  (role `anon`): it is part of the web bundle and of `/.well-known/motio.json`, where the
+  mobile apps read it.
 - `SUPABASE_DB_URL`, `SUPABASE_INTERNAL_URL`
 - `PGRST_DB_URI`, `GOTRUE_DB_DATABASE_URL`
 - `POSTGRES_WAL_LEVEL` — must be `logical` for Supabase Realtime CDC.
@@ -252,7 +254,10 @@ recreate `backup` to disable delivery.
 
 The app registers after the user grants permission and can fall back to
 local notifications if registration is unavailable. Bindings expire after
-30 days without renewal. Only unread notifications created after
+30 days without renewal and end with the sign-in they were registered under:
+once GoTrue has closed that session, the device gets nothing more until the
+person signs in again (migration 0200). **Sign out** on the website closes all
+sessions of the person, the phone's included. Only unread notifications created after
 registration within the last hour are eligible, and only of the kinds the
 device asked for at registration: `task_assigned`, `comment_mention`,
 `task_updated`, `task_reminder`, and for tracked projects

@@ -113,8 +113,9 @@ describe("Workspace task and subtask search (0173)", () => {
 
       const rows = await search(client, "review");
 
-      expect(rows.map((row) => row.id)).toEqual([parent, direct]);
-      expect(rows.map((row) => row.matched_subtask_title)).toEqual(["Review the dimensions", null]);
+      // 2035 is nearer to today than 2010 (0201).
+      expect(rows.map((row) => row.id)).toEqual([direct, parent]);
+      expect(rows.map((row) => row.matched_subtask_title)).toEqual([null, "Review the dimensions"]);
       rows.forEach((row) => expect(row).not.toHaveProperty("description"));
     });
   });
@@ -165,12 +166,72 @@ describe("Workspace task and subtask search (0173)", () => {
     });
   });
 
+  it("puts one occurrence per series and every single task before the other repeats, nearest first (0201)", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const context = await catalogs(client);
+      // Days are relative to today: [title, first day, last day, series].
+      const plan: [string, number, number, string | null][] = [
+        ["Needle running", -400, 30, null],
+        ["Needle ended", -9, -2, null],
+        ["Needle later", 2, 40, null],
+        ["Needle far", 2000, 2000, null],
+        ["Needle old", -3000, -3000, null],
+        ["Needle weekly 1", -8, -8, "a"],
+        ["Needle weekly 2", -1, -1, "a"],
+        ["Needle weekly 3", 6, 6, "a"],
+        ["Needle yearly 1", -300, -300, "b"],
+        ["Needle yearly 2", 65, 65, "b"],
+      ];
+      const series: Record<string, string> = {
+        a: "55555555-5555-5555-5555-000000000001", b: "55555555-5555-5555-5555-000000000002",
+      };
+      for (const [title, from, to, repeat] of plan) {
+        await client.query(
+          `insert into public.tasks (workspace_id, title, start_date, end_date, status_id, type_id, repeat_id)
+           values ($1, $2, current_date + $3::int, current_date + $4::int, $5, $6, $7)`,
+          [W1, title, from, to, context.statusId, context.typeId, repeat && series[repeat]],
+        );
+      }
+
+      expect((await search(client, "needle")).map((row) => row.title.replace("Needle ", ""))).toEqual([
+        "running", "weekly 2", "ended", "later", "yearly 2", "far", "old",
+        "weekly 3", "weekly 1", "yearly 1",
+      ]);
+    });
+  });
+
+  it("finds a distant task next to a series that alone would fill the limit (0201)", async () => {
+    await withRollback(async (client) => {
+      await loadFixture(client, "account-deletion.sql");
+      const context = await catalogs(client);
+      await client.query(
+        `insert into public.tasks (workspace_id, title, start_date, end_date, status_id, type_id, repeat_id)
+         select $1, 'Needle daily ' || n, current_date + n, current_date + n, $2, $3,
+           '55555555-5555-5555-5555-000000000001'
+         from generate_series(-150, 149) n`,
+        [W1, context.statusId, context.typeId],
+      );
+      const { rows: [{ id: distant }] } = await client.query<{ id: string }>(
+        `insert into public.tasks (workspace_id, title, start_date, end_date, status_id, type_id)
+         values ($1, 'Needle distant', current_date + 3000, current_date + 3000, $2, $3) returning id`,
+        [W1, context.statusId, context.typeId],
+      );
+
+      const rows = await search(client, "needle");
+      expect(rows).toHaveLength(200);
+      expect(rows[0].title).toBe("Needle daily 0");
+      expect(rows[1].id).toBe(distant);
+      expect(rows.slice(2, 5).map((row) => row.title)).toEqual(["Needle daily -1", "Needle daily 1", "Needle daily -2"]);
+    });
+  });
+
   it("folds case and е/ё for both titles and normalizes the query's whitespace", async () => {
     await withRollback(async (client) => {
       await loadFixture(client, "account-deletion.sql");
       const context = await catalogs(client);
-      const direct = await createTask(client, context, "СВЕРИТЬ РАСЧЁТ", "2030-01-01");
-      const parent = await createTask(client, context, "Смета", "2030-01-02");
+      const direct = await createTask(client, context, "СВЕРИТЬ РАСЧЁТ", "2130-01-01");
+      const parent = await createTask(client, context, "Смета", "2130-01-02");
       await createSubtask(client, context, parent, "Проверить расчет");
 
       expect((await search(client, "РАСЧЕТ")).map((row) => row.id)).toEqual([direct, parent]);

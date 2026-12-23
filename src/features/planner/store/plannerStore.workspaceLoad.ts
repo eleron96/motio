@@ -107,6 +107,15 @@ export const fetchAssigneeProfiles = async (userIds: string[]): Promise<Map<stri
   return bitsByUserId;
 };
 
+/**
+ * The tracked ids of an answer, or the current array while the set is the same:
+ * project rows start with the tracked ones, and a new array lays them out again.
+ */
+const readTrackedProjectIds = (rows: unknown[] | null, current: string[]): string[] => {
+  const ids = (rows ?? []).map((row) => (row as ProjectTrackingRow).project_id);
+  return ids.length === current.length && ids.every((id) => current.includes(id)) ? current : ids;
+};
+
 // Guards board loads against stale responses: a newer load or a release bumps
 // it, and an in-flight response with an older value is ignored.
 
@@ -170,6 +179,10 @@ export const loadFullWorkspaceData = async (
       .eq('workspace_id', workspaceId)
       .eq('user_id', userId);
   })();
+  // Usually here before the heavier queries: then the project rows appear in
+  // their final order instead of moving right after the first paint.
+  const tracked: { answer: SupabaseResult<unknown[] | null> | null } = { answer: null };
+  trackedPromise.then((answer) => { tracked.answer = answer; }, () => undefined);
 
   const adminUserIdPromise = getAdminUserId();
 
@@ -375,7 +388,9 @@ export const loadFullWorkspaceData = async (
   const nextCustomerContacts = (customerContactsRes.data ?? []).map(mapCustomerContactRow);
   const nextProjectMembers = (projectMembersRes.data ?? []).map(mapProjectMemberRow);
   const nextProjectActivity = (projectActivityRes.data ?? []).map(mapProjectActivityRow);
-  const nextTrackedProjectIds = get().trackedProjectIds;
+  const nextTrackedProjectIds = tracked.answer && !tracked.answer.error
+    ? readTrackedProjectIds(tracked.answer.data, get().trackedProjectIds)
+    : get().trackedProjectIds;
   const activeProjectIds = new Set(nextProjects.filter((project) => !project.archived).map((project) => project.id));
   const activeAssigneeIds = new Set(assignees.filter((assignee) => assignee.isActive).map((assignee) => assignee.id));
   const activeGroupIds = new Set(memberGroups.map((group) => group.id));
@@ -436,6 +451,10 @@ export const loadFullWorkspaceData = async (
     void get().refreshTaskCommentCounts(workspaceId, taskRows.map((row) => row.id));
   }
 
+  // The banner asks on a switch. After an outage its question was lost, and
+  // nobody would ask again until the page is reloaded.
+  if (get().sampleDataWorkspaceId !== workspaceId) void get().refreshSampleDataFlag(workspaceId);
+
   // Counts могут приходить позднее: это тяжелый запрос и не должен тормозить initial render.
   if (shouldFetchCounts) {
     countsPromise
@@ -466,8 +485,8 @@ export const loadFullWorkspaceData = async (
         console.error(trackedRes.error);
         return;
       }
-      const trackedIds = (trackedRes.data ?? []).map((row) => (row as ProjectTrackingRow).project_id);
-      set({ trackedProjectIds: trackedIds });
+      const trackedIds = readTrackedProjectIds(trackedRes.data, get().trackedProjectIds);
+      if (trackedIds !== get().trackedProjectIds) set({ trackedProjectIds: trackedIds });
     })
     .catch((error) => {
       console.error(error);

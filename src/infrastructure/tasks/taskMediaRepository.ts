@@ -1,6 +1,7 @@
 import { isDemoClientActive, supabase } from '@/shared/lib/supabaseClient';
 import { extractTaskMediaIds } from '@/shared/domain/taskMediaIds';
 import { parseTaskSubtaskImages, TaskSubtaskImage } from '@/shared/domain/taskSubtaskImages';
+import { prepareTaskImage } from '@/shared/lib/prepareTaskImage';
 
 const trimTrailingSlash = (v: string) => v.replace(/\/+$/, '');
 const UTF8_HEADER_PREFIX = 'utf8:';
@@ -24,9 +25,11 @@ export const buildTaskMediaUrl = (image: TaskSubtaskImage): string => (
 );
 
 /**
- * Uploads an image file to the task-media Supabase Function.
+ * Uploads an image file to the task-media Supabase Function, photos made
+ * smaller and without their location first (prepareTaskImage).
  * Returns the stored media reference (id + view token).
- * Throws an Error with a human-readable message on failure.
+ * Throws a TaskImageError when the picture itself cannot go up, an Error with a
+ * human-readable message on any other failure.
  */
 export const uploadTaskMediaFile = async (workspaceId: string, file: File): Promise<TaskSubtaskImage> => {
   const wsId = workspaceId.trim();
@@ -37,6 +40,8 @@ export const uploadTaskMediaFile = async (workspaceId: string, file: File): Prom
   );
   if (!supabaseUrl) throw new Error('Upload service is not configured.');
 
+  const picture = await prepareTaskImage(file);
+
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Not authenticated.');
@@ -45,11 +50,11 @@ export const uploadTaskMediaFile = async (workspaceId: string, file: File): Prom
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': file.type || 'application/octet-stream',
+      'Content-Type': picture.type || 'application/octet-stream',
       'X-Workspace-Id': wsId,
-      'X-File-Name': encodeFileNameHeader(file.name),
+      'X-File-Name': encodeFileNameHeader(picture.name),
     },
-    body: file,
+    body: picture,
   });
 
   const payload = await res.json().catch(

@@ -12,8 +12,9 @@ vi.mock('@lingui/macro', () => ({
 
 const renderDialog = ({
   description = '',
+  shownDescription = description,
   priority = null,
-}: { description?: string; priority?: string | null } = {}) => render(
+}: { description?: string; shownDescription?: string; priority?: string | null } = {}) => render(
   <ProjectTaskDetailsDialog
     open
     onOpenChange={vi.fn()}
@@ -36,7 +37,7 @@ const renderDialog = ({
     assigneeById={new Map()}
     taskTypeById={new Map([['type-1', { id: 'type-1', name: 'BIM support' } as never]])}
     selectedTaskTags={[]}
-    selectedTaskDescription={description}
+    selectedTaskDescription={shownDescription}
     onGoToTask={vi.fn()}
     onClose={vi.fn()}
   />,
@@ -63,6 +64,23 @@ describe('ProjectTaskDetailsDialog', () => {
     renderDialog({ priority });
 
     expect(screen.getByText('Priority').nextElementSibling).toHaveTextContent(new RegExp(`^${label}$`));
+  });
+
+  it('shows a description stored without formatting as text, line breaks included', () => {
+    renderDialog({
+      description: '<span>x &lt; 5<br>  &lt;i.ivanov@firma.example&gt;</span>',
+      shownDescription: 'x < 5\n  <i.ivanov@firma.example>',
+    });
+
+    const text = document.querySelector('.task-description');
+    expect(text?.textContent).toBe('x < 5\n  <i.ivanov@firma.example>');
+    expect(text?.className).toContain('whitespace-pre-wrap');
+  });
+
+  it('shows a formatted description as HTML', () => {
+    renderDialog({ description: '<span>x</span> <b>жирно</b>' });
+
+    expect(document.querySelector('.task-description b')?.textContent).toBe('жирно');
   });
 
   it('scrolls a long description inside a capped card, buttons outside it', () => {

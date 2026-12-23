@@ -139,6 +139,40 @@ describe('timelineSelectors', () => {
     expect(projectMode.map((assignee) => assignee.id)).toEqual(['a1', 'a2', 'a3']);
   });
 
+  describe('order of project rows', () => {
+    const projectRows = (projects: Project[], trackedProjectIds?: string[]) => selectTimelineGroupItems({
+      groupMode: 'project',
+      visibleAssignees: [],
+      projects,
+      trackedProjectIds,
+      myAssigneeId: null,
+    }).map((row) => row.id);
+
+    const north = makeProject({ id: 'north', name: 'North' });
+    const east = makeProject({ id: 'east', name: 'East', code: 'ZZ' });
+    const west = makeProject({ id: 'west', name: 'West' });
+
+    it('puts tracked projects first, then goes by name, whatever order the database returned', () => {
+      expect(projectRows([west, north, east], ['west'])).toEqual(['west', 'east', 'north']);
+      expect(projectRows([north, east, west], ['west'])).toEqual(['west', 'east', 'north']);
+      // Before the tracked ones are known: by name.
+      expect(projectRows([west, north, east])).toEqual(['east', 'north', 'west']);
+    });
+
+    it('keeps projects with the same name in one order', () => {
+      const first = makeProject({ id: 'a', name: 'Site', code: 'S1' });
+      const second = makeProject({ id: 'b', name: 'Site', code: 'S2' });
+      expect(projectRows([second, first])).toEqual(['a', 'b']);
+      expect(projectRows([first, second])).toEqual(['a', 'b']);
+    });
+
+    it('leaves the projects array of the store as it was', () => {
+      const projects = [west, north, east];
+      projectRows(projects, ['north']);
+      expect(projects).toEqual([west, north, east]);
+    });
+  });
+
   it('builds timeline groups, row lanes and display rows', () => {
     const assignees = [
       makeAssignee({ id: 'a2', name: 'Bob' }),

@@ -74,9 +74,15 @@ is the authoritative list):
 |---|---|
 | `/realms*`, `/resources*`, `/admin*`, `/js*`, `/.well-known*` | `keycloak:8080` |
 | `/health`, `/auth/v1*`, `/rest/v1*`, `/realtime/v1*` (WebSocket), `/storage/v1*`, `/functions/v1*`, `/backup*` | `gateway:8080` |
-| `/`, `/app*`, `/demo*`, `/invite*`, `/privacy*`, `/terms*`, `/support*`, `/auth*`, `/assets*`, `/branding*`, `/favicon*`, `/logo.png`, `/og-image.png`, `/sw.js`, `/manifest.json`, `/pwa-icon-*.png`, `/apple-touch-icon.png`, `/placeholder.svg`, `/robots.txt`, `/sitemap.xml` | `web:80` |
+| `/`, `/app*`, `/demo*`, `/invite*`, `/privacy*`, `/terms*`, `/support*`, `/auth*`, `/assets*`, `/branding*`, `/favicon*`, `/logo.png`, `/og-image.png`, `/sw.js`, `/manifest.json`, `/pwa-icon-*.png`, `/apple-touch-icon.png`, `/placeholder.svg`, `/robots.txt`, `/sitemap.xml`, `/.well-known/motio.json` | `web:80` |
 | everything else | `oauth2-proxy:4180` |
 
 > [!WARNING]
-> The order matters: `/auth/v1*` must come before `/auth*`. Copying the Caddyfile
-> is easier than keeping your own routes in step with new releases.
+> The order matters: `/auth/v1*` must come before `/auth*`, and
+> `/.well-known/motio.json` before `/.well-known*`. Copying the Caddyfile is easier
+> than keeping your own routes in step with new releases.
+
+`/.well-known/motio.json` is how the mobile apps get to know your server: its version
+and public client key. The web build makes the file by itself, there is nothing to fill
+in. Check it with `curl -i https://planner.example.com/.well-known/motio.json`: the
+answer is `200` and JSON.

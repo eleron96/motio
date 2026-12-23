@@ -4,6 +4,7 @@ import {
   findTitleMatch,
   isSearchableQuery,
   layoutTaskSearchStrip,
+  orderTaskSearchHits,
   splitHitsByRange,
   splitTitleAtMatch,
   type TaskSearchCandidate,
@@ -69,6 +70,31 @@ describe('collectTaskSearchResults', () => {
     const unrelated = { ...task('b', 'Обмеры', '2026-11-07'), matchedSubtaskTitle: 'Позвонить' };
     expect(collectTaskSearchResults([[parent], [parent, unrelated]], 'смет', '2026-11-06').hits).toEqual([parent]);
     expect(collectTaskSearchResults([[parent]], 'с', '2026-11-06').hits).toEqual([]);
+  });
+});
+
+describe('orderTaskSearchHits', () => {
+  it('puts one occurrence per series and every single task before the other repeats, nearest first', () => {
+    const tasks = [
+      task('running', 'x', '2026-10-01', '2026-11-30'),
+      task('ended', 'x', '2026-10-20', '2026-11-08'),
+      task('later', 'x', '2026-11-12'),
+      task('far', 'x', '2031-01-01'),
+      task('a1', 'x', '2026-11-02', '2026-11-02', 'a'),
+      task('a2', 'x', '2026-11-09', '2026-11-09', 'a'),
+      task('a3', 'x', '2026-11-16', '2026-11-16', 'a'),
+      task('b1', 'x', '2026-01-10', '2026-01-10', 'b'),
+      task('b2', 'x', '2027-01-10', '2027-01-10', 'b'),
+    ];
+    expect(orderTaskSearchHits(tasks, '2026-11-10').map((hit) => hit.id)).toEqual([
+      'running', 'a2', 'ended', 'later', 'b2', 'far', 'a3', 'a1', 'b1',
+    ]);
+  });
+
+  it('breaks ties by start date, then id, and leaves the input alone', () => {
+    const tasks = [task('c', 'x', '2026-11-12'), task('b', 'x', '2026-11-08'), task('a', 'x', '2026-11-12')];
+    expect(orderTaskSearchHits(tasks, '2026-11-10').map((hit) => hit.id)).toEqual(['b', 'a', 'c']);
+    expect(tasks.map((hit) => hit.id)).toEqual(['c', 'b', 'a']);
   });
 });
 

@@ -91,6 +91,8 @@ export const TimelineGrid: React.FC<TimelineGridProps> = ({
   const memberGroupAssignments = usePlannerStore((state) => state.memberGroupAssignments);
   const viewMode = usePlannerStore((state) => state.viewMode);
   const groupMode = usePlannerStore((state) => state.groupMode);
+  // Read only where it orders the rows: tracking a project redraws nothing among people.
+  const trackedProjectIds = usePlannerStore((state) => (state.groupMode === 'project' ? state.trackedProjectIds : undefined));
   const currentDate = usePlannerStore((state) => state.currentDate);
   const setCurrentDate = usePlannerStore((state) => state.setCurrentDate);
   const requestScrollToDate = usePlannerStore((state) => state.requestScrollToDate);
@@ -303,6 +305,7 @@ export const TimelineGrid: React.FC<TimelineGridProps> = ({
     assignees,
     activeFilteredAssignees,
     projects,
+    trackedProjectIds,
     statuses,
     groupMode,
     myAssigneeId,

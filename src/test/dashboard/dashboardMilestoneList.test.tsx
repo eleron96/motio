@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) => (
@@ -12,6 +12,7 @@ vi.mock('@lingui/macro', () => ({
 
 import { DashboardMilestoneList } from '@/features/dashboard/components/DashboardMilestoneList';
 import { DEFAULT_NEUTRAL_COLOR } from '@/shared/lib/colors';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/shared/ui/context-menu';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import type { DashboardMilestone, DashboardOption } from '@/features/dashboard/types/dashboard';
 
@@ -90,5 +91,110 @@ describe('DashboardMilestoneList', () => {
     expect(plate('Milestone 1')).toHaveStyle({ backgroundColor: DEFAULT_NEUTRAL_COLOR });
     expect(plate('Milestone 2')).toHaveStyle({ backgroundColor: DEFAULT_NEUTRAL_COLOR });
     expect(within(plate('Milestone 2')).getByText('No project')).toBeInTheDocument();
+  });
+
+  // A medium widget shows four rows when it can't be measured (as in jsdom).
+  const sixMilestones = [25, 26, 27, 28, 29, 30].map((day, index) => (
+    milestone(String(index + 1), 'light', `2026-12-${day}`)
+  ));
+
+  it('opens the milestones that did not fit on a click, not on hover', () => {
+    renderList(sixMilestones);
+    const more = screen.getByRole('button', { name: '+2 more milestones' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(more);
+
+    const list = screen.getByRole('dialog', { name: '+2 more milestones' });
+    expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Milestone 5Dec 29',
+      'Milestone 6Dec 30',
+    ]);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(more);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('moves the focus into the list, so arrow keys scroll it, and back on Escape', async () => {
+    renderList(sixMilestones);
+    const more = screen.getByRole('button', { name: '+2 more milestones' });
+    more.focus();
+    fireEvent.click(more);
+
+    const list = screen.getByRole('dialog');
+    expect(list).toHaveFocus();
+    expect(list).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(list, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(more).toHaveFocus());
+  });
+
+  it('keeps the clicks inside the list away from the dashboard under it', () => {
+    // The dashboard adds a widget on a double click and opens the widget's menu
+    // on a right click; React events reach it even from a portal.
+    const onDoubleClick = vi.fn();
+    const onContextMenu = vi.fn();
+    render(
+      <div onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
+        <DashboardMilestoneList
+          milestones={sixMilestones}
+          projects={projects}
+          period="month"
+          size="medium"
+          showPeriod={false}
+          contentGapClass="gap-2"
+        />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '+2 more milestones' }));
+
+    const row = within(screen.getByRole('dialog')).getByText('Milestone 5');
+    fireEvent.doubleClick(row);
+    fireEvent.contextMenu(row);
+
+    expect(onDoubleClick).not.toHaveBeenCalled();
+    expect(onContextMenu).not.toHaveBeenCalled();
+    expect(row.closest('[data-swipe-ignore]')).not.toBeNull();
+  });
+
+  it('does not open the menu of the widget under a finger held on the list', () => {
+    // Timers too this time, and only a fresh start fakes them.
+    vi.useRealTimers();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 23, 12));
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <DashboardMilestoneList
+            milestones={sixMilestones}
+            projects={projects}
+            period="month"
+            size="medium"
+            showPeriod={false}
+            contentGapClass="gap-2"
+          />
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Remove widget</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    const holdFinger = (element: HTMLElement) => {
+      const press = new MouseEvent('pointerdown', { bubbles: true, cancelable: true });
+      Object.defineProperty(press, 'pointerType', { value: 'touch' });
+      fireEvent(element, press);
+      act(() => { vi.advanceTimersByTime(750); });
+    };
+    fireEvent.click(screen.getByRole('button', { name: '+2 more milestones' }));
+
+    holdFinger(within(screen.getByRole('dialog')).getByText('Milestone 5'));
+    expect(screen.queryByText('Remove widget')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    // The widget itself still answers to a long press.
+    holdFinger(plate('Milestone 1'));
+    expect(screen.getByText('Remove widget')).toBeInTheDocument();
   });
 });

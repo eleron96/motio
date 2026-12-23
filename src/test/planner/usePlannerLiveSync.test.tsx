@@ -64,6 +64,7 @@ const supabaseMocks = vi.hoisted(() => {
     rpc: vi.fn(),
     channel: vi.fn(() => channelApi),
     removeChannel: vi.fn(),
+    getSession: vi.fn(),
     emitTaskUpsert: (taskId: string) => {
       if (!taskHandler) {
         throw new Error('Task realtime handler is not attached');
@@ -72,6 +73,16 @@ const supabaseMocks = vi.hoisted(() => {
         eventType: 'INSERT',
         old: null,
         new: { id: taskId },
+      });
+    },
+    emitTaskDelete: (taskId: string) => {
+      if (!taskHandler) {
+        throw new Error('Task realtime handler is not attached');
+      }
+      taskHandler({
+        eventType: 'DELETE',
+        old: { id: taskId },
+        new: null,
       });
     },
     emitMilestoneUpsert: (milestoneId: string) => {
@@ -120,7 +131,18 @@ vi.mock('@/shared/lib/supabaseClient', () => ({
     rpc: supabaseMocks.rpc,
     channel: supabaseMocks.channel,
     removeChannel: supabaseMocks.removeChannel,
+    auth: { getSession: supabaseMocks.getSession },
   },
+}));
+
+const toastMock = vi.hoisted(() => (
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), custom: vi.fn() })
+));
+vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@lingui/macro', () => ({
+  t: (strings: TemplateStringsArray, ...values: unknown[]) => (
+    strings.reduce((text, part, index) => text + part + (values[index] ?? ''), '')
+  ),
 }));
 
 const boardRepoMocks = vi.hoisted(() => ({
@@ -135,6 +157,7 @@ vi.mock('@/infrastructure/tasks/boardTasksRepository', () => ({
 }));
 
 import { usePlannerLiveSync } from '@/features/planner/hooks/usePlannerLiveSync';
+import { useAuthStore } from '@/features/auth/store/authStore';
 import { usePlannerStore } from '@/features/planner/store/plannerStore';
 
 const workspaceOne = 'ws-live-1';
@@ -176,6 +199,10 @@ type RealtimeHandlers = {
   taskCommentDelta?: (
     ctx: QueryContext,
   ) => QueryResult<Array<{ task_id: string | null; updated_at: string }>>;
+  /** The person's own row in the workspace. */
+  ownMembership?: (ctx: QueryContext) => QueryResult<Array<{ user_id: string }> | null>;
+  /** The workspaces the person is in, as fetchWorkspaces loads them. */
+  workspaceList?: () => QueryResult<unknown[] | null>;
 };
 
 const createRealtimeFromMock = (handlers: RealtimeHandlers = {}) => {
@@ -264,6 +291,19 @@ const createRealtimeFromMock = (handlers: RealtimeHandlers = {}) => {
         lte: () => Promise.resolve({ data: [], error: null }),
       };
       return builder;
+    }
+
+    if (table === 'workspace_members' && handlers.ownMembership && handlers.workspaceList) {
+      const { ownMembership, workspaceList } = handlers;
+      return {
+        select: (_columns: string) => ({
+          eq: (field: string, value: string) => (
+            field === 'workspace_id'
+              ? { eq: (_userField: string, _userId: string) => ownMembership({ workspaceId: value }) }
+              : workspaceList()
+          ),
+        }),
+      };
     }
 
     throw new Error(`Unexpected table: ${table}`);
@@ -930,6 +970,340 @@ describe('usePlannerLiveSync', () => {
     const beforeUnhealthyReturn = taskDeltaCalls;
     await returnToTab();
     expect(taskDeltaCalls).toBe(beforeUnhealthyReturn + 1);
+
+    view.unmount();
+  });
+});
+
+// Row-level security answers someone who was removed from the workspace with
+// empty lists and no error: on screen it looks as if everything was deleted.
+describe('usePlannerLiveSync when the whole workspace comes back empty', () => {
+  const task = (id: string) => ({
+    id,
+    startDate: '2026-03-10',
+    endDate: '2026-03-11',
+    statusId: 'status-open',
+    assigneeIds: [],
+    tagIds: [],
+  });
+  const membershipRow = (id: string, name: string) => ({
+    workspace_id: id,
+    role: 'editor',
+    workspaces: {
+      id,
+      name,
+      holiday_country: null,
+      holiday_region: null,
+      heatmap_enabled: false,
+      heatmap_capacity_per_person: null,
+      owner_id: 'someone-else',
+      template_pending: false,
+    },
+  });
+
+  const ownMembership = vi.fn<NonNullable<RealtimeHandlers['ownMembership']>>();
+  const workspaceList = vi.fn<NonNullable<RealtimeHandlers['workspaceList']>>();
+  const stillMember = async () => ({ data: [{ user_id: 'user-1' }], error: null });
+  const notMember = async () => ({ data: [], error: null });
+
+  // The page takes the workspace from the store, so a switch closes the sync.
+  const PageProbe = ({ range = rangeFor(workspaceOne) }: { range?: ReturnType<typeof rangeFor> }) => {
+    const workspaceId = useAuthStore((state) => state.currentWorkspaceId);
+    usePlannerLiveSync(workspaceId, range);
+    return null;
+  };
+
+  const show = (ids: string[]) => usePlannerStore.setState({ tasks: ids.map(task) as never });
+  const taskIdsOnScreen = () => usePlannerStore.getState().tasks.map((item) => item.id);
+  const answer = (handlers: RealtimeHandlers = {}) => {
+    supabaseMocks.from.mockImplementation(createRealtimeFromMock({ ownMembership, workspaceList, ...handlers }));
+  };
+  const firstReconcile = async () => {
+    act(() => {
+      supabaseMocks.emitStatus('SUBSCRIBED');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(INITIAL_RECONCILE_DELAY_MS + 50);
+    });
+  };
+  const nextReconcile = async () => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(61_000);
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(10);
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    window.localStorage.clear();
+    supabaseMocks.rpc.mockResolvedValue({ data: null, error: null });
+    supabaseMocks.getSession.mockResolvedValue({ data: { session: { user: { id: 'user-1' } } } });
+    ownMembership.mockReset().mockImplementation(notMember);
+    workspaceList.mockReset().mockResolvedValue({ data: [membershipRow(workspaceTwo, 'South')], error: null });
+    answer();
+    useAuthStore.setState({
+      user: { id: 'user-1' } as never,
+      superAdminLoading: false,
+      isSuperAdmin: false,
+      currentWorkspaceId: workspaceOne,
+      workspaces: [{ id: workspaceOne, name: 'North' }, { id: workspaceTwo, name: 'South' }] as never,
+    });
+    usePlannerStore.getState().reset();
+    usePlannerStore.setState({ timelineInteractingUntil: 0, workspaceId: workspaceOne });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    useAuthStore.setState({ user: null, currentWorkspaceId: null, workspaces: [] });
+  });
+
+  it('opens another workspace and says which one was lost when the person is no longer in it', async () => {
+    show(['task-1', 'task-2']);
+    let onScreenWhenSwitching: string[] = [];
+    workspaceList.mockImplementation(async () => {
+      onScreenWhenSwitching = taskIdsOnScreen();
+      return { data: [membershipRow(workspaceTwo, 'South')], error: null };
+    });
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    expect(toastMock.mock.calls[0][0]).toContain('North');
+    // The check goes first: nobody sees the tasks vanish before the switch.
+    expect(onScreenWhenSwitching).toEqual(['task-1', 'task-2']);
+
+    view.unmount();
+  });
+
+  it('stays and clears the screen when the person is still a member: everything was really deleted', async () => {
+    ownMembership.mockImplementation(stillMember);
+    show(['task-1']);
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(taskIdsOnScreen()).toEqual([]);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceOne);
+    expect(workspaceList).not.toHaveBeenCalled();
+    expect(toastMock).not.toHaveBeenCalled();
+
+    view.unmount();
+  });
+
+  it('changes nothing when the check fails, and asks again on the next reconcile', async () => {
+    ownMembership.mockResolvedValueOnce({ data: null, error: { message: 'Failed to fetch' } });
+    show(['task-1']);
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(taskIdsOnScreen()).toEqual(['task-1']);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceOne);
+    expect(toastMock).not.toHaveBeenCalled();
+
+    await nextReconcile();
+    expect(ownMembership).toHaveBeenCalledTimes(2);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
+
+  it('keeps the screen while the session is gone: such requests find nothing either', async () => {
+    supabaseMocks.getSession.mockResolvedValue({ data: { session: null } });
+    show(['task-1']);
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(taskIdsOnScreen()).toEqual(['task-1']);
+    expect(ownMembership).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceOne);
+
+    view.unmount();
+  });
+
+  it('says nothing when the person left by themselves', async () => {
+    show(['task-1']);
+    const leaving = createDeferred<{ data: null; error: null }>();
+    supabaseMocks.rpc.mockImplementation((name: string) => (
+      name === 'leave_workspace' ? leaving.promise : Promise.resolve({ data: null, error: null })
+    ));
+    const view = render(<PageProbe />);
+    void useAuthStore.getState().leaveWorkspace(workspaceOne);
+
+    await firstReconcile();
+
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      leaving.resolve({ data: null, error: null });
+    });
+    expect(toastMock).not.toHaveBeenCalled();
+
+    view.unmount();
+  });
+
+  it('does not ask while the workspace has rows', async () => {
+    show(['task-1', 'task-2']);
+    answer({ taskIds: async () => ({ data: [{ id: 'task-1' }], error: null }) });
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+    await nextReconcile();
+
+    expect(taskIdsOnScreen()).toEqual(['task-1']);
+    expect(ownMembership).not.toHaveBeenCalled();
+
+    view.unmount();
+  });
+
+  it('asks an empty workspace once, not on every reconcile, and again after it had rows', async () => {
+    ownMembership.mockImplementation(stillMember);
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+    await nextReconcile();
+    await nextReconcile();
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+
+    answer({ taskIds: async () => ({ data: [{ id: 'task-1' }], error: null }) });
+    await nextReconcile();
+    answer();
+    await nextReconcile();
+    expect(ownMembership).toHaveBeenCalledTimes(2);
+
+    view.unmount();
+  });
+
+  it('asks again when rows were added to an empty workspace and vanished', async () => {
+    ownMembership.mockImplementation(stillMember);
+    const view = render(<PageProbe />);
+    await firstReconcile();
+
+    ownMembership.mockImplementation(notMember);
+    show(['task-1']);
+    await nextReconcile();
+
+    expect(ownMembership).toHaveBeenCalledTimes(2);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+
+    view.unmount();
+  });
+
+  it('notices the removal even if scrolling the timeline had already loaded an empty window', async () => {
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
+
+  it('notices the removal in every loaded window, even after another one was really empty', async () => {
+    ownMembership.mockImplementation(stillMember);
+    const view = render(
+      <PageProbe range={{ ...rangeFor(workspaceOne), start: '2030-01-01', end: '2030-12-31' }} />,
+    );
+    await firstReconcile();
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+
+    // Removed, then scrolls back: the window with tasks now loads empty as well.
+    ownMembership.mockImplementation(notMember);
+    view.rerender(<PageProbe />);
+    await firstReconcile();
+
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
+
+  it('reads the lists again before clearing the screen: the first ones may have come without a session', async () => {
+    ownMembership.mockImplementation(stillMember);
+    show(['task-1', 'task-2']);
+    let reads = 0;
+    answer({
+      taskIds: async () => {
+        reads += 1;
+        return { data: reads === 1 ? [] : [{ id: 'task-1' }, { id: 'task-2' }], error: null };
+      },
+    });
+    const view = render(<PageProbe />);
+
+    await firstReconcile();
+
+    expect(reads).toBe(2);
+    expect(taskIdsOnScreen()).toEqual(['task-1', 'task-2']);
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
+
+  it('asks before a realtime event takes the last row off the screen', async () => {
+    show(['task-1']);
+    const view = render(<PageProbe />);
+
+    act(() => {
+      supabaseMocks.emitTaskUpsert('task-1');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(320);
+    });
+
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
+
+  it('notices that the workspace itself was deleted: its rows go one by one', async () => {
+    show(['task-1', 'task-2']);
+    const view = render(<PageProbe />);
+
+    await act(async () => {
+      supabaseMocks.emitTaskDelete('task-1');
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    expect(ownMembership).not.toHaveBeenCalled();
+
+    await act(async () => {
+      supabaseMocks.emitTaskDelete('task-2');
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+
+    view.unmount();
+  });
+
+  it('shares one check and one message when the window is reloaded while it runs', async () => {
+    show(['task-1']);
+    const check = createDeferred<{ data: Array<{ user_id: string }>; error: null }>();
+    ownMembership.mockReturnValue(check.promise);
+    const view = render(<PageProbe />);
+    await firstReconcile();
+
+    view.rerender(<PageProbe range={{ ...rangeFor(workspaceOne), end: '2026-04-30' }} />);
+    await firstReconcile();
+    expect(ownMembership).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      check.resolve({ data: [], error: null });
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    expect(useAuthStore.getState().currentWorkspaceId).toBe(workspaceTwo);
+    expect(new Set(toastMock.mock.calls.map(([, options]) => (options as { id?: string }).id)).size).toBe(1);
 
     view.unmount();
   });

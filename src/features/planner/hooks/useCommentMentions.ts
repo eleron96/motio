@@ -6,6 +6,7 @@ import {
   getSelectionRangeWithinEditor,
   isVisibleRect,
 } from '@/features/planner/lib/commentEditorDom';
+import { selectRange, selectionInside } from '@/features/planner/lib/richTextEditorDom';
 import { type TaskCommentMentionCandidate } from '@/shared/domain/taskCommentMentionCandidates';
 
 type MentionAnchorSource = 'button' | 'caret';
@@ -149,19 +150,6 @@ export const useCommentMentions = ({
       editor.focus();
       restoreSelection();
       const mentionContext = detectMentionContext();
-      const selection = window.getSelection();
-      if (mentionContext && selection) {
-        const triggerRange = createEditorTextRange(
-          editor,
-          mentionContext.triggerStart,
-          mentionContext.triggerEnd,
-        );
-        if (triggerRange) {
-          triggerRange.deleteContents();
-          selection.removeAllRanges();
-          selection.addRange(triggerRange);
-        }
-      }
 
       const mentionHtml = [
         `<span class="comment-mention" contenteditable="false"`,
@@ -171,6 +159,16 @@ export const useCommentMentions = ({
         '&nbsp;',
       ].join('');
       document.execCommand('insertHTML', false, mentionHtml);
+      // The typed "@Bo" goes after the mention is in: a line it stood on alone
+      // would be empty for a moment, and Chrome takes the caret off such a line.
+      const typed = mentionContext
+        && createEditorTextRange(editor, mentionContext.triggerStart, mentionContext.triggerEnd);
+      const behind = selectionInside(editor);
+      if (typed && behind) {
+        selectRange(typed);
+        document.execCommand('delete');
+        selectRange(behind);
+      }
       saveSelection();
       syncFromEditor();
       closeMention();

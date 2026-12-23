@@ -15,15 +15,16 @@ import {
   COMMENT_MAX_PLAIN_LENGTH,
 } from '@/infrastructure/tasks/taskCommentsRepository';
 import { uploadTaskMedia } from '@/infrastructure/tasks/taskMediaRepository';
-import { toast } from '@/shared/ui/sonner';
 import { type TaskCommentMentionCandidate } from '@/shared/domain/taskCommentMentionCandidates';
+import { isTaskImageFile } from '@/shared/domain/taskImagePreparation';
 import { extractEditorValue, setEditorValue } from '@/features/planner/lib/commentEditorDom';
-import { buildEditorImageHtml, defaultImageWidth, MIN_IMAGE_WIDTH } from '@/features/planner/lib/richTextEditorDom';
+import { showImageUploadFailure } from '@/features/planner/lib/imageUploadFailure';
+import {
+  dropPlace, insertEditorImage, MIN_IMAGE_WIDTH, selectionInside, selectRange,
+} from '@/features/planner/lib/richTextEditorDom';
 import { RICH_TEXT_TOOLBAR_GROUPS } from '@/features/planner/lib/richTextToolbarGroups';
 import { useCommentMentions } from '@/features/planner/hooks/useCommentMentions';
 import { CommentMentionPopover } from '@/features/planner/components/CommentMentionPopover';
-
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 export interface CommentEditorProps {
   workspaceId: string;
@@ -110,12 +111,7 @@ export const CommentEditor: React.FC<CommentEditorProps> = ({
   }, []);
 
   const saveSelection = useCallback(() => {
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
-    const range = sel.getRangeAt(0);
-    const editor = editorRef.current;
-    if (!editor || !editor.contains(range.commonAncestorContainer)) return;
-    savedSelectionRef.current = range.cloneRange();
+    savedSelectionRef.current = selectionInside(editorRef.current) ?? savedSelectionRef.current;
   }, []);
 
   const restoreSelection = useCallback(() => {
@@ -149,35 +145,20 @@ export const CommentEditor: React.FC<CommentEditorProps> = ({
   );
 
   // ── images: same markup and default width as the description editor
-  const insertImage = useCallback(
-    (src: string, alt: string) => {
-      const editor = editorRef.current;
-      if (!editor) return;
-      restoreSelection();
-      editor.focus();
-      document.execCommand('insertHTML', false, buildEditorImageHtml(src, alt, defaultImageWidth(editor)));
-      saveSelection();
-      syncFromEditor();
-    },
-    [restoreSelection, saveSelection, syncFromEditor],
-  );
-
-  const handleImageFile = useCallback(
-    async (file: File) => {
-      if (!file.type.startsWith('image/')) return;
-      if (file.size > MAX_IMAGE_SIZE) {
-        toast(t`File is too large`, { description: t`Maximum image size is 5 MB.` });
-        return;
-      }
+  const insertImageFile = useCallback(
+    async (file: File, place: Range | null) => {
+      if (!isTaskImageFile(file)) return;
       try {
         const url = await uploadTaskMedia(workspaceId, file);
-        insertImage(url, file.name || 'Image');
+        const editor = editorRef.current;
+        if (!editor) return;
+        insertEditorImage(editor, place, url, file.name || 'Image');
+        syncFromEditor();
       } catch (err) {
-        const msg = err instanceof Error ? err.message : '';
-        toast(t`Failed to upload image`, msg ? { description: msg } : undefined);
+        showImageUploadFailure(err);
       }
     },
-    [insertImage, workspaceId],
+    [syncFromEditor, workspaceId],
   );
 
   // ── image resize (identical to RichTextEditor logic)
@@ -291,7 +272,7 @@ export const CommentEditor: React.FC<CommentEditorProps> = ({
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void handleImageFile(file);
+            if (file) void insertImageFile(file, savedSelectionRef.current);
             e.target.value = '';
           }}
         />
@@ -339,18 +320,18 @@ export const CommentEditor: React.FC<CommentEditorProps> = ({
           dragDepthRef.current = 0;
           setIsFileDragOver(false);
           const file = e.dataTransfer?.files?.[0];
-          if (file?.type.startsWith('image/')) {
+          if (file && isTaskImageFile(file)) {
             e.preventDefault();
-            void handleImageFile(file);
+            const place = dropPlace(e.currentTarget, e.clientX, e.clientY);
+            selectRange(place.cloneRange());
+            void insertImageFile(file, place);
           }
         }}
         onPaste={(e) => {
-          const file = Array.from(e.clipboardData?.files ?? []).find((f) =>
-            f.type.startsWith('image/'),
-          );
+          const file = Array.from(e.clipboardData?.files ?? []).find(isTaskImageFile);
           if (file) {
             e.preventDefault();
-            void handleImageFile(file);
+            void insertImageFile(file, selectionInside(e.currentTarget));
             return;
           }
           // Same normalisation as the description editor: strip the source

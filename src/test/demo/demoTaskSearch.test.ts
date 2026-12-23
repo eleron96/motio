@@ -29,7 +29,24 @@ describe('demo task search RPC', () => {
     demoStore.table('task_subtasks').splice(0);
   });
 
-  it('returns parent and subtask matches in date/id order with the first matching subtask', async () => {
+  it('keeps a distant task next to a series that alone would fill the limit, as the server does', async () => {
+    const day = (offset: number) => {
+      const date = new Date(Date.now() + offset * 86_400_000);
+      return date.toISOString().slice(0, 10);
+    };
+    for (let offset = -150; offset < 150; offset += 1) {
+      demoStore.table('tasks').push({ ...task(`daily-${offset}`, 'Needle daily', day(offset)), repeat_id: 'daily' });
+    }
+    demoStore.table('tasks').push(task('distant', 'Needle distant', day(3000)));
+
+    const rows = await search('needle');
+    expect(rows).toHaveLength(200);
+    expect(rows[0].repeat_id).toBe('daily');
+    expect(rows[1].id).toBe('distant');
+    expect(rows.slice(2).every((row) => row.repeat_id === 'daily')).toBe(true);
+  });
+
+  it('returns parent and subtask matches in distance/date/id order with the first matching subtask', async () => {
     const workspaceId = demoStore.workspaceId();
     demoStore.table('tasks').push(task('b', 'Main needle'), task('a', 'Parent'), task('c', 'Other'));
     demoStore.table('task_subtasks').push(

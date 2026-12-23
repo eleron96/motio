@@ -1,3 +1,5 @@
+import { isTaskImageFile } from '@/shared/domain/taskImagePreparation';
+
 /**
  * Pictures on a subtask: references to task media (`task_subtasks.images`,
  * migration 0160). The subtask keeps only the media id and its view token;
@@ -10,9 +12,6 @@ export interface TaskSubtaskImage {
 
 /** Same cap as the database check on `task_subtasks.images`. */
 export const MAX_SUBTASK_IMAGES = 10;
-
-/** Same cap as the task-media upload function and the description editor. */
-export const MAX_TASK_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const isImageRef = (value: unknown): value is TaskSubtaskImage => (
   typeof value === 'object'
@@ -52,35 +51,26 @@ export const appendSubtaskImages = (
   return merged;
 };
 
-export type SubtaskImageFileRejection = 'not-image' | 'too-large';
-
-export interface SubtaskImageFileSelection<F extends { type: string; size: number }> {
+export interface SubtaskImageFileSelection<F extends { type: string; name: string }> {
   accepted: F[];
-  rejected: Array<{ file: F; reason: SubtaskImageFileRejection }>;
   /** Files left out because the subtask would go past MAX_SUBTASK_IMAGES. */
   overLimit: number;
 }
 
 /**
  * Which picked or pasted files can go onto a subtask that already shows
- * `existingCount` pictures (plus `pendingCount` still uploading).
+ * `existingCount` pictures (plus `pendingCount` still uploading). How heavy
+ * they are is checked on upload, once a photo has been made smaller.
  */
-export const selectSubtaskImageFiles = <F extends { type: string; size: number }>(
+export const selectSubtaskImageFiles = <F extends { type: string; name: string }>(
   files: F[],
   existingCount: number,
   pendingCount = 0,
 ): SubtaskImageFileSelection<F> => {
-  const rejected: SubtaskImageFileSelection<F>['rejected'] = [];
-  const valid: F[] = [];
-  for (const file of files) {
-    if (!file.type.startsWith('image/')) rejected.push({ file, reason: 'not-image' });
-    else if (file.size > MAX_TASK_IMAGE_BYTES) rejected.push({ file, reason: 'too-large' });
-    else valid.push(file);
-  }
+  const valid = files.filter(isTaskImageFile);
   const room = Math.max(0, MAX_SUBTASK_IMAGES - existingCount - pendingCount);
   return {
     accepted: valid.slice(0, room),
-    rejected,
     overLimit: Math.max(0, valid.length - room),
   };
 };

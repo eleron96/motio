@@ -13,7 +13,7 @@ import {
   formatRepeatCadenceLabel,
   formatRepeatSeriesRemainderLabel,
 } from '@/shared/lib/repeatLabels';
-import { hasRichTags } from '@/shared/domain/taskDescription';
+import { readPlainText } from '@/shared/domain/storedText';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import type { RepeatCadence } from '@/shared/domain/repeatSeries';
 import { Assignee, Customer, Project, Status, Tag, Task, TaskType } from '@/features/planner/types/planner';
@@ -190,13 +190,13 @@ export const ProjectTaskDetailsDialog: React.FC<ProjectTaskDetailsDialogProps> =
               {/* task-description: pasted content (Bitrix screenshots, unbroken
                   runs of text) must wrap and shrink into the column instead of
                   widening it. */}
-              {selectedTask.description && hasRichTags(selectedTask.description) && (
+              {selectedTask.description && readPlainText(selectedTask.description) === null && (
                 <div
                   className="task-description text-sm leading-6"
                   dangerouslySetInnerHTML={{ __html: selectedTaskDescription }}
                 />
               )}
-              {selectedTask.description && !hasRichTags(selectedTask.description) && (
+              {selectedTask.description && readPlainText(selectedTask.description) !== null && (
                 <div className="task-description text-sm whitespace-pre-wrap">{selectedTaskDescription}</div>
               )}
             </div>

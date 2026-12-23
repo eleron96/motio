@@ -55,13 +55,16 @@ From a project's **⋯** menu:
 - **Archive** — for finished projects. An archived project disappears from the timeline's
   **Projects** rows and from filters; its tasks stay. **Unarchive** brings it back;
   **Show archived** lists them.
-- **Delete** — removes the project. Its tasks stay, just without a project.
+- **Delete** — removes the project with its milestones, notes and team list, for
+  everyone. Its tasks stay, just without a project. This can't be undone; to put a
+  finished project away, archive it.
 
 ## Customers
 
 A customer groups projects: one customer can have several. Each has a name and an
 optional industry or segment. Pick a customer to see their projects. Deleting a
-customer keeps the projects, just without one.
+customer deletes their contacts too and can't be undone; the projects stay, just
+without a customer.
 
 ## Milestones
 

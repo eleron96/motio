@@ -73,9 +73,15 @@ server {
 |---|---|
 | `/realms*`, `/resources*`, `/admin*`, `/js*`, `/.well-known*` | `keycloak:8080` |
 | `/health`, `/auth/v1*`, `/rest/v1*`, `/realtime/v1*` (WebSocket), `/storage/v1*`, `/functions/v1*`, `/backup*` | `gateway:8080` |
-| `/`, `/app*`, `/demo*`, `/invite*`, `/privacy*`, `/terms*`, `/support*`, `/auth*`, `/assets*`, `/branding*`, `/favicon*`, `/logo.png`, `/og-image.png`, `/sw.js`, `/manifest.json`, `/pwa-icon-*.png`, `/apple-touch-icon.png`, `/placeholder.svg`, `/robots.txt`, `/sitemap.xml` | `web:80` |
+| `/`, `/app*`, `/demo*`, `/invite*`, `/privacy*`, `/terms*`, `/support*`, `/auth*`, `/assets*`, `/branding*`, `/favicon*`, `/logo.png`, `/og-image.png`, `/sw.js`, `/manifest.json`, `/pwa-icon-*.png`, `/apple-touch-icon.png`, `/placeholder.svg`, `/robots.txt`, `/sitemap.xml`, `/.well-known/motio.json` | `web:80` |
 | всё остальное | `oauth2-proxy:4180` |
 
 > [!WARNING]
-> Порядок важен: `/auth/v1*` должен стоять раньше, чем `/auth*`. Скопировать
-> Caddyfile проще, чем поддерживать свои маршруты в ногу с новыми релизами.
+> Порядок важен: `/auth/v1*` должен стоять раньше, чем `/auth*`, а
+> `/.well-known/motio.json` — раньше, чем `/.well-known*`. Скопировать Caddyfile
+> проще, чем поддерживать свои маршруты в ногу с новыми релизами.
+
+По `/.well-known/motio.json` мобильные приложения узнают ваш сервер: его версию и
+публичный клиентский ключ. Файл создаёт сама сборка веба, заполнять ничего не нужно.
+Проверить: `curl -i https://planner.example.com/.well-known/motio.json` — ответ `200`
+и JSON.

@@ -2,19 +2,22 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizePastedTaskHtml } from '@/shared/lib/pastedRichText';
 import { ImageLightbox } from '@/shared/ui/image-lightbox';
 import { LightboxImage, getClickedLightboxImage } from '@/shared/lib/lightboxImage';
-import { toast } from '@/shared/ui/sonner';
 import { cn } from '@/shared/lib/classNames';
+import { isTaskImageFile } from '@/shared/domain/taskImagePreparation';
 import { uploadTaskMedia } from '@/infrastructure/tasks/taskMediaRepository';
 import { t } from '@lingui/macro';
+import { showImageUploadFailure } from '@/features/planner/lib/imageUploadFailure';
 import {
-  buildEditorImageHtml,
   defaultImageWidth,
   extractEditorValue,
+  dropPlace,
   getCaretRangeFromPoint,
   hasImageFiles,
+  insertEditorImage,
   isSelectionInsideList,
   rangeAtEnd,
   resizedImageWidth,
+  selectionInside,
   selectRange,
   setEditorValue,
   wrapEditorImages,
@@ -46,9 +49,6 @@ interface RichTextEditorProps {
   framed?: boolean;
 }
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-
-
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   id,
   value,
@@ -74,6 +74,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const draggingImageRef = useRef<HTMLSpanElement | null>(null);
   const dragDepthRef = useRef(0);
   const lastValueRef = useRef(value);
+  // The value last put into the editor and what the editor reads back for it
+  // before any edit. The two may differ (an older way of storing the text, a
+  // picture given a width): while the content is untouched, or an edit is
+  // undone, the value stays the stored one.
+  const loadedRef = useRef({ value, readsAs: value });
   const [isFileDragOver, setIsFileDragOver] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
@@ -82,10 +87,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const syncFromEditor = useCallback(() => {
     const editor = editorRef.current;
     if (!editor) return;
-    const nextValue = extractEditorValue(editor);
-    if (!nextValue && editor.innerHTML !== '') {
+    const editorValue = extractEditorValue(editor);
+    if (!editorValue && editor.innerHTML !== '') {
       editor.innerHTML = '';
     }
+    const loaded = loadedRef.current;
+    const nextValue = editorValue === loaded.readsAs ? loaded.value : editorValue;
     if (nextValue === lastValueRef.current) return;
     lastValueRef.current = nextValue;
     onChange(nextValue);
@@ -101,53 +108,28 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   }, [disabled, syncFromEditor]);
 
   const saveSelection = useCallback(() => {
-    const editor = editorRef.current;
-    const selection = window.getSelection();
-    if (!editor || !selection || selection.rangeCount === 0) return;
-    const range = selection.getRangeAt(0);
-    if (!editor.contains(range.commonAncestorContainer)) return;
-    savedSelectionRef.current = range;
+    savedSelectionRef.current = selectionInside(editorRef.current) ?? savedSelectionRef.current;
   }, []);
-
-  const restoreSelection = useCallback(() => {
-    const selection = window.getSelection();
-    const range = savedSelectionRef.current;
-    if (!selection || !range) return;
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }, []);
-
-  const insertImage = useCallback((src: string, altText: string) => {
-    const editor = editorRef.current;
-    if (!editor) return;
-    restoreSelection();
-    editor.focus();
-    document.execCommand('insertHTML', false, buildEditorImageHtml(src, altText, defaultImageWidth(editor)));
-    saveSelection();
-    syncFromEditor();
-  }, [restoreSelection, saveSelection, syncFromEditor]);
 
   const uploadTaskImage = useCallback(async (file: File) => {
     return uploadTaskMedia(workspaceId?.trim() ?? '', file);
   }, [workspaceId]);
 
-  const handleImageFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith('image/')) return;
-    if (file.size > MAX_IMAGE_SIZE) {
-      toast(t`File is too large`, {
-        description: t`Maximum image size is 5 MB.`,
-      });
-      return;
+  /** The pictures go one after another to the place they were brought to, wherever the caret is by then. */
+  const insertImageFiles = useCallback(async (files: File[], at: Range | null) => {
+    let place = at;
+    for (const file of files.filter(isTaskImageFile)) {
+      try {
+        const uploadedUrl = await uploadTaskImage(file);
+        const editor = editorRef.current;
+        if (!editor) return;
+        place = insertEditorImage(editor, place, uploadedUrl, file.name || 'Image');
+        syncFromEditor();
+      } catch (error) {
+        showImageUploadFailure(error);
+      }
     }
-
-    try {
-      const uploadedUrl = await uploadTaskImage(file);
-      insertImage(uploadedUrl, file.name || 'Image');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      toast(t`Failed to upload image`, message ? { description: message } : undefined);
-    }
-  }, [insertImage, uploadTaskImage]);
+  }, [syncFromEditor, uploadTaskImage]);
 
   useEffect(() => {
     if (!autoFocus) return;
@@ -170,6 +152,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setEditorValue(editor, value);
     lastValueRef.current = value;
     wrapEditorImages(editor, defaultImageWidth(editor));
+    loadedRef.current = { value, readsAs: extractEditorValue(editor) };
   }, [value]);
 
   useEffect(() => {
@@ -232,16 +215,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (disabled) return;
     const clipboard = event.clipboardData;
     const items = Array.from(clipboard?.items ?? []);
-    const imageItems = items.filter((item) => item.type.startsWith('image/'));
-    if (imageItems.length > 0) {
+    const imageFiles = items
+      .filter((item) => item.kind === 'file')
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null && isTaskImageFile(file));
+    if (imageFiles.length > 0) {
       event.preventDefault();
       saveSelection();
-      for (const item of imageItems) {
-        const file = item.getAsFile();
-        if (file) {
-          await handleImageFile(file);
-        }
-      }
+      await insertImageFiles(imageFiles, savedSelectionRef.current);
       return;
     }
 
@@ -275,9 +256,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const handleFileInputChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     if (files.length === 0) return;
-    for (const file of files) {
-      await handleImageFile(file);
-    }
+    await insertImageFiles(files, savedSelectionRef.current);
     event.target.value = '';
   };
 
@@ -368,7 +347,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     dragDepthRef.current = 0;
     setIsFileDragOver(false);
     const droppedFiles = Array.from(event.dataTransfer?.files ?? [])
-      .filter((file) => file.type.startsWith('image/'));
+      .filter(isTaskImageFile);
 
     if (droppedFiles.length > 0) {
       event.preventDefault();
@@ -376,27 +355,19 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       const editor = editorRef.current;
       if (!editor) return;
 
-      const dropRange = getCaretRangeFromPoint(event.clientX, event.clientY);
-      if (dropRange && editor.contains(dropRange.startContainer)) {
-        if (window.getSelection()) {
-          selectRange(dropRange);
-          savedSelectionRef.current = dropRange;
-        }
-      } else {
-        const range = rangeAtEnd(editor);
-        selectRange(range);
-        savedSelectionRef.current = range;
-      }
-
-      for (const file of droppedFiles) {
-        await handleImageFile(file);
-      }
+      const place = dropPlace(editor, event.clientX, event.clientY);
+      selectRange(place.cloneRange());
+      await insertImageFiles(droppedFiles, place);
       return;
     }
 
     const editor = editorRef.current;
     const wrapper = draggingImageRef.current;
-    if (!editor || !wrapper) return;
+    if (!editor || !wrapper) {
+      // Taken for a HEIC while it was dragged: don't let the browser open it.
+      if (hasImageFiles(event.dataTransfer)) event.preventDefault();
+      return;
+    }
     event.preventDefault();
     const range = getCaretRangeFromPoint(event.clientX, event.clientY);
     if (!range || !editor.contains(range.startContainer)) {

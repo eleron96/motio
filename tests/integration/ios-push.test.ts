@@ -23,6 +23,8 @@ type Binding = {
   environment?: string;
   language?: string;
   kinds?: string[];
+  /** The session_id claim of the caller's token; absent when not given. */
+  session?: unknown;
 };
 type Delivery = {
   notification_id: string;
@@ -62,6 +64,8 @@ function heartbeat(db: PoolClient, env = environments) {
 }
 
 async function register(db: PoolClient, options: Binding = {}) {
+  await db.query("select set_config('request.jwt.claims', $1, true)",
+    [JSON.stringify({ session_id: options.session })]);
   const [row] = await rpc<{ binding: string | null }>(
     db, "select public.register_ios_push($1, $2, $3, $4, $5) as binding",
     [options.installation ?? installation, options.token ?? token, options.environment ?? "development",
@@ -101,6 +105,22 @@ async function notify(db: PoolClient, id: string | null, kind = "task_assigned",
     values ($1, $2, $3, $4, clock_timestamp()) returning id
   `, [user, workspace, id, kind]);
   return rows[0].id;
+}
+
+async function signIn(db: PoolClient, user: string = bob) {
+  const { rows } = await db.query<{ id: string }>(
+    "insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), $1, now()) returning id", [user]);
+  return rows[0].id;
+}
+
+function signOut(db: PoolClient, session: string) {
+  return db.query("delete from auth.sessions where id = $1", [session]);
+}
+
+async function savedSession(db: PoolClient, binding: string | null) {
+  const { rows } = await db.query<{ session_id: string | null }>(
+    "select session_id from public.ios_push_devices where binding_id = $1", [binding]);
+  return rows.map((row) => row.session_id);
 }
 
 describe("native iOS alert delivery (0194)", () => {
@@ -397,6 +417,96 @@ describe("native iOS alert delivery (0194)", () => {
       await db.query("update public.ios_push_deliveries set expires_at = now()");
       await heartbeat(db);
       expect((await db.query("select 1 from public.ios_push_deliveries")).rowCount).toBe(0);
+    });
+  });
+
+  it("stops a device once its sign-in is over, and only that device (0200)", async () => {
+    await withRollback(async (db) => {
+      const id = await task(db);
+      await heartbeat(db);
+      const session = await signIn(db);
+      const other = await signIn(db);
+      const ended = await register(db, { session });
+      const signedIn = await register(db, { session: other, token: "cd".repeat(32), installation: randomUUID() });
+      const unknown = await register(db, { token: "ef".repeat(32), installation: randomUUID() });
+      expect(await savedSession(db, ended)).toEqual([session]);
+      expect(await savedSession(db, unknown)).toEqual([null]);
+
+      await notify(db, id);
+      const before = await claim(db);
+      expect(before.map((r) => r.binding_id).sort()).toEqual([ended, signedIn, unknown].sort());
+      for (const delivery of before) await finish(db, delivery, "retry");
+      await db.query("update public.ios_push_deliveries set next_at = now()");
+
+      await signOut(db, session);
+      await notify(db, id);
+      const after = await claim(db);
+      expect(after).toHaveLength(4); // a retry and a new event for each device still signed in
+      expect(new Set(after.map((r) => r.binding_id))).toEqual(new Set([signedIn, unknown]));
+
+      await heartbeat(db);
+      expect(await savedSession(db, ended)).toEqual([]);
+      expect(await savedSession(db, signedIn)).toEqual([other]);
+      expect(await savedSession(db, unknown)).toEqual([null]);
+    });
+  });
+
+  it("follows the newest sign-in on every way a phone registers again (0200)", async () => {
+    await withRollback(async (db) => {
+      const id = await task(db);
+      await heartbeat(db);
+      const first = await signIn(db);
+      const binding = await register(db, { session: first });
+      await signOut(db, first);
+      const second = await signIn(db);
+      expect(await register(db, { session: second })).toBe(binding);
+      expect(await savedSession(db, binding)).toEqual([second]);
+      await notify(db, id);
+      expect((await claim(db)).map((r) => r.binding_id)).toEqual([binding]);
+
+      const third = await signIn(db);
+      const rotated = await register(db, { session: third, token: "cd".repeat(32) });
+      expect(rotated).not.toBe(binding);
+      expect(await savedSession(db, rotated)).toEqual([third]);
+
+      const fourth = await signIn(db, charlie);
+      const taken = await register(db, { user: charlie, session: fourth, token: "cd".repeat(32) });
+      expect(await savedSession(db, taken)).toEqual([fourth]);
+    });
+  });
+
+  it("does not bind a phone again to a sign-in that is over (0200)", async () => {
+    await withRollback(async (db) => {
+      await task(db);
+      await heartbeat(db);
+      const ended = await signIn(db);
+      const binding = await register(db, { session: ended });
+      expect(binding).not.toBeNull();
+      await signOut(db, ended);
+
+      // The token still works for a while after the sign-out.
+      expect(await register(db, { session: ended })).toBeNull();
+      expect(await savedSession(db, binding)).toEqual([]);
+      expect(await register(db, { session: await signIn(db, charlie) })).toBeNull();
+
+      expect(await register(db, { session: await signIn(db) })).not.toBeNull();
+    });
+  });
+
+  it("registers and delivers as before when the token does not name a session (0200)", async () => {
+    await withRollback(async (db) => {
+      const id = await task(db);
+      await heartbeat(db);
+      const known = await signIn(db);
+      const binding = await register(db, { session: known });
+      for (const session of [undefined, null, "", "not-a-uuid", 7]) {
+        expect(await register(db, { session })).toBe(binding);
+        expect(await savedSession(db, binding)).toEqual([null]);
+      }
+      await signOut(db, known);
+      await heartbeat(db);
+      await notify(db, id);
+      expect((await claim(db)).map((r) => r.binding_id)).toEqual([binding]);
     });
   });
 });

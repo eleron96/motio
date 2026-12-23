@@ -17,6 +17,10 @@ interface TaskSearchState {
   /** Ids of the hits the current filters hide (shown hollow on the strip). */
   hiddenHitIds: ReadonlySet<string>;
   searching: boolean;
+  /** The server did not search this query: `hits` are only the loaded tasks'. */
+  serverFailed: boolean;
+  /** Bumped by "Retry": the runner sends the same query again. */
+  retrySeq: number;
   focusedId: string | null;
   /** Days currently on screen, reported by the timeline grid. */
   visibleRange: TaskSearchDateRange | null;
@@ -32,6 +36,8 @@ interface TaskSearchState {
   setQuery: (query: string) => void;
   setResults: (hits: TaskSearchHit[], hiddenHitIds: ReadonlySet<string>, matchedTaskIds?: ReadonlySet<string>) => void;
   setSearching: (searching: boolean) => void;
+  setServerFailed: (serverFailed: boolean) => void;
+  retrySearch: () => void;
   setFocusedId: (id: string | null) => void;
   setViewport: (range: TaskSearchDateRange | null, renderedRange: TaskSearchDateRange | null, sidebarWidth: number) => void;
 }
@@ -45,6 +51,8 @@ export const useTaskSearchStore = create<TaskSearchState>((set) => ({
   matchedTaskIds: NO_IDS,
   hiddenHitIds: NO_IDS,
   searching: false,
+  serverFailed: false,
+  retrySeq: 0,
   focusedId: null,
   visibleRange: null,
   renderedRange: null,
@@ -57,9 +65,12 @@ export const useTaskSearchStore = create<TaskSearchState>((set) => ({
     matchedTaskIds: NO_IDS,
     hiddenHitIds: NO_IDS,
     searching: false,
+    serverFailed: false,
     focusedId: null,
   }),
-  setQuery: (query) => set({ query, hits: [], hiddenHitIds: NO_IDS, matchedTaskIds: NO_IDS }),
+  setQuery: (query) => set({
+    query, hits: [], hiddenHitIds: NO_IDS, matchedTaskIds: NO_IDS, serverFailed: false,
+  }),
   setResults: (hits, hiddenHitIds, matchedTaskIds) => set((state) => ({
     hits,
     matchedTaskIds: matchedTaskIds ?? new Set(hits.map((hit) => hit.id)),
@@ -67,6 +78,8 @@ export const useTaskSearchStore = create<TaskSearchState>((set) => ({
     focusedId: state.focusedId && hits.some((hit) => hit.id === state.focusedId) ? state.focusedId : null,
   })),
   setSearching: (searching) => set({ searching }),
+  setServerFailed: (serverFailed) => set({ serverFailed }),
+  retrySearch: () => set((state) => ({ retrySeq: state.retrySeq + 1 })),
   setFocusedId: (focusedId) => set({ focusedId }),
   setViewport: (range, renderedRange, sidebarWidth) => set((state) => (
     state.visibleRange?.start === range?.start

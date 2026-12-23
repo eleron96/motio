@@ -20,8 +20,9 @@ const useIsMobileMock = vi.mocked(useIsMobile);
 
 const renderDialog = ({
   description = '',
+  shownDescription = description,
   subtasks,
-}: { description?: string; subtasks?: TaskSubtask[] } = {}) => render(
+}: { description?: string; shownDescription?: string; subtasks?: TaskSubtask[] } = {}) => render(
       <TaskDetailsDialog
         open
         onOpenChange={vi.fn()}
@@ -42,7 +43,7 @@ const renderDialog = ({
         assigneeById={new Map()}
         taskTypeById={new Map([['type-1', { id: 'type-1', name: 'Task' } as never]])}
         selectedTaskTags={[]}
-        selectedTaskDescription={description}
+        selectedTaskDescription={shownDescription}
         selectedTaskCommentCount={3}
         selectedTaskSubtasks={subtasks}
         onOpenTaskInTimeline={vi.fn()}
@@ -113,6 +114,25 @@ describe('TaskDetailsDialog', () => {
 
     renderDialog();
     expect(screen.getByTestId('task-details-subtasks')).toHaveTextContent('Loading...');
+  });
+
+  it('shows a description stored without formatting as text, line breaks included', () => {
+    useIsMobileMock.mockReturnValue(false);
+    renderDialog({
+      description: '<span>x &lt; 5<br>  &lt;i.ivanov@firma.example&gt;</span>',
+      shownDescription: 'x < 5\n  <i.ivanov@firma.example>',
+    });
+
+    const text = document.querySelector('.task-description');
+    expect(text?.textContent).toBe('x < 5\n  <i.ivanov@firma.example>');
+    expect(text?.className).toContain('whitespace-pre-wrap');
+  });
+
+  it('shows a formatted description as HTML', () => {
+    useIsMobileMock.mockReturnValue(false);
+    renderDialog({ description: '<span>x</span> <b>жирно</b>' });
+
+    expect(document.querySelector('.task-description b')?.textContent).toBe('жирно');
   });
 
   it('scrolls a long description inside a capped card, buttons outside it', () => {

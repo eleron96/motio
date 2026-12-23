@@ -119,3 +119,20 @@ if (typeof (window as Window & { PointerEvent?: unknown }).PointerEvent !== "fun
     value: PointerEventPolyfill,
   });
 }
+
+// jsdom has no DOMRect; Radix's context menu builds one when it opens, and
+// without it the run ends with an unhandled rejection even if every test passed.
+if (typeof (globalThis as { DOMRect?: unknown }).DOMRect === "undefined") {
+  class DOMRectStub {
+    constructor(public x = 0, public y = 0, public width = 0, public height = 0) {}
+    get top() { return this.y; }
+    get left() { return this.x; }
+    get right() { return this.x + this.width; }
+    get bottom() { return this.y + this.height; }
+    toJSON() { return {}; }
+    static fromRect(rect: { x?: number; y?: number; width?: number; height?: number } = {}) {
+      return new DOMRectStub(rect.x, rect.y, rect.width, rect.height);
+    }
+  }
+  (globalThis as { DOMRect?: unknown }).DOMRect = DOMRectStub;
+}

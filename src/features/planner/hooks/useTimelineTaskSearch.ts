@@ -32,6 +32,8 @@ export const useTimelineTaskSearchRunner = () => {
   const query = useTaskSearchStore((state) => state.query);
   const setResults = useTaskSearchStore((state) => state.setResults);
   const setSearching = useTaskSearchStore((state) => state.setSearching);
+  const setServerFailed = useTaskSearchStore((state) => state.setServerFailed);
+  const retrySeq = useTaskSearchStore((state) => state.retrySeq);
   const tasks = usePlannerStore((state) => state.tasks ?? NO_TASKS);
   const loadedWorkspaceId = usePlannerStore((state) => state.workspaceId);
   const filters = usePlannerStore((state) => state.filters);
@@ -76,7 +78,12 @@ export const useTimelineTaskSearchRunner = () => {
     publish(query);
   }, [open, publish, query, setResults, workspaceId]);
 
-  // Server matches: after a pause; a stale answer is dropped.
+  // A failure belongs to the workspace it happened in; a new query and closing
+  // the search drop it in the store.
+  useEffect(() => setServerFailed(false), [setServerFailed, workspaceId]);
+
+  // Server matches: after a pause; a stale answer is dropped. "Retry" repeats
+  // the request, and the failure stays known until the server answers.
   useEffect(() => {
     if (!open || !workspaceId || !isSearchableQuery(query)) {
       serverHitsRef.current = null;
@@ -86,14 +93,16 @@ export const useTimelineTaskSearchRunner = () => {
     let active = true;
     setSearching(true);
     const timer = window.setTimeout(async () => {
+      let found: TaskSearchHit[] | null = null;
       try {
         const result = await searchTasks(workspaceId, query);
-        if (!active) return;
-        serverHitsRef.current = result.error ? null : { workspaceId, query, tasks: result.tasks };
+        if (!result.error) found = result.tasks;
       } catch {
-        if (!active) return;
-        serverHitsRef.current = null;
+        // No answer at all counts as a failed search, like an error answer.
       }
+      if (!active) return;
+      serverHitsRef.current = found && { workspaceId, query, tasks: found };
+      setServerFailed(!found);
       setSearching(false);
       publishRef.current(query);
     }, SERVER_SEARCH_DELAY_MS);
@@ -101,7 +110,7 @@ export const useTimelineTaskSearchRunner = () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [open, query, searchTasks, setSearching, workspaceId]);
+  }, [open, query, retrySeq, searchTasks, setSearching, setServerFailed, workspaceId]);
 };
 
 /** Moving between matches and opening them; usable from any search piece. */

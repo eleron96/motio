@@ -5,7 +5,9 @@ import { usePlannerStore } from '@/features/planner/store/plannerStore';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { useAppBasePath } from '@/features/demo/hooks/useIsDemo';
 import { pickNearestRepeatTaskFromToday } from '@/features/planner/hooks/useDisplayTaskRows';
-import { hasRichTags, sanitizeTaskDescription } from '@/shared/domain/taskDescription';
+import { readPlainText } from '@/shared/domain/storedText';
+import { sanitizeTaskDescription } from '@/shared/domain/taskDescription';
+import { lineBreaksToTags } from '@/shared/lib/lineBreaksToTags';
 import type { Project, Tag, Task, TaskSubtask } from '@/features/planner/types/planner';
 
 interface UseMemberTaskDetailsOptions {
@@ -89,8 +91,7 @@ export const useMemberTaskDetails = ({
   ), [selectedTask?.tagIds, tagById]);
   const selectedTaskDescription = useMemo(() => {
     if (!selectedTask?.description) return '';
-    if (!hasRichTags(selectedTask.description)) return selectedTask.description;
-    return sanitizeTaskDescription(selectedTask.description);
+    return readPlainText(selectedTask.description) ?? sanitizeTaskDescription(lineBreaksToTags(selectedTask.description));
   }, [selectedTask?.description]);
   const selectedTaskCommentCount = selectedTask ? taskCommentCounts[selectedTask.id] : undefined;
 

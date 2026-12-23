@@ -134,8 +134,13 @@ export const createProjectActions = (
       return { error: error.message };
     }
 
+    // The database deletes the milestones, team list and notes with the project
+    // (ON DELETE CASCADE); the tasks stay without one.
     set((state) => ({
       projects: state.projects.filter((project) => project.id !== id),
+      milestones: state.milestones.filter((milestone) => milestone.projectId !== id),
+      projectMembers: state.projectMembers.filter((member) => member.projectId !== id),
+      projectActivity: state.projectActivity.filter((entry) => entry.projectId !== id),
       tasks: state.tasks.map((task) => (task.projectId === id ? { ...task, projectId: null } : task)),
       trackedProjectIds: state.trackedProjectIds.filter((projectId) => projectId !== id),
       filters: {
