@@ -51,4 +51,26 @@ describe('releaseNotes', () => {
 
     expect(ruVersions).toEqual(enVersions);
   });
+
+  // The window is open to everyone (AGENTS.md §5.4.3): what only a server owner
+  // needs carries the "For your own servers:" prefix and stays in the changelog;
+  // the rest of the internals are named in general words ("Improved security.").
+  it.each(['ru', 'en'] as const)('shows no internals to people (%s)', (locale) => {
+    const internals = new RegExp([
+      'для своих серверов', 'for your own servers', 'self-hosted', '\\[internal\\]',
+      'supabase', 'keycloak', 'postgres', 'gotrue', 'realtime', 'oauth2', 'liquibase',
+      'docker', 'nginx', 'caddy', 'install\\.sh', '\\.env\\b',
+      'уязвим', 'vulnerab', 'админк', 'админ-консол', 'admin console', 'суперадмин', 'super admin',
+    ].join('|'), 'i');
+    const envKey = /\b[A-Z0-9]+_[A-Z0-9_]+\b/;
+
+    const leaks = getRecentReleaseNotes(locale).flatMap((entry) => (
+      entry.sections
+        .flatMap((section) => section.items)
+        .filter((item) => internals.test(item) || envKey.test(item))
+        .map((item) => `${entry.version}: ${item}`)
+    ));
+
+    expect(leaks).toEqual([]);
+  });
 });
