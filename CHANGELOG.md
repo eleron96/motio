@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.96] - 2026-12-23
 ### Fixed
 - На странице поддержки исправлено, где в приложении для iPhone находится пункт «Пожаловаться»: в меню задачи или заметки и на странице участника.
 
