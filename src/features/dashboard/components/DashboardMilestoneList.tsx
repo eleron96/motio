@@ -6,6 +6,7 @@ import { formatProjectLabel } from '@/shared/lib/projectLabels';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
+import { DEFAULT_NEUTRAL_COLOR, getPlateTextColors } from '@/shared/lib/colors';
 import { formatShortDateRange, getPeriodRange, isCalendarPeriod } from '@/features/dashboard/lib/dashboardUtils';
 import type {
   DashboardMilestone,
@@ -14,7 +15,8 @@ import type {
   DashboardWidgetSize,
 } from '@/features/dashboard/types/dashboard';
 
-const MILESTONE_LIST_ROW_GAP_PX = 8;
+// Matches `space-y-1` on the list.
+const MILESTONE_LIST_ROW_GAP_PX = 4;
 const MILESTONE_MORE_ROW_RESERVE_PX = 24;
 
 interface DashboardMilestoneListProps {
@@ -25,6 +27,40 @@ interface DashboardMilestoneListProps {
   showPeriod: boolean;
   contentGapClass: string;
 }
+
+interface MilestonePlateProps {
+  title: string;
+  projectLabel: string;
+  dateLabel: string;
+  color: string;
+}
+
+/**
+ * One milestone on a plate in its project's colour, like a task on the timeline.
+ * The hairline keeps a white project's plate visible on the white card.
+ */
+const MilestonePlate = React.forwardRef<HTMLDivElement, MilestonePlateProps>(({
+  title,
+  projectLabel,
+  dateLabel,
+  color,
+}, ref) => {
+  const { textColor, secondaryTextColor } = getPlateTextColors(color);
+  return (
+    <div
+      ref={ref}
+      className="flex items-start justify-between gap-3 rounded-md px-2 py-1 ring-1 ring-inset ring-black/10"
+      style={{ backgroundColor: color, color: textColor }}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="line-clamp-2 break-words text-sm font-medium">{title}</div>
+        <div className="truncate text-xs" style={{ color: secondaryTextColor }}>{projectLabel}</div>
+      </div>
+      <div className="shrink-0 whitespace-nowrap text-xs leading-5">{dateLabel}</div>
+    </div>
+  );
+});
+MilestonePlate.displayName = 'MilestonePlate';
 
 /**
  * Milestones from today to the end of the widget's period. As many rows as fit
@@ -44,6 +80,15 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
   const projectNameById = new Map(
     projects.map((project) => [project.id, formatProjectLabel(project.name, project.code)]),
   );
+  const projectColorById = new Map(
+    projects.map((project) => [project.id, project.color ?? DEFAULT_NEUTRAL_COLOR]),
+  );
+  const plateProps = (milestone: DashboardMilestone): MilestonePlateProps => ({
+    title: milestone.title,
+    projectLabel: projectNameById.get(milestone.projectId) ?? t`No project`,
+    dateLabel: format(parseISO(milestone.date), 'MMM d', { locale: dateLocale }),
+    color: projectColorById.get(milestone.projectId) ?? DEFAULT_NEUTRAL_COLOR,
+  });
   const now = new Date();
   // A calendar period (this week, next month…) shows its own days; the other
   // periods look ahead from today, as they always did.
@@ -152,25 +197,10 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
     <div className={cn('flex h-full min-h-0 flex-col', contentGapClass)}>
       {milestonesInRange.length ? (
         <div ref={milestoneListViewportRef} className="relative flex-1 min-h-0 overflow-hidden">
-          <div className="space-y-2 text-xs">
-            {visibleMilestones.map((milestone) => {
-              const projectName = projectNameById.get(milestone.projectId);
-              return (
-                <div key={milestone.id} className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="line-clamp-2 break-words text-sm font-medium text-foreground">
-                      {milestone.title}
-                    </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {projectName ?? t`No project`}
-                    </div>
-                  </div>
-                  <div className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
-                    {format(parseISO(milestone.date), 'MMM d', { locale: dateLocale })}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="space-y-1 text-xs">
+            {visibleMilestones.map((milestone) => (
+              <MilestonePlate key={milestone.id} {...plateProps(milestone)} />
+            ))}
             {hiddenMilestones.length > 0 && (
               <TooltipProvider delayDuration={200}>
                 <Tooltip>
@@ -184,14 +214,20 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs p-2 text-xs">
                     <div className="grid gap-1">
-                      {hiddenMilestones.map((milestone) => (
-                        <div key={milestone.id} className="flex items-center justify-between gap-3">
-                          <span className="truncate">{milestone.title}</span>
-                          <span className="text-muted-foreground">
-                            {format(parseISO(milestone.date), 'MMM d', { locale: dateLocale })}
-                          </span>
-                        </div>
-                      ))}
+                      {hiddenMilestones.map((milestone) => {
+                        const { title, dateLabel, color } = plateProps(milestone);
+                        return (
+                          <div key={milestone.id} className="flex items-center gap-2">
+                            <span
+                              aria-hidden
+                              className="h-2 w-2 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
+                              style={{ backgroundColor: color }}
+                            />
+                            <span className="min-w-0 flex-1 truncate">{title}</span>
+                            <span className="shrink-0 text-muted-foreground">{dateLabel}</span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </TooltipContent>
                 </Tooltip>
@@ -199,29 +235,14 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
             )}
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 opacity-0">
-            <div className="space-y-2 text-xs">
-              {milestonesInRange.map((milestone) => {
-                const projectName = projectNameById.get(milestone.projectId);
-                return (
-                  <div
-                    key={`measure-${milestone.id}`}
-                    ref={setMilestoneMeasureRef(milestone.id)}
-                    className="flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="line-clamp-2 break-words text-sm font-medium text-foreground">
-                        {milestone.title}
-                      </div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {projectName ?? t`No project`}
-                      </div>
-                    </div>
-                    <div className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
-                      {format(parseISO(milestone.date), 'MMM d', { locale: dateLocale })}
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="space-y-1 text-xs">
+              {milestonesInRange.map((milestone) => (
+                <MilestonePlate
+                  key={`measure-${milestone.id}`}
+                  ref={setMilestoneMeasureRef(milestone.id)}
+                  {...plateProps(milestone)}
+                />
+              ))}
             </div>
           </div>
         </div>

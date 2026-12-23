@@ -5166,7 +5166,6 @@ msgstr "Без приоритета"
 
 #: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
 #: src/features/dashboard/components/DashboardMilestoneList.tsx
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx

@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- Вехи в списке на дашборде теперь показаны плашками в цвет проекта, как задачи на таймлайне.
+
 ## [0.10.98] - 2026-12-23
 ### Changed
 - Список последних изменений стал короче и понятнее.

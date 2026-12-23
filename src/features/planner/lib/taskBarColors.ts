@@ -2,8 +2,8 @@ import { stripStatusEmoji } from '@/shared/lib/statusLabels';
 import {
   DEFAULT_NEUTRAL_COLOR,
   TASK_PRIORITY_COLORS,
+  getPlateTextColors,
   hexToRgba,
-  isDarkHexColor,
 } from '@/shared/lib/colors';
 import type { TaskPriority } from '@/features/planner/types/planner';
 
@@ -66,12 +66,9 @@ export const getTaskBarAppearance = ({
   const isFinalStyle = isFinalStatus && !isCancelled;
   const baseBackgroundColor = projectColor || fallbackProjectColor || DEFAULT_NEUTRAL_COLOR;
   const backgroundColor = isFinalStyle ? '#ffffff' : baseBackgroundColor;
-  const isDarkBackground = isDarkHexColor(backgroundColor);
-  const baseTextColor = isDarkBackground ? '#f8fafc' : '#14181F';
-  const textColor = isFinalStyle ? '#64748b' : baseTextColor;
-  const secondaryTextColor = isFinalStyle
-    ? 'rgba(100,116,139,0.85)'
-    : (isDarkBackground ? 'rgba(248,250,252,0.8)' : 'rgba(15,23,42,0.7)');
+  const { textColor, secondaryTextColor } = isFinalStyle
+    ? { textColor: '#64748b', secondaryTextColor: 'rgba(100,116,139,0.85)' }
+    : getPlateTextColors(backgroundColor);
 
   const priorityVisual = priority
     ? {
