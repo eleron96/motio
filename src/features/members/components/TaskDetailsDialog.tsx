@@ -1,6 +1,5 @@
 import React from 'react';
 import { t } from '@lingui/macro';
-import { format, parseISO } from 'date-fns';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -9,9 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { MobileScreenShell } from '@/shared/ui/mobile-screen-shell';
 import { MobileListGroup, MobileListRow } from '@/shared/ui/mobile-list';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { formatDateRange } from '@/features/planner/lib/dateUtils';
+import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { formatPriorityLabel } from '@/shared/lib/priorityLabels';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
 import { hasRichTags } from '@/shared/domain/taskDescription';
+import { useLocaleStore } from '@/shared/store/localeStore';
 import { Assignee, Project, Status, Tag, Task, TaskSubtask, TaskType } from '@/features/planner/types/planner';
 
 type TaskDetailsDialogProps = {
@@ -47,6 +50,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
   onClose,
 }) => {
   const isMobile = useIsMobile();
+  const locale = useLocaleStore((state) => state.locale);
 
   const status = selectedTask ? statusById.get(selectedTask.statusId) : null;
   const projectLabel = selectedTaskProject
@@ -54,7 +58,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
     : t`No project`;
   const statusLabel = status ? formatStatusLabel(status.name, status.emoji) : t`Unknown`;
   const datesLabel = selectedTask
-    ? `${format(parseISO(selectedTask.startDate), 'dd MMM yyyy')} – ${format(parseISO(selectedTask.endDate), 'dd MMM yyyy')}`
+    ? formatDateRange(selectedTask.startDate, selectedTask.endDate, resolveDateFnsLocale(locale))
     : '';
   const typeLabel = selectedTask
     ? (taskTypeById.get(selectedTask.typeId)?.name ?? t`Unknown`)
@@ -171,7 +175,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
               <MobileListRow title={t`Status`} value={statusLabel} />
               <MobileListRow title={t`Dates`} value={datesLabel} />
               <MobileListRow title={t`Type`} value={typeLabel} />
-              <MobileListRow title={t`Priority`} value={selectedTask.priority ?? t`None`} />
+              <MobileListRow title={t`Priority`} value={formatPriorityLabel(selectedTask.priority)} />
               <MobileListRow title={t`Comments`} value={commentsLabel} />
             </MobileListGroup>
 
@@ -268,7 +272,7 @@ export const TaskDetailsDialog: React.FC<TaskDetailsDialogProps> = ({
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">{t`Priority`}</div>
-                  <div className="text-sm">{selectedTask.priority ?? t`None`}</div>
+                  <div className="text-sm">{formatPriorityLabel(selectedTask.priority)}</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">{t`Comments`}</div>

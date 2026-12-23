@@ -53,6 +53,11 @@ msgstr "(you)"
 msgid "{0, plural, one {# day streak} other {# day streak}}"
 msgstr "{0, plural, one {# day streak} other {# day streak}}"
 
+#. placeholder {0}: milestonesInCalendar.length
+#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
+msgid "{0, plural, one {# milestone} other {# milestones}}"
+msgstr "{0, plural, one {# milestone} other {# milestones}}"
+
 #. placeholder {0}: overdueTasks.length
 #. placeholder {0}: todayTasks.length
 #: src/features/daily-brief/components/DailyBriefModal.tsx
@@ -64,6 +69,11 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{0, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{0, plural, one {# week ago} other {# weeks ago}}"
+
+#. placeholder {0}: hiddenMilestones.length
+#: src/features/dashboard/components/DashboardMilestoneList.tsx
+msgid "{0, plural, one {+# more milestone} other {+# more milestones}}"
+msgstr "{0, plural, one {+# more milestone} other {+# more milestones}}"
 
 #. placeholder {0}: entry.rows.length
 #: src/features/planner/hooks/useTaskUndoToasts.ts
@@ -104,11 +114,6 @@ msgstr "{0} leaves \"{1}\" and ends up without a group. Their tasks are not affe
 #: src/features/admin/components/AdminWorkspaceMembersDialog.tsx
 msgid "{0} loses access to {workspaceName}. Their tasks stay."
 msgstr "{0} loses access to {workspaceName}. Their tasks stay."
-
-#. placeholder {0}: milestonesInCalendar.length
-#: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
-msgid "{0} milestones"
-msgstr "{0} milestones"
 
 #. placeholder {0}: focusedIndex + 1
 #. placeholder {1}: hits.length
@@ -369,11 +374,6 @@ msgstr "{selectedTaskCommentCount} comments"
 #: src/features/auth/components/ProfileSummary.tsx
 msgid "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
 msgstr "{weeksAgo, plural, one {# week ago} other {# weeks ago}}"
-
-#. placeholder {0}: hiddenMilestones.length
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
-msgid "+{0} more milestones"
-msgstr "+{0} more milestones"
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "+{count} more"
@@ -3719,6 +3719,7 @@ msgstr "high"
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "High"
 msgstr "High"
 
@@ -4312,6 +4313,7 @@ msgstr "low"
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "Low"
 msgstr "Low"
 
@@ -4395,6 +4397,7 @@ msgstr "Maximum image size is 5 MB."
 
 #: src/features/planner/components/AddTaskParameters.tsx
 #: src/features/planner/components/TaskDetailParameters.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "Medium"
 msgstr "Medium"
 
@@ -5166,7 +5169,6 @@ msgstr "No priority"
 
 #: src/features/dashboard/components/DashboardMilestoneCalendar.tsx
 #: src/features/dashboard/components/DashboardMilestoneList.tsx
-#: src/features/dashboard/components/DashboardMilestoneList.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/MemberTasksList.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx
@@ -5343,9 +5345,7 @@ msgstr "Non-working day"
 msgid "Non-working days of the country set for the workspace."
 msgstr "Non-working days of the country set for the workspace."
 
-#: src/features/members/components/TaskDetailsDialog.tsx
-#: src/features/members/components/TaskDetailsDialog.tsx
-#: src/features/projects/components/ProjectTaskDetailsDialog.tsx
+#: src/shared/lib/priorityLabels.ts
 msgid "None"
 msgstr "None"
 

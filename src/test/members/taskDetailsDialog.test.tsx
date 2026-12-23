@@ -1,9 +1,10 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { TaskDetailsDialog } from '@/features/members/components/TaskDetailsDialog';
 import type { TaskSubtask } from '@/features/planner/types/planner';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { useLocaleStore } from '@/shared/store/localeStore';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) => (
@@ -32,7 +33,7 @@ const renderDialog = ({
           startDate: '2026-03-11',
           endDate: '2026-03-12',
           typeId: 'type-1',
-          priority: 'High',
+          priority: 'high',
           tagIds: [],
           description,
         } as never}
@@ -52,6 +53,26 @@ const renderDialog = ({
 describe('TaskDetailsDialog', () => {
   beforeEach(() => {
     useIsMobileMock.mockReset();
+  });
+
+  afterEach(() => {
+    useLocaleStore.setState({ locale: 'en' });
+  });
+
+  it.each([false, true])('writes the dates in the interface language (phone: %s)', (isMobile) => {
+    useIsMobileMock.mockReturnValue(isMobile);
+    useLocaleStore.setState({ locale: 'ru' });
+    renderDialog();
+
+    expect(screen.getByText('11 - 12 мар. 2026')).toBeInTheDocument();
+  });
+
+  it.each([false, true])('shows the priority as a translated word, not its code (phone: %s)', (isMobile) => {
+    useIsMobileMock.mockReturnValue(isMobile);
+    renderDialog();
+
+    expect(screen.getByText('High')).toBeInTheDocument();
+    expect(screen.queryByText('high')).not.toBeInTheDocument();
   });
 
   it('shows the task comment count in the info card', () => {

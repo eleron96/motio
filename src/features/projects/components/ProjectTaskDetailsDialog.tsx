@@ -1,17 +1,20 @@
 import React from 'react';
 import { t } from '@lingui/macro';
-import { format, parseISO } from 'date-fns';
 import { Repeat } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { formatDateRange } from '@/features/planner/lib/dateUtils';
+import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { formatPriorityLabel } from '@/shared/lib/priorityLabels';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
 import {
   formatRepeatCadenceLabel,
   formatRepeatSeriesRemainderLabel,
 } from '@/shared/lib/repeatLabels';
 import { hasRichTags } from '@/shared/domain/taskDescription';
+import { useLocaleStore } from '@/shared/store/localeStore';
 import type { RepeatCadence } from '@/shared/domain/repeatSeries';
 import { Assignee, Customer, Project, Status, Tag, Task, TaskType } from '@/features/planner/types/planner';
 
@@ -33,6 +36,11 @@ type ProjectTaskDetailsDialogProps = {
   selectedTaskDescription: string;
   onGoToTask: () => void;
   onClose: () => void;
+};
+
+const TaskDates = ({ task }: { task: Task }) => {
+  const locale = useLocaleStore((state) => state.locale);
+  return <>{formatDateRange(task.startDate, task.endDate, resolveDateFnsLocale(locale))}</>;
 };
 
 export const ProjectTaskDetailsDialog: React.FC<ProjectTaskDetailsDialogProps> = ({
@@ -127,7 +135,7 @@ export const ProjectTaskDetailsDialog: React.FC<ProjectTaskDetailsDialogProps> =
               <div>
                 <div className="text-xs text-muted-foreground">{t`Dates`}</div>
                 <div className="text-sm text-muted-foreground">
-                  {format(parseISO(selectedTask.startDate), 'dd MMM yyyy')} – {format(parseISO(selectedTask.endDate), 'dd MMM yyyy')}
+                  <TaskDates task={selectedTask} />
                 </div>
               </div>
               {selectedTaskRepeatMeta && (
@@ -152,7 +160,7 @@ export const ProjectTaskDetailsDialog: React.FC<ProjectTaskDetailsDialogProps> =
               </div>
               <div>
                 <div className="text-xs text-muted-foreground">{t`Priority`}</div>
-                <div className="text-sm">{selectedTask.priority ?? t`None`}</div>
+                <div className="text-sm">{formatPriorityLabel(selectedTask.priority)}</div>
               </div>
               <div className="sm:col-span-2">
                 <div className="text-xs text-muted-foreground">{t`Tags`}</div>

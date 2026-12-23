@@ -1,9 +1,10 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MilestonesMobileSection } from '@/features/projects/components/MilestonesMobileSection';
 import type { Customer, Milestone, Project } from '@/features/planner/types/planner';
+import { useLocaleStore } from '@/shared/store/localeStore';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) =>
@@ -43,6 +44,22 @@ const renderSection = (overrides: Partial<React.ComponentProps<typeof Milestones
 };
 
 describe('MilestonesMobileSection', () => {
+  afterEach(() => {
+    useLocaleStore.setState({ locale: 'en' });
+  });
+
+  it('writes months and dates in the interface language', async () => {
+    useLocaleStore.setState({ locale: 'ru' });
+    renderSection();
+
+    expect(screen.getByText('июнь 2020')).toBeInTheDocument();
+    expect(screen.getByText('30 июн.')).toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByText('Kickoff'));
+    const detail = await screen.findByRole('dialog', { name: 'Kickoff' });
+    expect(within(detail).getByText(/^30 июня 2020/)).toBeInTheDocument();
+  });
+
   it('shows one timeline with past and future together', () => {
     renderSection();
 

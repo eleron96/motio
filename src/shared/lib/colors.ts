@@ -156,7 +156,7 @@ export const hexToRgba = (color: string, alpha: number) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-export const isDarkHexColor = (color: string) => {
+const isDarkHexColor = (color: string) => {
   const hex = normalizeHexColor(color);
   if (!hex || !/^[0-9a-fA-F]{6}$/.test(hex)) {
     return false;
@@ -167,3 +167,13 @@ export const isDarkHexColor = (color: string) => {
   const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   return luminance < 0.5;
 };
+
+/**
+ * Text colours for a plate painted in a project's colour (task bars, milestones
+ * on the dashboard): light text on dark colours, dark text on light ones.
+ */
+export const getPlateTextColors = (backgroundColor: string) => (
+  isDarkHexColor(backgroundColor)
+    ? { textColor: '#f8fafc', secondaryTextColor: 'rgba(248,250,252,0.8)' }
+    : { textColor: '#14181F', secondaryTextColor: 'rgba(15,23,42,0.7)' }
+);

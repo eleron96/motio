@@ -7,6 +7,19 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.100] - 2026-12-23
+### Fixed
+- The task card in Team and Projects now shows the priority in the interface language.
+
+## [0.10.99] - 2026-12-23
+### Changed
+- Milestones in the dashboard list now sit on plates in their project's colour, like tasks on the timeline.
+
+### Fixed
+- The milestones widget now counts a single milestone correctly.
+- Dates in Team and Projects follow the interface language, and a one-day task shows a single date.
+- Dates on the dashboard and in timeline tooltips now follow the order of the interface language in Russian and German.
+
 ## [0.10.98] - 2026-12-23
 ### Changed
 - The list of latest changes is shorter and clearer.
