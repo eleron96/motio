@@ -77,7 +77,7 @@ motio.nikog.net {
 
   # CSP only on SPA entry points: Keycloak (/realms*, /admin*) ships its own
   # policy and must not inherit this one.
-  @spa path / /app* /demo* /invite* /privacy* /terms*
+  @spa path / /app* /demo* /invite* /privacy* /terms* /support*
   header @spa Content-Security-Policy "default-src 'self'; script-src 'self' https://analise.nikog.webtm.ru; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' wss://{host} https://analise.nikog.webtm.ru https://errors.motio.nikog.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 
   route {
@@ -282,6 +282,13 @@ motio.nikog.net {
 
     # Public like /privacy: the landing footer links here for visitors without an account.
     handle /terms* {
+      reverse_proxy web:80 {
+        import web_upstream
+      }
+    }
+
+    # Public: the App Store listing of the iPhone app links here.
+    handle /support* {
       reverse_proxy web:80 {
         import web_upstream
       }

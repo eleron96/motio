@@ -2476,6 +2476,10 @@ msgstr "Удалить рабочее пространство"
 msgid "Delete workspace?"
 msgstr "Удалить рабочее пространство?"
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Delete your account: Account settings → Delete account in the iPhone app, or Account settings → Danger zone on the website."
+msgstr "Удалить аккаунт: «Настройки аккаунта» → «Удалить аккаунт» в приложении для iPhone или «Настройки аккаунта» → «Опасная зона» на сайте."
+
 #: src/features/projects/components/projectCard/ProjectCardHeader.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 msgid "Delete..."
@@ -4597,6 +4601,10 @@ msgstr "На главную Motio"
 msgid "Motio picks a colour no other group uses."
 msgstr "Motio подберёт цвет, не занятый другими группами."
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Motio Support"
+msgstr "Поддержка Motio"
+
 #: src/features/planner/lib/timeOffMotifs.ts
 msgid "Mountains"
 msgstr "Горы"
@@ -5958,6 +5966,7 @@ msgstr "Приоритет"
 msgid "Priority changed"
 msgstr "Приоритет изменён"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
@@ -6430,6 +6439,10 @@ msgstr "Замените {MCP_TOKEN_PLACEHOLDER} на токен с правом
 #: src/features/workspace/components/RenamePurgedDialog.tsx
 msgid "Replace the display name of a deleted (purged) account. The change applies everywhere this user is referenced."
 msgstr "Заменить отображаемое имя удалённого аккаунта. Изменение применится везде, где упоминается этот пользователь."
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Report content: “Report” in the menu of a comment, note or task in the iPhone app, or an email to <0>{CONTACT}</0>."
+msgstr "Пожаловаться на содержимое: пункт «Пожаловаться» в меню комментария, заметки или задачи в приложении для iPhone либо письмо на <0>{CONTACT}</0>."
 
 #: src/app/NotFoundPage.tsx
 msgid "Requested path"
@@ -7686,6 +7699,7 @@ msgstr "Шаблон сохранен."
 msgid "Tent"
 msgstr "Палатка"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Terms of Service"
 msgstr "Условия использования"
@@ -8544,6 +8558,7 @@ msgstr "Используйте кнопку «Виджет», чтобы доб�
 msgid "User"
 msgstr "Пользователь"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "User guide"
 msgstr "Инструкция"
@@ -8967,6 +8982,10 @@ msgstr "Напишите заметку, которая появится в за
 #: src/features/projects/components/ContactDetailsMobileScreen.tsx
 msgid "Write an email"
 msgstr "Написать письмо"
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website or in the iPhone app, and the app version: it is at the bottom of App settings."
+msgstr "Напишите на <0>{CONTACT}</0>. Укажите, где возникла проблема — на сайте или в приложении для iPhone, — и версию приложения: она внизу экрана «Настройки приложения»."
 
 #: src/features/planner/components/RepeatPopoverField.tsx
 msgid "Yearly"

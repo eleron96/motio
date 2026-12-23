@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- There is now a support page at motio.nikog.net/support, and the privacy policy also covers the iPhone app.
+
 ## [0.10.94] - 2026-12-22
 ### Added
 - On the dashboard, the Milestones widget can be filtered by team and by project, for example to keep a separate list of milestones for each team.

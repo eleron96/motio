@@ -2476,6 +2476,10 @@ msgstr "Arbeitsbereich löschen"
 msgid "Delete workspace?"
 msgstr "Arbeitsbereich löschen?"
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Delete your account: Account settings → Delete account in the iPhone app, or Account settings → Danger zone on the website."
+msgstr "Konto löschen: Kontoeinstellungen → „Konto löschen“ in der iPhone-App oder Kontoeinstellungen → „Gefahrenbereich“ auf der Website."
+
 #: src/features/projects/components/projectCard/ProjectCardHeader.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 msgid "Delete..."
@@ -4597,6 +4601,10 @@ msgstr "Motio-Startseite"
 msgid "Motio picks a colour no other group uses."
 msgstr "Motio wählt eine Farbe, die keine andere Gruppe verwendet."
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Motio Support"
+msgstr "Motio-Support"
+
 #: src/features/planner/lib/timeOffMotifs.ts
 msgid "Mountains"
 msgstr "Berge"
@@ -5958,6 +5966,7 @@ msgstr "Priorität"
 msgid "Priority changed"
 msgstr "Priorität geändert"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Privacy Policy"
 msgstr "Datenschutzerklärung"
@@ -6430,6 +6439,10 @@ msgstr "Ersetzen Sie {MCP_TOKEN_PLACEHOLDER} durch ein Token mit Leserecht."
 #: src/features/workspace/components/RenamePurgedDialog.tsx
 msgid "Replace the display name of a deleted (purged) account. The change applies everywhere this user is referenced."
 msgstr "Den Anzeigenamen eines gelöschten Kontos ersetzen. Die Änderung gilt überall, wo diese Person erwähnt wird."
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Report content: “Report” in the menu of a comment, note or task in the iPhone app, or an email to <0>{CONTACT}</0>."
+msgstr "Inhalte melden: „Melden“ im Menü eines Kommentars, einer Notiz oder einer Aufgabe in der iPhone-App oder eine E-Mail an <0>{CONTACT}</0>."
 
 #: src/app/NotFoundPage.tsx
 msgid "Requested path"
@@ -7686,6 +7699,7 @@ msgstr "Vorlage gespeichert."
 msgid "Tent"
 msgstr "Zelt"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Terms of Service"
 msgstr "Nutzungsbedingungen"
@@ -8544,6 +8558,7 @@ msgstr "Fügen Sie über die Schaltfläche „Widget“ Ihr erstes Widget hinzu.
 msgid "User"
 msgstr "Nutzer"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "User guide"
 msgstr "Benutzerhandbuch"
@@ -8967,6 +8982,10 @@ msgstr "Schreiben Sie eine Notiz, die in den Projektnotizen erscheint."
 #: src/features/projects/components/ContactDetailsMobileScreen.tsx
 msgid "Write an email"
 msgstr "E-Mail schreiben"
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website or in the iPhone app, and the app version: it is at the bottom of App settings."
+msgstr "Schreiben Sie an <0>{CONTACT}</0>. Nennen Sie uns, ob das Problem auf der Website oder in der iPhone-App auftritt, und die App-Version: Sie steht unten in den App-Einstellungen."
 
 #: src/features/planner/components/RepeatPopoverField.tsx
 msgid "Yearly"
