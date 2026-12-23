@@ -31,6 +31,7 @@ const DailyBriefController = lazyNamed(
 const LandingPage = lazyDefault(() => import("@/features/marketing/pages/LandingPage"), "LandingPage");
 const PrivacyPage = lazyDefault(() => import("@/features/legal/pages/PrivacyPage"), "PrivacyPage");
 const TermsPage = lazyDefault(() => import("@/features/legal/pages/TermsPage"), "TermsPage");
+const SupportPage = lazyDefault(() => import("@/features/legal/pages/SupportPage"), "SupportPage");
 const AuthPage = lazyDefault(() => import("@/features/auth/pages/AuthPage"), "AuthPage");
 const InvitePage = lazyDefault(() => import("@/features/auth/pages/InvitePage"), "InvitePage");
 const AdminLayout = lazyDefault(() => import("@/features/admin/components/AdminLayout"), "AdminLayout");
@@ -86,6 +87,7 @@ const App = () => {
                   <Route path="/" element={opensAppAtRoot() ? <Navigate to="/app" replace /> : <LandingPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/support" element={<SupportPage />} />
                   <Route path="/auth" element={<AuthPage />} />
                   <Route path="/invite/:inviteToken" element={<InvitePage />} />
                   <Route path="/demo/*" element={<DemoPage />} />

@@ -6,8 +6,8 @@ const SITE = 'motio.nikog.net';
 // GitHub links use rel="noopener", not noreferrer, so GitHub's traffic page sees this site as the referrer.
 const REPO = 'github.com/eleron96/motio';
 const LICENSE_URL = 'https://github.com/eleron96/motio/blob/main/LICENSE';
-const UPDATED_EN = 'September 18, 2026';
-const UPDATED_RU = '18 сентября 2026 г.';
+const UPDATED_EN = 'December 23, 2026';
+const UPDATED_RU = '23 декабря 2026 г.';
 
 function TermsContentEn() {
   return (
@@ -84,9 +84,12 @@ function TermsContentEn() {
       <h2>8. Termination</h2>
       <p>
         We may suspend or terminate your account at our discretion if you violate
-        these terms. You may delete your account at any time by contacting us at{' '}
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Upon termination, your data
-        will be permanently deleted within 30 days.
+        these terms. You may delete your account at any time: in the iPhone app (Account
+        settings → Delete account) or on the website (Account settings → Danger zone). If
+        you cannot sign in, write to{' '}
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. What is deleted, when, and what stays
+        with your team is described in section 4 of the{' '}
+        <Link to="/privacy">Privacy Policy</Link>.
       </p>
 
       <h2>9. Limitation of Liability</h2>
@@ -195,9 +198,12 @@ function TermsContentRu() {
       <p>
         Мы можем приостановить или прекратить действие вашей учётной записи по нашему
         усмотрению в случае нарушения настоящих условий. Вы можете удалить свою
-        учётную запись в любое время, обратившись по адресу{' '}
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. После удаления ваши данные будут
-        безвозвратно удалены в течение 30 дней.
+        учётную запись в любое время: в приложении для iPhone («Настройки аккаунта» →
+        «Удалить аккаунт») или на сайте («Настройки аккаунта» → «Опасная зона»). Если
+        войти не получается, напишите на{' '}
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Что и когда удаляется, а что остаётся
+        у команды, описано в разделе 4{' '}
+        <Link to="/privacy">Политики конфиденциальности</Link>.
       </p>
 
       <h2>9. Ограничение ответственности</h2>

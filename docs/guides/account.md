@@ -46,8 +46,9 @@ new one.
    delete it. Workspaces with other admins you simply leave.
 2. **Confirm** by typing the phrase shown.
 3. **30 days to change your mind.** Signing in during that time offers
-   **Restore my account**. After that, your data is anonymised for good; your name stays
-   only on the comments you wrote.
+   **Restore my account**. After that, your email, photo, sign-in details and the files
+   you uploaded are deleted for good. Tasks and comments stay with the team, with your
+   name next to them, so that everyone can see who did what.
 
 ## Help, sign out, and what's new
 

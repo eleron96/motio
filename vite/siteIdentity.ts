@@ -27,6 +27,7 @@ const SITEMAP_PAGES = [
   { path: "/demo", changefreq: "weekly", priority: "0.8" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
+  { path: "/support", changefreq: "yearly", priority: "0.3" },
 ];
 
 const escapeHtmlAttribute = (value: string) =>

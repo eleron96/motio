@@ -16,6 +16,7 @@ const readRepoText = (...segments: string[]) => readFileSync(resolve(repoRoot, .
 const PUBLIC_HANDLES = [
   "/privacy*",
   "/terms*",
+  "/support*",
   "/demo*",
   "/invite*",
   "/og-image.png",
@@ -33,11 +34,12 @@ describe.each(["infra/caddy/Caddyfile", "infra/caddy/Caddyfile.testing", "infra/
     expect(text).toMatch(new RegExp(`^\\s*handle ${escapeForRegExp(path)} \\{`, "m"));
   });
 
-  it("applies the SPA content security policy to both legal pages", () => {
+  it("applies the SPA content security policy to the legal and support pages", () => {
     const spaMatcher = text.split("\n").find((line) => line.trim().startsWith("@spa path"));
     expect(spaMatcher).toBeDefined();
     expect(spaMatcher).toContain(" /privacy*");
     expect(spaMatcher).toContain(" /terms*");
+    expect(spaMatcher).toContain(" /support*");
   });
 });
 
@@ -51,7 +53,7 @@ describe("link preview card", () => {
 
   it("is listed in the sitemap next to the public pages", () => {
     const sitemap = renderSitemapXml(resolveSiteIdentity({}));
-    for (const page of ["/", "/demo", "/privacy", "/terms"]) {
+    for (const page of ["/", "/demo", "/privacy", "/terms", "/support"]) {
       expect(sitemap).toContain(`<loc>https://motio.nikog.net${page}</loc>`);
     }
   });

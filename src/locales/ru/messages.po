@@ -848,8 +848,8 @@ msgid "Advanced filters"
 msgstr "Расширенные фильтры"
 
 #: src/features/auth/components/DeleteAccountWizard.tsx
-msgid "After the grace period, all data (comments, tasks, profile) will be anonymized and cannot be recovered."
-msgstr "После окончания периода восстановления все данные (комментарии, задачи, профиль) будут обезличены и не подлежат восстановлению."
+msgid "After that, your email, photo, sign-in details and the files you uploaded are deleted for good."
+msgstr "Потом почта, фотография, данные для входа и загруженные вами файлы удаляются навсегда."
 
 #: src/features/workspace/components/WorkspaceApiTokensSection.tsx
 msgid "AI assistants"
@@ -2475,6 +2475,10 @@ msgstr "Удалить рабочее пространство"
 #: src/features/workspace/components/SettingsPanel.tsx
 msgid "Delete workspace?"
 msgstr "Удалить рабочее пространство?"
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Delete your account: Account settings → Delete account in the iPhone app, or Account settings → Danger zone on the website."
+msgstr "Удалить аккаунт: «Настройки аккаунта» → «Удалить аккаунт» в приложении для iPhone или «Настройки аккаунта» → «Опасная зона» на сайте."
 
 #: src/features/projects/components/projectCard/ProjectCardHeader.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
@@ -4597,6 +4601,10 @@ msgstr "На главную Motio"
 msgid "Motio picks a colour no other group uses."
 msgstr "Motio подберёт цвет, не занятый другими группами."
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Motio Support"
+msgstr "Поддержка Motio"
+
 #: src/features/planner/lib/timeOffMotifs.ts
 msgid "Mountains"
 msgstr "Горы"
@@ -5958,6 +5966,7 @@ msgstr "Приоритет"
 msgid "Priority changed"
 msgstr "Приоритет изменён"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
@@ -6430,6 +6439,10 @@ msgstr "Замените {MCP_TOKEN_PLACEHOLDER} на токен с правом
 #: src/features/workspace/components/RenamePurgedDialog.tsx
 msgid "Replace the display name of a deleted (purged) account. The change applies everywhere this user is referenced."
 msgstr "Заменить отображаемое имя удалённого аккаунта. Изменение применится везде, где упоминается этот пользователь."
+
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Report content: “Report” in the menu of a comment, note or task in the iPhone app, or an email to <0>{CONTACT}</0>."
+msgstr "Пожаловаться на содержимое: пункт «Пожаловаться» в меню комментария, заметки или задачи в приложении для iPhone либо письмо на <0>{CONTACT}</0>."
 
 #: src/app/NotFoundPage.tsx
 msgid "Requested path"
@@ -7480,6 +7493,7 @@ msgstr "Суперадмин: через группу."
 msgid "Super admins from a group"
 msgstr "Суперадмины из группы"
 
+#: src/features/marketing/components/landing/LandingFooter.tsx
 #: src/features/workspace/lib/starterTemplates/bimTemplate.ts
 msgid "Support"
 msgstr "Поддержка"
@@ -7629,6 +7643,10 @@ msgstr "Задача создана, но подзадачи не удалось
 msgid "Tasks"
 msgstr "Задачи"
 
+#: src/features/auth/components/DeleteAccountWizard.tsx
+msgid "Tasks and comments stay with the team, with your name next to them:"
+msgstr "Задачи и комментарии остаются у команды, а рядом с ними — ваше имя:"
+
 #: src/features/marketing/components/landing/LandingDashboardDemo.tsx
 msgid "Tasks by project"
 msgstr "Задачи по проектам"
@@ -7686,6 +7704,7 @@ msgstr "Шаблон сохранен."
 msgid "Tent"
 msgstr "Палатка"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "Terms of Service"
 msgstr "Условия использования"
@@ -8544,6 +8563,7 @@ msgstr "Используйте кнопку «Виджет», чтобы доб�
 msgid "User"
 msgstr "Пользователь"
 
+#: src/features/legal/pages/SupportPage.tsx
 #: src/features/marketing/components/landing/LandingFooter.tsx
 msgid "User guide"
 msgstr "Инструкция"
@@ -8968,6 +8988,10 @@ msgstr "Напишите заметку, которая появится в за
 msgid "Write an email"
 msgstr "Написать письмо"
 
+#: src/features/legal/pages/SupportPage.tsx
+msgid "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website or in the iPhone app, and the app version: it is at the bottom of App settings."
+msgstr "Напишите на <0>{CONTACT}</0>. Укажите, где возникла проблема — на сайте или в приложении для iPhone, — и версию приложения: она внизу экрана «Настройки приложения»."
+
 #: src/features/planner/components/RepeatPopoverField.tsx
 msgid "Yearly"
 msgstr "Ежегодно"
@@ -9096,10 +9120,6 @@ msgstr "Экспорт данных готов к скачиванию."
 #: src/features/auth/components/InboxPanel.tsx
 msgid "Your data export is ready."
 msgstr "Ваш экспорт данных готов."
-
-#: src/features/auth/components/DeleteAccountWizard.tsx
-msgid "Your display name stays visible in historical comments:"
-msgstr "Ваше отображаемое имя останется видимым в старых комментариях:"
 
 #: src/features/workspace/components/CreateWorkspaceDialog.tsx
 msgid "Your own set of statuses, types and tags"

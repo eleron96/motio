@@ -52,7 +52,7 @@ Logout  : /oauth2/sign_out → oauth2-proxy backend logout → Keycloak end-sess
 ```
 
 In production Caddy serves the public paths (`/`, `/app*`, `/demo*`, `/invite*`,
-`/privacy*`, static assets) straight from `web`, and oauth2-proxy stays the
+`/privacy*`, `/terms*`, `/support*`, static assets) straight from `web`, and oauth2-proxy stays the
 catch-all for everything else. The plain `Browser → oauth2-proxy → Keycloak →
 Supabase` chain describes the **dev stack**, where port 5173 belongs to the proxy.
 

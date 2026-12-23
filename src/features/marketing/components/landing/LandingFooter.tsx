@@ -106,6 +106,7 @@ export const LandingFooter = () => {
             <span>© {currentYear} Motio</span>
             <BottomLink to="/privacy">{t`Privacy Policy`}</BottomLink>
             <BottomLink to="/terms">{t`Terms of Service`}</BottomLink>
+            <BottomLink to="/support">{t`Support`}</BottomLink>
           </p>
           <p>
             <Trans>
