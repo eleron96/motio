@@ -23,6 +23,11 @@ export const formatDayAndMonth = (isoDate: string, locale: Locale): string => (
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(parseISO(isoDate))
 );
 
+/** A full date in words: "December 23, 2026" / "23 декабря 2026 г." / "23. Dezember 2026". */
+export const formatLongDate = (isoDate: string, locale: Locale): string => (
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseISO(isoDate))
+);
+
 interface ShortDatePatterns {
   /** "Dec 23" */
   day: string;

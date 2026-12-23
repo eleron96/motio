@@ -9,6 +9,8 @@ import {
   type MilestoneWithStatus,
 } from '@/features/projects/lib/projectCard/deriveMilestoneStatus';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { formatLongDate, getShortDatePatterns, resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
+import { useLocaleStore } from '@/shared/store/localeStore';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { SearchInput } from '@/shared/ui/SearchInput';
@@ -60,6 +62,8 @@ export const MilestonesMobileSection: React.FC<MilestonesMobileSectionProps> = (
   onEditMilestone,
   onRequestDelete,
 }) => {
+  const locale = useLocaleStore((state) => state.locale);
+  const dateLocale = resolveDateFnsLocale(locale);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const nearestRef = useRef<HTMLDivElement | null>(null);
   const scrolledForRef = useRef<string | null>(null);
@@ -119,10 +123,10 @@ export const MilestonesMobileSection: React.FC<MilestonesMobileSectionProps> = (
         last.items.push(milestone);
         return;
       }
-      groups.push({ key, label: format(date, 'LLLL yyyy'), items: [milestone] });
+      groups.push({ key, label: format(date, 'LLLL yyyy', { locale: dateLocale }), items: [milestone] });
     });
     return groups;
-  }, [withStatus]);
+  }, [withStatus, dateLocale]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -168,7 +172,7 @@ export const MilestonesMobileSection: React.FC<MilestonesMobileSectionProps> = (
                         subtitle={project
                           ? formatProjectLabel(project.name, project.code)
                           : undefined}
-                        value={format(parseISO(milestone.date), 'dd MMM')}
+                        value={format(parseISO(milestone.date), getShortDatePatterns(dateLocale).day, { locale: dateLocale })}
                         chevron
                         onClick={() => setOpenMilestoneId(milestone.id)}
                       />
@@ -220,7 +224,7 @@ export const MilestonesMobileSection: React.FC<MilestonesMobileSectionProps> = (
           <div className="space-y-4">
             <div className="rounded-2xl border border-border bg-card px-4 py-4">
               <div className="text-sm text-muted-foreground tabular-nums">
-                {format(parseISO(openMilestone.date), 'dd MMMM yyyy')}
+                {formatLongDate(openMilestone.date, locale)}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="text-[10px]">

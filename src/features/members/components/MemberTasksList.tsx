@@ -1,6 +1,7 @@
 import { t } from '@lingui/macro';
-import { format, parseISO } from 'date-fns';
+import { formatDateRange } from '@/features/planner/lib/dateUtils';
 import type { Project, Status, Task } from '@/features/planner/types/planner';
+import { resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
 import { formatRepeatCadenceLabel, formatRepeatSeriesRemainderLabel } from '@/shared/lib/repeatLabels';
 import { formatStatusLabel } from '@/shared/lib/statusLabels';
@@ -8,6 +9,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import type { RepeatCadence } from '@/shared/domain/repeatSeries';
+import { useLocaleStore } from '@/shared/store/localeStore';
 
 /** A list row: one task, or one repeat series collapsed into its next occurrence. */
 export type DisplayTaskRow = {
@@ -43,10 +45,6 @@ const rowCheckState = (row: DisplayTaskRow, selectedTaskIds: Set<string>): Check
   return selectedInRow > 0 ? 'indeterminate' : false;
 };
 
-const formatTaskDates = (task: Task) => (
-  `${format(parseISO(task.startDate), 'dd MMM yyyy')} – ${format(parseISO(task.endDate), 'dd MMM yyyy')}`
-);
-
 const RepeatMeta = ({ meta }: { meta: NonNullable<DisplayTaskRow['repeatMeta']> }) => (
   <div className="flex flex-wrap items-center gap-2">
     <Badge variant="outline" className="text-[10px]">
@@ -79,6 +77,11 @@ export const MemberTasksList = ({
   onSelectTask,
   onToggleTask,
 }: MemberTasksListProps) => {
+  const locale = useLocaleStore((state) => state.locale);
+  const formatTaskDates = (task: Task) => (
+    formatDateRange(task.startDate, task.endDate, resolveDateFnsLocale(locale))
+  );
+
   if (isMobile) {
     return (
       <div className="space-y-3">

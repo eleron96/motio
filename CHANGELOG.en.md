@@ -12,6 +12,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 - The milestones widget now counts a single milestone correctly.
+- Dates in Team and Projects follow the interface language, and a one-day task shows a single date.
 - Dates on the dashboard and in timeline tooltips now follow the order of the interface language in Russian and German.
 
 ## [0.10.98] - 2026-12-23

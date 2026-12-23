@@ -1,7 +1,8 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ProjectTaskDetailsDialog } from '@/features/projects/components/ProjectTaskDetailsDialog';
+import { useLocaleStore } from '@/shared/store/localeStore';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) => (
@@ -39,6 +40,17 @@ const renderDialog = ({ description = '' }: { description?: string } = {}) => re
 );
 
 describe('ProjectTaskDetailsDialog', () => {
+  afterEach(() => {
+    useLocaleStore.setState({ locale: 'en' });
+  });
+
+  it('writes the dates in the interface language', () => {
+    useLocaleStore.setState({ locale: 'ru' });
+    renderDialog();
+
+    expect(screen.getByText('14 авг. 2026')).toBeInTheDocument();
+  });
+
   it('scrolls a long description inside a capped card, buttons outside it', () => {
     renderDialog({ description: 'A radius pylon family. '.repeat(200) });
 

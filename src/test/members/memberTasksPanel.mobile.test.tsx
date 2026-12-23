@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemberTasksPanel } from '@/features/members/components/MemberTasksPanel';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { useLocaleStore } from '@/shared/store/localeStore';
 
 vi.mock('@lingui/macro', () => ({
   t: (strings: TemplateStringsArray, ...values: unknown[]) =>
@@ -18,6 +19,10 @@ const useIsMobileMock = vi.mocked(useIsMobile);
 describe('MemberTasksPanel mobile', () => {
   beforeEach(() => {
     useIsMobileMock.mockReset();
+  });
+
+  afterEach(() => {
+    useLocaleStore.setState({ locale: 'en' });
   });
 
   const renderPanel = (overrides: Record<string, unknown> = {}) => render(
@@ -83,6 +88,14 @@ describe('MemberTasksPanel mobile', () => {
       />,
   );
 
+  it.each([false, true])('writes the task dates in the interface language (phone: %s)', (isMobile) => {
+    useIsMobileMock.mockReturnValue(isMobile);
+    useLocaleStore.setState({ locale: 'ru' });
+    renderPanel();
+
+    expect(screen.getByText('10 - 11 мар. 2026')).toBeInTheDocument();
+  });
+
   it('renders member task cards instead of a table on mobile', () => {
     useIsMobileMock.mockReturnValue(true);
 
@@ -92,7 +105,7 @@ describe('MemberTasksPanel mobile', () => {
     expect(screen.getByText('Prepare project brief')).toBeInTheDocument();
     expect(screen.getByText('Done')).toBeInTheDocument();
     expect(screen.getByText('[WEB] Website redesign')).toBeInTheDocument();
-    expect(screen.getByText('10 Mar 2026 – 11 Mar 2026')).toBeInTheDocument();
+    expect(screen.getByText('Mar 10 - 11, 2026')).toBeInTheDocument();
   });
 
   it('puts the filters on their own screen and counts what is applied', async () => {
