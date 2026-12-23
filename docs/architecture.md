@@ -250,6 +250,20 @@ node infra/scripts/migrate-task-media-to-storage.mjs --env-file .env
 
 ---
 
+## Android app updates
+
+The private bucket `app-releases` (0198) holds the current signed APK and
+`android/latest.json` with `package`, `versionCode`, `versionName` and `sha256`. The
+Android app reads the file with the user's session
+(`GET /storage/v1/object/authenticated/app-releases/android/latest.json`), downloads
+`android/Motio-<versionName>-<versionCode>.apk` when the person asks for it, checks the
+hash, package and signing key, and opens the system installer.
+
+Any signed-in user can read the bucket; there is no write policy, so only the service key
+can publish. Upload the APK first, then `latest.json`. An empty bucket means "no updates".
+
+---
+
 ## Live sync
 
 Teammates see each other's changes without reloading. Everything goes over one Realtime

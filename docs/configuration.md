@@ -42,6 +42,14 @@ make check-prod-secrets-remote   # check .env on the remote server
 ## Auth · Keycloak · oauth2-proxy
 
 - `GOTRUE_EXTERNAL_KEYCLOAK_*` — OIDC provider for Supabase Auth.
+- `URI_ALLOW_LIST` — comma-separated addresses Supabase Auth may send a person back to
+  after sign-in: the site itself (`https://motio.example.com/**`) and
+  `net.nikog.motio.ios://auth`, the return address of the Motio iPhone app. Without the
+  second one, a sign-in started in the app ends on the website instead of in the app.
+  `install.sh` has written both since v0.10.80. An update never changes a value that is
+  already there, so on an older install add the app's address by hand, then run
+  `infra/scripts/install.sh up`. The Android app comes back to the site's own `/auth` and
+  needs no entry of its own.
 - `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_ADMIN_REALM`,
   `KEYCLOAK_ADMIN_CLIENT_ID` — Edge Functions' access to the Keycloak Admin API.
 - `KEYCLOAK_SUPER_ADMIN_FROM_GROUPS`, `KEYCLOAK_WORKSPACES_FROM_GROUPS`,

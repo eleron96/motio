@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.97] - 2026-12-23
+### Added
+- [internal] Added private storage for updates of the Android app.
+
 ## [0.10.96] - 2026-12-23
 ### Fixed
 - The support page now says correctly where to find “Report” in the iPhone app: in the menu of a task or note, and on a member’s page.
