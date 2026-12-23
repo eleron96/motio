@@ -145,6 +145,23 @@ npx vitest run src/test/smoke/localeCatalogs.test.ts
 5. Инструкция `docs/guides/notifications.md` и `docs/guides/ru/notifications.md`, список видов в `docs/configuration.md` («Native iOS notifications»).
 6. Приложение для iPhone живёт в отдельном репозитории: новый вид оно получит, только когда само начнёт его запрашивать, — сказать об этом владельцу.
 
+## 4.5. Мобильные приложения (iPhone и Android)
+
+Два нативных приложения живут в отдельных репозиториях (Android — соседняя папка `../App_Motio_Android`, правила iPhone — `notes/ios-app/rules.md`) и работают с тем же сервером, что и веб: GoTrue, PostgREST под RLS, RPC, Realtime, Storage, `task-media`. Установленную на телефоне версию нельзя обновить вместе с деплоем, поэтому:
+
+1. **Сервер менять с обратной совместимостью.** Таблицу, столбец, RPC или поле ответа, которыми пользуется веб, не переименовывать и не удалять в том же релизе: сначала новое рядом со старым. Когда убирать старое — решение владельца. Приложения пишут в таблицы напрямую: новый обязательный столбец — с `DEFAULT`, а более строгий `CHECK`, триггер или политика не должны отклонять то, что приложения отправляют сейчас.
+2. **Вход.** Приложение для iPhone возвращается по `net.nikog.motio.ios://auth` — адрес должен быть в `URI_ALLOW_LIST` сервера (`docs/configuration.md`). Android ждёт возврата на `<сайт>/auth` и пускает в своё окно входа только `/auth/v1/authorize`, `/auth/v1/callback`, `/realms/…` и `/resources/…`. Меняя эти адреса, маршруты Caddy или тему входа Keycloak, проверять вход из приложений.
+3. **Обновления Android** — закрытое хранилище `app-releases` (0198): подписанный APK и `android/latest.json`; устройство — `docs/architecture.md`, «Android app updates», команды — `docs/local-signing.md` в репозитории приложения. Сначала APK, потом `latest.json`; сначала тест, потом прод; только по прямой просьбе владельца. Пишет туда лишь служебный ключ на самом сервере — политику записи не добавлять.
+4. Изменение, после которого нужна правка в приложении (новый вид уведомления — §4.4 п.6), назвать владельцу в отчёте: код приложений меняется в их репозиториях, не отсюда.
+
+## 4.6. Тексты о данных и удалении аккаунта
+
+Политика (`/privacy`), условия (`/terms`) и поддержка (`/support`) — публичные обещания; на `/support` ведёт карточка приложения в App Store. Они должны совпадать с тем, что делает код.
+
+1. Что удаляется и что остаётся после удаления аккаунта, сказано в пяти местах — менять одним коммитом: `PrivacyPage.tsx` (раздел 4), `TermsPage.tsx` (раздел 8), `DeleteAccountWizard.tsx`, `docs/guides/account.md` и `docs/guides/ru/account.md`. В политике и условиях английский и русский тексты лежат в одном файле, дату `UPDATED_EN`/`UPDATED_RU` менять вместе с текстом. Экран удаления в приложении для iPhone — в его репозитории (§4.5 п.4).
+2. Имя человека у задач и комментариев **остаётся** (решение владельца 2026-12-23): команде нужно видеть, кто что делал. Автоматически не обезличивать; по письму человека имя убирают вручную (политика, раздел 4).
+3. Новые данные о человеке (таблица, метрика, внешний сервис) — тем же изменением в политику и в очистку аккаунта `_finalize_profile_purge`. На `ON DELETE CASCADE` от `profiles` не рассчитывать: строка профиля не удаляется, а обезличивается, каскад не срабатывает (0197). Тест — `tests/integration/account-deletion-purge-export-rpc.test.ts`.
+
 ## 5. Правила деплоя
 
 ## 5.1. Локальный контур
@@ -158,7 +175,7 @@ npx vitest run src/test/smoke/localeCatalogs.test.ts
 ## 5.3. Prod-стек на сервере
 
 1. Не обходить `infra/scripts/prod-compose.sh` ручными шагами; что он делает — `docs/operations.md`.
-2. Realm-настройки Keycloak применяются ensure-скриптами при каждом деплое (`infra/scripts/keycloak-ensure-*.sh`: client-secret, client-urls, realm-ssl-required, realm-branding, realm-frontend-url, realm-session-policy, realm-bruteforce, realm-passwordpolicy, realm-user-profile, realm-locales). Новую realm-настройку вносить новым ensure-скриптом по этому образцу (и подключать по §5.6 п.4), а не правкой realm-JSON: импорт JSON применяется только при первичной инициализации realm.
+2. Realm-настройки Keycloak применяются ensure-скриптами при каждом деплое (`infra/scripts/keycloak-ensure-*.sh`: client-secret, client-urls, realm-ssl-required, realm-branding, realm-frontend-url, realm-session-policy, realm-bruteforce, realm-passwordpolicy, realm-user-profile, realm-locales, realm-register-password, identity-providers-disabled; realm-smtp — только self-host). Новую realm-настройку вносить новым ensure-скриптом по этому образцу (и подключать по §5.6 п.4), а не правкой realm-JSON: импорт JSON применяется только при первичной инициализации realm.
 3. Утилиты Keycloak (`make keycloak-backup-db`, `make keycloak-audit-realm`, `make keycloak-export-realm`) работают с локальным `.env` и локальным docker, то есть с локальным контуром (§5.1), а не с сервером; справка — `docs/operations.md`, «Production (local prod stack)».
 
 ## 5.4. Remote deploy (production)
