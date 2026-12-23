@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- The support page now says correctly where to find “Report” in the iPhone app: in the menu of a task or note, and on a member’s page.
+
 ## [0.10.95] - 2026-12-23
 ### Added
 - There is now a support page at motio.nikog.net/support, and the privacy policy also covers the iPhone app.

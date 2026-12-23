@@ -34,8 +34,8 @@ const SupportPage = () => {
             </li>
             <li>
               <Trans>
-                Report content: “Report” in the menu of a comment, note or task in the iPhone app, or an
-                email to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+                Report content: “Report” in the menu of a task or note, or on a member’s page, in the
+                iPhone app, or an email to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
               </Trans>
             </li>
             <li>
