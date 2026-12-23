@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.10.101] - 2026-12-23
 ### Changed
 - Большие фото теперь загружаются в задачи, комментарии и заметки: перед отправкой Motio уменьшает снимок и убирает из него место съёмки и модель телефона.
 - «Выйти» на сайте завершает вход на всех ваших устройствах. Уведомления на iPhone теперь тоже прекращаются — до следующего входа в приложение.

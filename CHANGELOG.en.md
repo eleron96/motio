@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.10.101] - 2026-12-23
 ### Changed
 - Large photos can now be added to tasks, comments and notes: before sending, Motio makes the picture smaller and removes the place and the phone model from it.
 - Signing out on the website ends your sign-in on all your devices. Notifications on your iPhone now stop too, until you sign in to the app again.
