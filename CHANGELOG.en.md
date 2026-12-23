@@ -7,13 +7,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.98] - 2026-12-23
+### Changed
+- The list of latest changes is shorter and clearer.
+
 ## [0.10.97] - 2026-12-23
-### Added
-- [internal] Added private storage for updates of the Android app.
+### Changed
+- Minor internal improvements.
 
 ## [0.10.96] - 2026-12-23
 ### Fixed
-- The support page now says correctly where to find “Report” in the iPhone app: in the menu of a task or note, and on a member’s page.
+- Clearer directions on the support page.
 
 ## [0.10.95] - 2026-12-23
 ### Added
@@ -49,7 +53,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [0.10.91] - 2026-12-14
 ### Added
-- The iPhone app can now receive assignments, mentions, task updates and reminders while closed when the server is configured for Apple push notifications.
+- The iPhone app can now receive assignments, mentions, task updates and reminders even while it is closed.
+- For your own servers: notifications in the iPhone app need Apple push delivery to be set up; the guide has the details.
 
 ## [0.10.90] - 2026-12-14
 ### Added
@@ -74,20 +79,27 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - In a task's list of assignees, people added without an account carry a “no account” mark.
 
 ## [0.10.86] - 2026-11-24
+### Security
+- Improved security.
+
 ### Changed
-- The file storage service is updated (Supabase Storage 1.98.6) with security fixes. For self-hosted installs: the update changes the storage service's own tables one way; install.sh update takes a full backup set first, and install.sh rollback goes back to it.
+- For your own servers: file storage is updated to Supabase Storage 1.98.6 with security fixes. The update changes the storage service's own tables one way; install.sh update takes a full backup set first, and install.sh rollback goes back to it.
 
 ## [0.10.85] - 2026-11-24
+### Security
+- Improved security.
+
 ### Changed
-- Service components updated: oauth2-proxy 7.15.6 with security fixes.
+- For your own servers: oauth2-proxy is updated (7.15.6) with security fixes.
 
 ## [0.10.84] - 2026-11-24
 ### Added
-- For self-hosted installs: while you work on the server, people can be shown a “Motio is being updated” page instead of an error. How to turn it on and off is in the Updates page of the guide.
+- For your own servers: while you work on the server, people can be shown a “Motio is being updated” page instead of an error. How to turn it on and off is in the Updates page of the guide.
 
 ## [0.10.83] - 2026-11-24
 ### Added
-- People can be added to the timeline without an invitation: a workspace admin types a name on the Team page, gives the person tasks and time off, and can invite them later — the row with all its tasks becomes theirs. The server administrator turns this on in Admin → Settings → People without an account; it is off by default.
+- People can be added to the timeline without an invitation: a workspace admin types a name on the Team page, gives the person tasks and time off, and can invite them later — the row with all its tasks becomes theirs. The server administrator turns this on; it is off by default.
+- For your own servers: people without an account are turned on in Admin → Settings → People without an account.
 
 ## [0.10.82] - 2026-11-18
 ### Added
@@ -155,13 +167,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - The new version message now appears only for major updates; smaller ones arrive quietly the next time you open the page.
 
 ### Added
-- For self-hosted servers: the admin console has a Settings section — extras are turned on with a switch there or with install.sh settings. Everything is off by default, and Motio works as before.
-- For self-hosted servers, when turned on in Settings: days off for the whole workspace, a denser timeline, each person's share in the workload heatmap, copying, exporting and importing dashboards, calendar weeks and months in widgets, and roles that follow a Keycloak group.
-- The admin console now lists a workspace's members and their roles; a role can be changed and a person taken out.
-- The admin console has an activity log, all unanswered invitations with copy link and revoke, sign-in checks in the user card and in System, and a support report.
+- For your own servers: the admin console has a Settings section — extras are turned on with a switch there or with install.sh settings. Everything is off by default, and Motio works as before.
+- For your own servers: when turned on in Settings — days off for the whole workspace, a denser timeline, each person's share in the workload heatmap, copying, exporting and importing dashboards, calendar weeks and months in widgets, and roles that follow a Keycloak group.
+- For your own servers: the admin console now lists a workspace's members and their roles; a role can be changed and a person taken out.
+- For your own servers: the admin console has an activity log, all unanswered invitations with copy link and revoke, sign-in checks in the user card and in System, and a support report.
 
 ### Fixed
-- For self-hosted servers: when email was set up after the install, the installer and Admin → System now point out MAILER_DRY_RUN=1, which kept welcome emails and broadcasts from going out.
+- For your own servers: when email was set up after the install, the installer and Admin → System now point out MAILER_DRY_RUN=1, which kept welcome emails and broadcasts from going out.
 
 ## [0.10.71] - 2026-11-09
 ### Changed
@@ -178,7 +190,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [0.10.69] - 2026-11-08
 ### Added
 - For your own servers: Keycloak groups — for example from Authentik — can put people into workspaces. A super admin maps a group to a workspace and a role in the admin console (“Group access”), and the person joins the next time they open Motio. Turned on with KEYCLOAK_WORKSPACES_FROM_GROUPS, off by default; taking access away when someone leaves the group is a separate setting.
-- A super admin can add someone to a workspace right away, without an invitation: “Admin → Workspaces → Add member”.
+- For your own servers: a super admin can add someone to a workspace right away, without an invitation: “Admin → Workspaces → Add member”.
 
 
 ### Changed
@@ -191,7 +203,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - For your own servers: a first install on a clean server no longer stops with “the database system is shutting down”: the installer waits until the database has really started.
 - For your own servers: restore and rollback check a backup set before stopping anything and refuse one its Motio release could not start on, leaving the data untouched. If Motio does not start after a restore, the installer says how to go back.
 - For your own servers: the move to PostgreSQL 17 no longer stops on a slow server with “the service schemas differ … 45 … 91”. You can update from any release straight to the newest, without the ones in between.
-- An invitation no longer changes the invited person’s account — for example, it no longer switches a blocked account back on.
+- For your own servers: an invitation no longer changes the invited person’s account — for example, it no longer switches a blocked account back on.
+
+### Security
+- Improved security.
 
 ## [0.10.68] - 2026-11-06
 ### Added
@@ -203,30 +218,33 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [0.10.67] - 2026-11-04
 ### Fixed
-- “Sign out” works again when the session has gone stale, and invitations, notifications and the admin console renew an outdated sign-in on their own instead of failing.
+- “Sign out” works again when the sign-in has gone stale, and invitations and notifications renew an outdated sign-in on their own instead of failing.
+- For your own servers: the admin console renews an outdated sign-in on its own too.
 - For your own servers: “install.sh rollback” and “install.sh restore” to an earlier version no longer stop at the Keycloak settings; the install comes up completely.
 
 ## [0.10.66] - 2026-11-04
 ### Security
-- Updated the database and the server functions to close known vulnerabilities. All data stays in place, no need to sign in again.
+- Improved security. All data stays in place, no need to sign in again.
 
 ### Changed
-- For your own servers: the database moves to PostgreSQL 17. The first “install.sh update” moves the data by itself and checks it table by table; Motio is down about a minute longer than usual. Keep free space of about twice the database. The previous database stays untouched, and “install.sh rollback” goes back to it.
+- For your own servers: the database moves to PostgreSQL 17, which closes known vulnerabilities in it; those in the server functions are closed too. The first “install.sh update” moves the data by itself and checks it table by table; Motio is down about a minute longer than usual. Keep free space of about twice the database. The previous database stays untouched, and “install.sh rollback” goes back to it.
 
 ## [0.10.65] - 2026-11-04
 ### Security
-- Updated the live updates service to close known vulnerabilities. Teammates' changes still show up right away.
+- Improved security.
+- For your own servers: the live updates service (Realtime) is updated to close known vulnerabilities.
 
 ## [0.10.64] - 2026-11-04
 ### Security
-- Updated the storage for images and attachments to close known vulnerabilities. All files stay in place.
+- Improved security. All files stay in place.
 
 ### Changed
-- For your own servers: file storage is updated, and this update cannot be undone by switching versions. The installer backs up the whole install before the update as usual, and “install.sh rollback” brings it back together with the files.
+- For your own servers: file storage is updated to close known vulnerabilities. This update cannot be undone by switching versions. The installer backs up the whole install before the update as usual, and “install.sh rollback” brings it back together with the files.
 
 ## [0.10.63] - 2026-11-04
 ### Security
-- Updated the sign-in and session service to close known vulnerabilities. You stay signed in.
+- Improved security. You stay signed in.
+- For your own servers: the sign-in and session service (GoTrue) is updated to close known vulnerabilities.
 
 ## [0.10.62] - 2026-11-04
 ### Changed
@@ -234,10 +252,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [0.10.61] - 2026-11-04
 ### Security
-- Updated the sign-in system to close known vulnerabilities. Signing up and signing in work as before.
+- Improved security. Signing up and signing in work as before.
 
 ### Changed
-- For your own servers: Keycloak is updated to 26.8. The installer backs up the whole install before the update as usual, and the sign-up form still asks for the password right away.
+- For your own servers: Keycloak is updated to 26.8, which closes known vulnerabilities. The installer backs up the whole install before the update as usual, and the sign-up form still asks for the password right away.
 
 ## [0.10.60] - 2026-11-04
 ### Fixed
@@ -248,7 +266,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Security
 - For your own servers: Motio's containers are now checked for known vulnerabilities every week; the guide explains how they are updated.
-- Updated the sign-in and web server components to close known vulnerabilities.
+- Improved security.
+- For your own servers: the sign-in and web server components are updated to close known vulnerabilities.
 
 ### Changed
 - For your own servers: the admin console is now fully translated into Russian and German.

@@ -36,6 +36,10 @@ const SECTION_HEADER_PATTERN = /^###\s+/;
 const ITEM_PATTERN = /^\s*-\s+/;
 const HEADING_META_PATTERN = /^##\s+\[([^\]]+)\]\s*(?:-\s*(\S+))?/i;
 const IGNORED_SECTION_TITLES = new Set(['infrastructure', 'инфраструктура']);
+// Notes for people who run their own server. They stay in the changelog and in the
+// GitHub release, where the admin console reads them (features/admin/lib/updateInfo.ts);
+// the "latest changes" window is open to everyone and leaves them out.
+const SERVER_OWNER_ITEM_PATTERN = /^(?:for your own servers|для своих серверов):/i;
 const PLACEHOLDER_ITEMS = new Set(['no documented changes.', 'нет зафиксированных изменений.']);
 
 const parseSectionBody = (lines: string[], locale: Locale): ReleaseNotesSection[] => {
@@ -69,7 +73,9 @@ const parseSectionBody = (lines: string[], locale: Locale): ReleaseNotesSection[
   return sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => !PLACEHOLDER_ITEMS.has(item.trim().toLowerCase())),
+      items: section.items.filter((item) => (
+        !PLACEHOLDER_ITEMS.has(item.trim().toLowerCase()) && !SERVER_OWNER_ITEM_PATTERN.test(item)
+      )),
     }))
     .filter((section) => section.items.length > 0);
 };
@@ -103,7 +109,7 @@ const parseHeadingMeta = (line: string): { version: string; date: string } => {
 
 /**
  * Most recent releases, newest first, skipping entries that carry nothing worth
- * showing (empty sections, placeholder-only bodies, infrastructure-only notes).
+ * showing (empty sections, placeholder-only bodies, notes for server owners only).
  * An `Unreleased` section is included when it has content — that is what a user
  * sees right after a deploy, before the section is rotated on the server.
  */
