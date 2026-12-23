@@ -234,6 +234,30 @@ describe("Account deletion — purge & export helper RPCs (0075)", () => {
       });
     });
 
+    it("deletes the person's usage statistics and nobody else's (0197)", async () => {
+      await withFixture(async (client) => {
+        await client.query(
+          `insert into public.user_usage_days (user_id, day, device, os)
+           values ($1, current_date, 'desktop', 'macos'),
+                  ($1, current_date - 1, 'phone', 'ios'),
+                  ($2, current_date, 'desktop', 'windows')`,
+          [TEST_USER_IDS.alice, TEST_USER_IDS.bob],
+        );
+        await markPending(client, TEST_USER_IDS.alice, "now() - interval '1 day'");
+
+        await client.query(
+          `select public._finalize_profile_purge($1::uuid, null, '{}'::jsonb)`,
+          [TEST_USER_IDS.alice],
+        );
+
+        const { rows } = await client.query<{ user_id: string }>(
+          `select user_id from public.user_usage_days where user_id in ($1, $2)`,
+          [TEST_USER_IDS.alice, TEST_USER_IDS.bob],
+        );
+        expect(rows).toEqual([{ user_id: TEST_USER_IDS.bob }]);
+      });
+    });
+
     it("writes a `purged` event with provided email_hash and metadata", async () => {
       await withFixture(async (client) => {
         await markPending(client, TEST_USER_IDS.alice, "now() - interval '1 day'");
