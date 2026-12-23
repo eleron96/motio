@@ -4,6 +4,7 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 import path from "path";
 import { resolveSiteIdentity, siteIdentityPlugin } from "./vite/siteIdentity";
 import { readAppVersion, releaseArtifactsPlugin } from "./vite/releaseArtifacts";
+import { serverDescriptionPlugin } from "./vite/serverDescription";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -15,8 +16,9 @@ export default defineConfig(({ mode }) => {
   // the shipped JS. The nginx "map -> 404" rule stays as a belt-and-suspenders
   // backstop.
   const sentryEnabled = mode === "production" && Boolean(process.env.SENTRY_AUTH_TOKEN);
+  const env = loadEnv(mode, process.cwd(), "VITE_");
   // Site address (canonical/social tags, robots, sitemap) and opt-in analytics.
-  const siteIdentity = resolveSiteIdentity(loadEnv(mode, process.cwd(), "VITE_"));
+  const siteIdentity = resolveSiteIdentity(env);
 
   return {
     server: {
@@ -37,6 +39,7 @@ export default defineConfig(({ mode }) => {
       }),
       siteIdentityPlugin(siteIdentity),
       releaseArtifactsPlugin(__dirname),
+      serverDescriptionPlugin(__dirname, env.VITE_SUPABASE_ANON_KEY),
       sentryEnabled && sentryVitePlugin({
         org: process.env.SENTRY_ORG || "motio",
         project: process.env.SENTRY_PROJECT || "motio-frontend",

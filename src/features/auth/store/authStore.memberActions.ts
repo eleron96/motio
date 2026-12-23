@@ -7,12 +7,14 @@ import {
   listWorkspaceMemberActivity as listWorkspaceMemberActivityFromApi,
   recordWorkspaceMemberActivity,
 } from '@/infrastructure/workspace/memberActivityRepository';
+import { fetchIsWorkspaceMember } from '@/infrastructure/workspace/workspaceMembershipRepository';
 import { buildWorkspaceMemberActivityTargetLabel } from '@/shared/domain/workspaceMemberActivity';
 import type {
   AuthGetState,
   AuthSetState,
   AuthState,
   InviteDelivery,
+  WorkspaceAccess,
   WorkspaceMember,
   WorkspaceMemberProfileRow,
   WorkspaceRole,
@@ -37,8 +39,34 @@ type MemberActions = Pick<
   | 'updateMemberGroup'
   | 'removeMember'
   | 'leaveWorkspace'
+  | 'confirmWorkspaceAccess'
   | 'transferWorkspaceOwnership'
 >;
+
+// The workspace the person is leaving: being out of it is no news to them.
+let leavingWorkspaceId: string | null = null;
+
+// The access check in flight: one at a time per workspace.
+let accessCheck: { workspaceId: string; result: Promise<WorkspaceAccess> } | null = null;
+
+const resolveWorkspaceAccess = async (get: AuthGetState, workspaceId: string): Promise<WorkspaceAccess> => {
+  const userId = get().user?.id;
+  if (!userId) return { status: 'unknown' };
+
+  const membership = await fetchIsWorkspaceMember(workspaceId, userId);
+  if ('error' in membership) throw new Error(membership.error);
+  if (membership.data) return { status: 'member' };
+  // Meanwhile the person deleted this workspace, opened another one or signed out.
+  if (get().currentWorkspaceId !== workspaceId) return { status: 'removed', lostWorkspaceName: null };
+
+  const lostWorkspaceName = leavingWorkspaceId === workspaceId
+    ? null
+    : get().workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null;
+  await get().fetchWorkspaces();
+  // The list did not reload: stay here, the next check tries again.
+  if (get().workspaces.some((workspace) => workspace.id === workspaceId)) return { status: 'unknown' };
+  return { status: 'removed', lostWorkspaceName };
+};
 
 export const createMemberActions = (
   set: AuthSetState,
@@ -357,8 +385,10 @@ export const createMemberActions = (
     const targetWorkspaceId = workspaceId || get().currentWorkspaceId;
     if (!targetWorkspaceId) return { error: 'Workspace not selected.' };
 
+    leavingWorkspaceId = targetWorkspaceId;
     const { error } = await supabase.rpc('leave_workspace', { p_workspace_id: targetWorkspaceId });
     if (error) {
+      leavingWorkspaceId = null;
       if (error.message.includes('OWNER_MUST_TRANSFER_FIRST')) {
         return { error: error.message, reason: 'OWNER_MUST_TRANSFER_FIRST' };
       }
@@ -370,7 +400,29 @@ export const createMemberActions = (
 
     // The current workspace no longer includes us; fetchWorkspaces switches away.
     await get().fetchWorkspaces();
+    // Still here when the list did not reload: confirmWorkspaceAccess switches
+    // away later, and that is no news to the person either.
+    if (get().currentWorkspaceId !== targetWorkspaceId) leavingWorkspaceId = null;
     return {};
+  },
+  confirmWorkspaceAccess: (workspaceId) => {
+    if (accessCheck?.workspaceId === workspaceId) return accessCheck.result;
+    const result = resolveWorkspaceAccess(get, workspaceId)
+      .catch((error): WorkspaceAccess => {
+        console.error({
+          module: 'auth.store',
+          action: 'confirmWorkspaceAccess',
+          workspaceId,
+          result: 'error',
+          message: error instanceof Error ? error.message : String(error),
+        });
+        return { status: 'unknown' };
+      })
+      .finally(() => {
+        if (accessCheck?.result === result) accessCheck = null;
+      });
+    accessCheck = { workspaceId, result };
+    return result;
   },
   transferWorkspaceOwnership: async (workspaceId, newOwnerId) => {
     const targetWorkspaceId = workspaceId || get().currentWorkspaceId;

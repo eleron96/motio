@@ -115,6 +115,16 @@ export interface SentInviteSummary {
   createdAt: string | null;
 }
 
+export type WorkspaceAccess =
+  | { status: 'member' }
+  /** No definite answer: offline, an expired session, a failed request. */
+  | { status: 'unknown' }
+  /**
+   * Another workspace is open by now. The name is set when the person has to be
+   * told: null when they left or switched away themselves.
+   */
+  | { status: 'removed'; lostWorkspaceName: string | null };
+
 export interface AuthState {
   user: User | null;
   session: Session | null;
@@ -206,6 +216,11 @@ export interface AuthState {
   leaveWorkspace: (
     workspaceId: string,
   ) => Promise<{ error?: string; reason?: 'OWNER_MUST_TRANSFER_FIRST' | 'SOLE_ADMIN_MUST_PROMOTE_FIRST' }>;
+  /**
+   * Asked when all rows of the open workspace vanish at once: is it empty, or is
+   * the person no longer in it? In the second case opens another workspace.
+   */
+  confirmWorkspaceAccess: (workspaceId: string) => Promise<WorkspaceAccess>;
   transferWorkspaceOwnership: (workspaceId: string, newOwnerId: string) => Promise<{ error?: string }>;
   updateDisplayName: (displayName: string) => Promise<{ error?: string }>;
   updateLocale: (locale: Locale) => Promise<{ error?: string }>;

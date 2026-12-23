@@ -115,6 +115,14 @@
       reverse_proxy keycloak:8080
     }
 
+    # What this server says about itself, for the mobile apps; made by the web build.
+    # Must stay above /.well-known*: inside `route` the first match wins.
+    handle /.well-known/motio.json {
+      reverse_proxy web:80 {
+        import web_upstream
+      }
+    }
+
     handle /.well-known* {
       reverse_proxy keycloak:8080
     }

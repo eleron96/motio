@@ -111,7 +111,7 @@ documentation for the current spelling.
 | `list_people` | everyone on the timeline: name, account email and role, group, active or not |
 | `list_projects` | projects with code, status, customer; `archived` narrows the list |
 | `find_tasks` | tasks, filtered by date range, project, person or "changed since"; a page of 100 by default |
-| `get_task` | one task with its description and checklist |
+| `get_task` | one task with its description (HTML or plain text) and checklist |
 | `list_milestones` | milestones, optionally by date range or project |
 | `list_time_off` | absences that overlap a date range |
 

@@ -1,7 +1,7 @@
 const PARAGRAPH_BLOCK_TAGS = new Set(['DIV', 'P']);
 
-export const hasTaskCommentRichTags = (value: string) => (
-  /<\/?(b|strong|i|em|u|s|strike|ul|ol|li|blockquote|br|div|p|span|img)\b/i.test(value)
+const isParagraphBlock = (node: Node | null) => (
+  node instanceof HTMLElement && PARAGRAPH_BLOCK_TAGS.has(node.tagName)
 );
 
 export const normalizeTaskCommentPlainText = (text: string) => text.replace(/\u00a0/g, ' ');
@@ -44,16 +44,16 @@ export const normalizeTaskCommentEditorHtml = (html: string): string => {
   const root = document.createElement('div');
   root.innerHTML = html;
 
+  // Whitespace between paragraphs is markup; between two words, pictures or
+  // mentions it is the space or the line break the person typed.
   Array.from(root.childNodes).forEach((node) => {
-    if (isWhitespaceTextNode(node)) root.removeChild(node);
+    const besideParagraph = isParagraphBlock(node.previousSibling) || isParagraphBlock(node.nextSibling);
+    if (besideParagraph && isWhitespaceTextNode(node)) root.removeChild(node);
   });
   trimBoundaryNodes(root);
 
   const topLevelNodes = Array.from(root.childNodes);
-  const hasOnlyParagraphBlocks = topLevelNodes.length > 0 && topLevelNodes.every((node) => (
-    node.nodeType === Node.ELEMENT_NODE
-    && PARAGRAPH_BLOCK_TAGS.has((node as HTMLElement).tagName)
-  ));
+  const hasOnlyParagraphBlocks = topLevelNodes.length > 0 && topLevelNodes.every(isParagraphBlock);
 
   if (!hasOnlyParagraphBlocks) {
     return root.innerHTML;

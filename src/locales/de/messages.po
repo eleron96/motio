@@ -26,6 +26,14 @@ msgstr "…und {hiddenChanges} weitere."
 msgid "\"{0}\" disappears from the workspace. The people in it stay, just without a group."
 msgstr "„{0}“ wird aus dem Arbeitsbereich entfernt. Die Personen darin bleiben, nur ohne Gruppe."
 
+#: src/features/projects/components/ProjectsDialogs.tsx
+msgid "\"{deleteCustomerLabel}\" will be deleted with its contacts. Its projects will stay without a customer. This cannot be undone."
+msgstr "„{deleteCustomerLabel}“ wird mit allen Kontakten gelöscht. Die Projekte bleiben ohne Kunden bestehen. Das kann nicht rückgängig gemacht werden."
+
+#: src/features/projects/components/ProjectsDialogs.tsx
+msgid "\"{deleteProjectLabel}\" will be deleted with its milestones, notes and team list. Its tasks will stay without a project. This cannot be undone."
+msgstr "„{deleteProjectLabel}“ wird mit Meilensteinen, Notizen und Teamliste gelöscht. Die Aufgaben bleiben ohne Projekt bestehen. Das kann nicht rückgängig gemacht werden."
+
 #: src/features/members/components/TaskDetailsDialog.tsx
 #: src/features/members/components/TaskDetailsDialog.tsx
 #: src/features/projects/components/projectCard/ProjectTasksFiltersScreen.tsx
@@ -461,7 +469,7 @@ msgstr "Die Farbe einer Person erscheint in den Dashboard-Diagrammen, auf ihren 
 
 #: src/features/auth/components/AccountNotificationsSection.tsx
 msgid "A project I track gets a milestone, a note or a contact change, or a milestone moves"
-msgstr "In einem erfassten Projekt wird ein Meilenstein hinzugefügt oder verschoben, eine Notiz hinzugefügt oder ein Kontakt geändert"
+msgstr "In einem verfolgten Projekt wird ein Meilenstein hinzugefügt oder verschoben, eine Notiz hinzugefügt oder ein Kontakt geändert"
 
 #: src/features/workspace/components/WorkspaceTimelineDensitySetting.tsx
 msgid "A small photo next to the name; rows only as tall as their tasks."
@@ -903,6 +911,10 @@ msgstr "Alle Gruppen"
 #: src/features/projects/hooks/useProjectsLists.ts
 msgid "All projects"
 msgstr "Alle Projekte"
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "All projects, milestones, people and tasks from the template will be deleted, even if you changed them. Example projects take with them the milestones, notes and team lists you added, and example people their time off."
+msgstr "Alle Projekte, Meilensteine, Personen und Aufgaben aus der Vorlage werden gelöscht, auch wenn Sie sie geändert haben. Mit den Beispielprojekten verschwinden auch die Meilensteine, Notizen und Teamlisten, die Sie dort hinzugefügt haben, und mit den Beispielpersonen deren Abwesenheiten."
 
 #: src/features/projects/components/ProjectsSidebar.tsx
 msgid "All results"
@@ -1382,6 +1394,7 @@ msgstr "Anrufen"
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1613,10 +1626,6 @@ msgstr "Foto entfernen"
 #: src/features/workspace/components/WorkspaceMembersPanel.tsx
 msgid "Clear search"
 msgstr "Suche leeren"
-
-#: src/features/workspace/components/WorkspaceDisplaySettings.tsx
-msgid "Clearing…"
-msgstr "Wird geleert …"
 
 #: src/features/onboarding/lib/onboardingTour.ts
 msgid "Click a task to open it"
@@ -1939,9 +1948,21 @@ msgstr "Benachrichtigungen konnten nicht aktiviert werden. Bitte versuchen Sie e
 msgid "Couldn't load the history"
 msgstr "Verlauf konnte nicht geladen werden"
 
+#: src/features/planner/lib/imageUploadFailure.ts
+msgid "Couldn't open this image. The file may be damaged."
+msgstr "Dieses Bild konnte nicht geöffnet werden. Möglicherweise ist die Datei beschädigt."
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Couldn't remove the examples. Try again."
+msgstr "Die Beispiele konnten nicht entfernt werden. Versuchen Sie es erneut."
+
 #: src/features/planner/hooks/useTaskWriteFailureToasts.ts
 msgid "Couldn't save the task. Check your connection and try again."
 msgstr "Die Aufgabe konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
+msgid "Couldn't search all tasks: only the loaded ones were checked"
+msgstr "Suche in allen Aufgaben fehlgeschlagen: Nur die geladenen wurden geprüft"
 
 #: src/features/workspace/components/StarterTemplateChooser.tsx
 msgid "Couldn't set up the workspace. Try again."
@@ -2330,6 +2351,7 @@ msgstr "Standard"
 #: src/features/projects/components/ProjectsSidebar.tsx
 #: src/features/workspace/components/SettingsPanel.tsx
 #: src/features/workspace/components/WorkspaceClosuresSettings.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Delete"
 msgstr "Löschen"
 
@@ -2439,6 +2461,10 @@ msgstr "Aufgabe löschen?"
 #: src/features/projects/components/projectCard/CustomerBlock.tsx
 msgid "Delete the contact from this customer's list. This cannot be undone."
 msgstr "Den Kontakt aus der Liste dieses Kunden entfernen. Das kann nicht rückgängig gemacht werden."
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Delete the examples?"
+msgstr "Beispiele löschen?"
 
 #: src/features/workspace/components/WorkspaceClosuresSettings.tsx
 msgid "Delete these days off?"
@@ -3306,12 +3332,7 @@ msgstr "Kommentar konnte nicht aktualisiert werden"
 msgid "Failed to update subtask."
 msgstr "Unteraufgabe konnte nicht aktualisiert werden."
 
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
+#: src/features/planner/lib/imageUploadFailure.ts
 msgid "Failed to upload image"
 msgstr "Bild konnte nicht hochgeladen werden"
 
@@ -3322,11 +3343,6 @@ msgstr "Funktion"
 #: src/features/workspace/lib/starterTemplates/bimTemplate.ts
 msgid "Federated model for the design review"
 msgstr "Gesamtmodell für die Planungsprüfung"
-
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-msgid "File is too large"
-msgstr "Datei ist zu groß"
 
 #: src/features/admin/pages/AdminSystemPage.tsx
 msgid "File storage"
@@ -4388,10 +4404,7 @@ msgstr "Treffer im Zeitverlauf"
 msgid "Material delivery"
 msgstr "Materiallieferung"
 
-#: src/features/planner/components/CommentEditor.tsx
-#: src/features/planner/components/RichTextEditor.tsx
-#: src/features/planner/hooks/useDraftSubtaskImages.ts
-#: src/features/planner/hooks/useSubtaskImages.ts
+#: src/features/planner/lib/imageUploadFailure.ts
 msgid "Maximum image size is 5 MB."
 msgstr "Bilder dürfen höchstens 5 MB groß sein."
 
@@ -5376,7 +5389,7 @@ msgstr "antwortet nicht"
 
 #: src/features/projects/components/ProjectsMainPanel.tsx
 msgid "Not tracked"
-msgstr "Nicht erfasst"
+msgstr "Nicht verfolgt"
 
 #: src/features/dashboard/components/WidgetEditorDialog.tsx
 msgid "Not used while own colours are on."
@@ -6346,7 +6359,7 @@ msgstr "{target} aus dem Arbeitsbereich entfernt"
 msgid "Removed a group mapping"
 msgstr "Gruppenzuordnung entfernt"
 
-#: src/features/onboarding/components/SampleDataBanner.tsx
+#: src/shared/components/RemoveExamplesDialog.tsx
 msgid "Removing…"
 msgstr "Wird entfernt …"
 
@@ -6501,6 +6514,7 @@ msgstr "Wird wiederhergestellt …"
 
 #: src/features/dashboard/components/WorkloadHeatmapBoard.tsx
 #: src/features/dashboard/components/WorkloadHeatmapMobile.tsx
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -6832,6 +6846,10 @@ msgstr "Aufgaben suchen …"
 #: src/features/planner/components/FilterPanel.tsx
 msgid "Search types..."
 msgstr "Typen suchen …"
+
+#: src/features/planner/components/timeline/TimelineSearchStrip.tsx
+msgid "Searching…"
+msgstr "Suche läuft …"
 
 #: src/features/onboarding/components/MobileOnboardingCards.tsx
 msgid "Sections"
@@ -7435,7 +7453,7 @@ msgstr "Status, Aufgabentypen und Labels können Sie später in den Einstellunge
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 #: src/features/projects/components/ProjectsMobileList.tsx
 msgid "Stop tracking"
-msgstr "Nicht mehr erfassen"
+msgstr "Nicht mehr verfolgen"
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "Storage"
@@ -7894,6 +7912,10 @@ msgstr "Diese und folgende"
 msgid "This announcement will go to {0} opted-in users."
 msgstr "Diese Ankündigung geht an {0} Nutzer mit Einwilligung."
 
+#: src/features/planner/lib/imageUploadFailure.ts
+msgid "This browser can't open HEIC photos. Save the photo as JPEG and add it again."
+msgstr "Dieser Browser kann HEIC-Fotos nicht öffnen. Speichern Sie das Foto als JPEG und fügen Sie es erneut hinzu."
+
 #: src/features/auth/hooks/useAccountSettings.ts
 msgid "This browser can't show notifications here."
 msgstr "Dieser Browser kann hier keine Benachrichtigungen anzeigen."
@@ -8047,16 +8069,8 @@ msgid "This will remove \"{0}\". Widgets and layouts will be lost."
 msgstr "Damit wird „{0}“ entfernt. Widgets und Layouts gehen verloren."
 
 #: src/features/projects/components/ProjectsDialogs.tsx
-msgid "This will remove \"{deleteCustomerLabel}\". Projects will remain, but the customer will be cleared from them."
-msgstr "Damit wird „{deleteCustomerLabel}“ entfernt. Die Projekte bleiben bestehen, aber der Kunde wird bei ihnen entfernt."
-
-#: src/features/projects/components/ProjectsDialogs.tsx
 msgid "This will remove \"{deleteMilestoneLabel}\" from the project timeline."
 msgstr "Damit wird „{deleteMilestoneLabel}“ aus der Zeitachse des Projekts entfernt."
-
-#: src/features/projects/components/ProjectsDialogs.tsx
-msgid "This will remove \"{deleteProjectLabel}\". Tasks will remain, but the project will be cleared from them."
-msgstr "Damit wird „{deleteProjectLabel}“ entfernt. Die Aufgaben bleiben bestehen, aber das Projekt wird bei ihnen entfernt."
 
 #: src/features/admin/pages/AdminUsersPage.tsx
 msgid "This will schedule immediate purge for user {forcePurgeTrimmed}. The user must be in PENDING_DELETION. This action cannot be undone."
@@ -8202,23 +8216,23 @@ msgstr "Gesamt: {count}"
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
 msgid "Track"
-msgstr "Erfassen"
+msgstr "Verfolgen"
 
 #: src/features/projects/components/ProjectsMobileList.tsx
 msgid "Track project"
-msgstr "Projekt erfassen"
+msgstr "Projekt verfolgen"
 
 #: src/features/projects/components/ProjectsMobileList.tsx
 msgid "Tracked"
-msgstr "Erfasst"
+msgstr "Verfolgt"
 
 #: src/features/projects/components/ProjectsMainPanel.tsx
 msgid "Tracked project"
-msgstr "Erfasstes Projekt"
+msgstr "Verfolgtes Projekt"
 
 #: src/features/projects/components/ProjectsMainPanel.tsx
 msgid "Tracking"
-msgstr "Erfassung"
+msgstr "Verfolgen"
 
 #: src/features/admin/pages/AdminBroadcastPage.tsx
 msgid "Transactional — to all active users, no opt-out. Use only for account, maintenance or legal notices."
@@ -9008,6 +9022,10 @@ msgstr "gestern"
 msgid "You"
 msgstr "Sie"
 
+#: src/features/planner/lib/emptyWorkspace.ts
+msgid "You are no longer in the workspace \"{lostWorkspaceName}\""
+msgstr "Sie gehören nicht mehr zum Arbeitsbereich „{lostWorkspaceName}“"
+
 #: src/features/workspace/hooks/useLeaveWorkspace.ts
 #: src/features/workspace/hooks/useWorkspaceAccess.ts
 msgid "You are the only admin. Promote another member to admin before leaving."
@@ -9124,6 +9142,10 @@ msgstr "Ihr Datenexport ist fertig."
 #: src/features/workspace/components/CreateWorkspaceDialog.tsx
 msgid "Your own set of statuses, types and tags"
 msgstr "Eigene Auswahl an Status, Typen und Labels"
+
+#: src/shared/components/RemoveExamplesDialog.tsx
+msgid "Your own tasks will stay, but without a project or assignee from the examples. This cannot be undone."
+msgstr "Ihre eigenen Aufgaben bleiben bestehen, verlieren aber Projekt oder Zuständige aus den Beispielen. Das kann nicht rückgängig gemacht werden."
 
 #: src/features/admin/components/AdminLayout.tsx
 msgid "Your session has ended"

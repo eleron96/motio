@@ -34,7 +34,8 @@ week**, **Next calendar week** (Monday to Sunday), **This calendar month** and *
 calendar month**; a milestones list then shows the milestones of that week or month.
 
 Milestones take the colour of their project: a coloured plate in the list, like a task on
-the timeline, and a dot in the calendar.
+the timeline, and a dot in the calendar. When the list does not fit, **+N more milestones**
+under it opens the rest.
 
 Each widget can be narrowed with **Advanced filters**, groups of rules combined with AND or
 OR. Numbers and charts filter by person, their group, project and status; milestones by

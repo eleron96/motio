@@ -6,6 +6,10 @@ export const compareProjectNames = (
   direction: 'asc' | 'desc' = 'asc',
 ) => compareNames(left.name, right.name, direction);
 
+/**
+ * Tracked projects first, then by name. Projects with the same name go by id:
+ * the database returns rows in no particular order.
+ */
 export const sortProjectsByTracking = <T extends { id: string; name: string }>(
   projects: T[],
   trackedProjectIds: string[],
@@ -16,6 +20,6 @@ export const sortProjectsByTracking = <T extends { id: string; name: string }>(
     const leftTracked = trackedSet.has(left.id);
     const rightTracked = trackedSet.has(right.id);
     if (leftTracked !== rightTracked) return leftTracked ? -1 : 1;
-    return compareProjectNames(left, right, direction);
+    return compareProjectNames(left, right, direction) || (left.id < right.id ? -1 : 1);
   });
 };

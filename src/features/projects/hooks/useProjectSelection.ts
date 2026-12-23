@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { sortProjectsByTracking } from '@/shared/lib/projectSorting';
-import { hasRichTags, sanitizeTaskDescription } from '@/shared/domain/taskDescription';
+import { readPlainText } from '@/shared/domain/storedText';
+import { sanitizeTaskDescription } from '@/shared/domain/taskDescription';
+import { lineBreaksToTags } from '@/shared/lib/lineBreaksToTags';
 import type { Customer, Milestone, Project, Tag, Task } from '@/features/planner/types/planner';
 
 interface UseProjectSelectionInput {
@@ -75,8 +77,7 @@ export function useProjectSelection({
 
   const selectedTaskDescription = useMemo(() => {
     if (!selectedTask?.description) return '';
-    if (!hasRichTags(selectedTask.description)) return selectedTask.description;
-    return sanitizeTaskDescription(selectedTask.description);
+    return readPlainText(selectedTask.description) ?? sanitizeTaskDescription(lineBreaksToTags(selectedTask.description));
   }, [selectedTask?.description]);
 
   const selectedCustomer = useMemo(

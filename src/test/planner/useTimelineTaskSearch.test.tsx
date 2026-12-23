@@ -269,6 +269,60 @@ describe('useTimelineTaskSearchRunner', () => {
     expect(useTaskSearchStore.getState().hits).toEqual([]);
   });
 
+  it.each([
+    ['answers with an error', () => Promise.resolve({ tasks: [], error: 'Unavailable' })],
+    ['cannot be reached', () => Promise.reject(new Error('Failed to fetch'))],
+  ])('remembers that the server %s even when a loaded task matched', async (_case, answer) => {
+    mocks.searchTasks.mockImplementation(answer);
+    usePlannerStore.setState({ tasks: [task('local', { title: 'Review the offer' })] });
+    renderHook(() => useTimelineTaskSearchRunner());
+    search('review');
+    expect(useTaskSearchStore.getState().serverFailed).toBe(false);
+    await elapseDebounce();
+
+    expect(useTaskSearchStore.getState().hits.map((hit) => hit.id)).toEqual(['local']);
+    expect(useTaskSearchStore.getState().serverFailed).toBe(true);
+    expect(useTaskSearchStore.getState().searching).toBe(false);
+  });
+
+  it('asks the server again on retry and forgets the failure only once it answers', async () => {
+    mocks.searchTasks
+      .mockResolvedValueOnce({ tasks: [], error: 'Unavailable' })
+      .mockResolvedValueOnce({ tasks: [], error: 'Unavailable' })
+      .mockResolvedValueOnce({ tasks: [task('server', { matchedSubtaskTitle: 'Review the drawing' })] });
+    renderHook(() => useTimelineTaskSearchRunner());
+    search('review');
+    await elapseDebounce();
+
+    act(() => { useTaskSearchStore.getState().retrySearch(); });
+    expect(useTaskSearchStore.getState()).toMatchObject({ searching: true, serverFailed: true });
+    await elapseDebounce();
+    expect(useTaskSearchStore.getState()).toMatchObject({ searching: false, serverFailed: true });
+
+    act(() => { useTaskSearchStore.getState().retrySearch(); });
+    await elapseDebounce();
+    expect(mocks.searchTasks.mock.calls).toEqual([
+      ['workspace-a', 'review'], ['workspace-a', 'review'], ['workspace-a', 'review'],
+    ]);
+    expect(useTaskSearchStore.getState().serverFailed).toBe(false);
+    expect(useTaskSearchStore.getState().hits.map((hit) => hit.id)).toEqual(['server']);
+  });
+
+  it.each([
+    ['a new query', () => useTaskSearchStore.getState().setQuery('approve')],
+    ['closing the search', () => useTaskSearchStore.getState().closeSearch()],
+    ['another workspace', () => useAuthStore.setState({ currentWorkspaceId: 'workspace-b' })],
+  ])('drops the failure on %s', async (_case, leave) => {
+    mocks.searchTasks.mockResolvedValueOnce({ tasks: [], error: 'Unavailable' });
+    renderHook(() => useTimelineTaskSearchRunner());
+    search('review');
+    await elapseDebounce();
+    expect(useTaskSearchStore.getState().serverFailed).toBe(true);
+
+    act(() => { leave(); });
+    expect(useTaskSearchStore.getState().serverFailed).toBe(false);
+  });
+
   it('keeps every matching repeat bar in the match set while listing only the nearest occurrence', async () => {
     const near = task('near', { repeatId: 'series', matchedSubtaskTitle: 'Review current offer' });
     const far = task('far', {

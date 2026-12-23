@@ -325,7 +325,7 @@ export const ProjectsDialogs = ({
           <AlertDialogHeader>
             <AlertDialogTitle>{t`Delete project?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t`This will remove "${deleteProjectLabel}". Tasks will remain, but the project will be cleared from them.`}
+              {t`"${deleteProjectLabel}" will be deleted with its milestones, notes and team list. Its tasks will stay without a project. This cannot be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -371,7 +371,7 @@ export const ProjectsDialogs = ({
           <AlertDialogHeader>
             <AlertDialogTitle>{t`Delete customer?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t`This will remove "${deleteCustomerLabel}". Projects will remain, but the customer will be cleared from them.`}
+              {t`"${deleteCustomerLabel}" will be deleted with its contacts. Its projects will stay without a customer. This cannot be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -4,6 +4,7 @@ import {
 } from '@/features/planner/lib/taskLanes';
 import { isCancelledStatus } from '@/features/planner/lib/taskBarColors';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
+import { sortProjectsByTracking } from '@/shared/lib/projectSorting';
 import { DEFAULT_NEUTRAL_COLOR } from '@/shared/lib/colors';
 import { ROW_BOTTOM_SPACE, ROW_TOP_PADDING } from '@/features/planner/lib/dateUtils';
 
@@ -153,11 +154,14 @@ export const selectTimelineGroupItems = ({
   groupMode,
   visibleAssignees,
   projects,
+  trackedProjectIds = [],
   myAssigneeId,
 }: {
   groupMode: GroupMode;
   visibleAssignees: Assignee[];
   projects: Project[];
+  /** Projects the person tracks: their rows go first, as in every project list. */
+  trackedProjectIds?: string[];
   myAssigneeId: string | null;
 }): TimelineGroupItem[] => {
   if (groupMode === 'assignee') {
@@ -172,7 +176,8 @@ export const selectTimelineGroupItems = ({
   // Архивный проект уезжает в архив на странице «Проекты» и на доске проектов
   // строки не занимает. Задачи при этом никуда не деваются — они по-прежнему
   // видны в группировке по участникам.
-  return projects.filter((project) => !project.archived).map((project) => ({
+  const active = projects.filter((project) => !project.archived);
+  return sortProjectsByTracking(active, trackedProjectIds).map((project) => ({
     id: project.id,
     name: formatProjectLabel(project.name, project.code),
     color: project.color,

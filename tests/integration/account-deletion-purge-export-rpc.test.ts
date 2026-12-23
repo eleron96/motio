@@ -258,6 +258,38 @@ describe("Account deletion — purge & export helper RPCs (0075)", () => {
       });
     });
 
+    it("forgets where to send the person's notifications, and nobody else's (0202)", async () => {
+      await withFixture(async (client) => {
+        await client.query(
+          `insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
+           select id, 'https://fcm.googleapis.com/fcm/send/' || id || n, 'key', 'auth'
+             from unnest($1::uuid[]) id, generate_series(1, 2) n`,
+          [[TEST_USER_IDS.alice, TEST_USER_IDS.bob]],
+        );
+        await client.query(
+          `insert into public.ios_push_devices
+             (installation_id, user_id, environment, token, language, kinds, registered_at, refreshed_at)
+           select gen_random_uuid(), id, 'production', md5(id::text), 'en', '{task_assigned}', now(), now()
+             from unnest($1::uuid[]) id`,
+          [[TEST_USER_IDS.alice, TEST_USER_IDS.bob]],
+        );
+        await markPending(client, TEST_USER_IDS.alice, "now() - interval '1 day'");
+
+        await client.query(
+          `select public._finalize_profile_purge($1::uuid, null, '{}'::jsonb)`,
+          [TEST_USER_IDS.alice],
+        );
+
+        const { rows } = await client.query<{ browsers: string[]; phones: string[] }>(
+          `select (select array_agg(user_id::text) from public.push_subscriptions) as browsers,
+                  (select array_agg(user_id::text) from public.ios_push_devices) as phones`,
+        );
+        expect(rows).toEqual([{
+          browsers: [TEST_USER_IDS.bob, TEST_USER_IDS.bob], phones: [TEST_USER_IDS.bob],
+        }]);
+      });
+    });
+
     it("writes a `purged` event with provided email_hash and metadata", async () => {
       await withFixture(async (client) => {
         await markPending(client, TEST_USER_IDS.alice, "now() - interval '1 day'");

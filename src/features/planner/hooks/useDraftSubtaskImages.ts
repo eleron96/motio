@@ -6,6 +6,7 @@ import {
   isTaskMediaStorageAvailable,
   uploadTaskMediaFile,
 } from '@/infrastructure/tasks/taskMediaRepository';
+import { showImageUploadFailure } from '@/features/planner/lib/imageUploadFailure';
 import {
   appendSubtaskImages,
   MAX_SUBTASK_IMAGES,
@@ -84,9 +85,6 @@ export const useDraftSubtaskImages = ({
       imagesRef.current[draftId]?.length ?? 0,
       uploadingRef.current[draftId] ?? 0,
     );
-    if (selection.rejected.some((item) => item.reason === 'too-large')) {
-      toast(t`Failed to upload image`, { description: t`Maximum image size is 5 MB.` });
-    }
     if (selection.overLimit > 0) {
       toast(t`A subtask can have up to ${MAX_SUBTASK_IMAGES} images.`);
     }
@@ -98,8 +96,7 @@ export const useDraftSubtaskImages = ({
       try {
         return await uploadTaskMediaFile(workspaceId, file);
       } catch (error) {
-        const message = error instanceof Error ? error.message : '';
-        toast(t`Failed to upload image`, message ? { description: message } : undefined);
+        showImageUploadFailure(error);
         return null;
       } finally {
         if (sessionRef.current === session) bumpUploading(draftId, -1);

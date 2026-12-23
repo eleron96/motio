@@ -214,6 +214,8 @@ export interface PlannerStore extends PlannerState {
    * and the same action in workspace settings.
    */
   hasSampleData: boolean;
+  /** The workspace `hasSampleData` is known for; null while there is no answer. */
+  sampleDataWorkspaceId: string | null;
   refreshSampleDataFlag: (workspaceId: string) => Promise<void>;
   clearSampleData: (workspaceId: string) => Promise<MutationResult>;
   /** Fills a new workspace from a starter template, in the interface language. */

@@ -148,6 +148,34 @@ describe('boardColumns', () => {
     expect(columns[0].tasks.map((task) => task.id)).toEqual(['a']);
   });
 
+  it('treats «ё» and «е» alike in the title search, like the timeline does', () => {
+    const search = (query: string) => buildBoardColumns({
+      statuses,
+      tasks: [
+        makeTask({ id: 'yo', title: 'Отчёт за квартал' }),
+        makeTask({ id: 'ye', title: 'Отчет подрядчика' }),
+        makeTask({ id: 'other', title: 'Договор' }),
+      ],
+      scope,
+      today: TODAY,
+      quick: { search: query },
+    })[0].tasks.map((task) => task.id).sort();
+
+    expect(search('отчет')).toEqual(['ye', 'yo']);
+    expect(search('ОТЧЁТ')).toEqual(['ye', 'yo']);
+  });
+
+  it('searches the board from the first letter: the two-letter minimum is the timeline\'s', () => {
+    const columns = buildBoardColumns({
+      statuses,
+      tasks: [makeTask({ id: 'yo', title: 'Ёлка во двор' }), makeTask({ id: 'other', title: 'Фасад' })],
+      scope,
+      today: TODAY,
+      quick: { search: 'е' },
+    });
+    expect(columns[0].tasks.map((task) => task.id)).toEqual(['yo']);
+  });
+
   it('keeps only overdue open cards when "overdue" is on', () => {
     const columns = buildBoardColumns({
       statuses,

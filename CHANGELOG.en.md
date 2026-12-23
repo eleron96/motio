@@ -7,6 +7,25 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.101] - 2026-12-23
+### Changed
+- Large photos can now be added to tasks, comments and notes: before sending, Motio makes the picture smaller and removes the place and the phone model from it.
+- Signing out on the website ends your sign-in on all your devices. Notifications on your iPhone now stop too, until you sign in to the app again.
+- On the timeline, the projects you track now come first in the Projects view.
+- Before you delete a project or a customer, Motio says what will disappear and what will stay. Examples can be removed as long as at least one is left.
+- For your own servers: there is a new address, /.well-known/motio.json, which tells the mobile apps about your server. If your own proxy with its own routes stands in front of Motio, add this address before the general /.well-known*: docs/self-hosting/reverse-proxy.md.
+
+### Fixed
+- Text in angle brackets, line breaks and spaces between mentions no longer disappear from comments, descriptions and notes.
+- A photo lands where you are typing, and text typed while it uploads is no longer lost. A picture no longer disappears while it is still used somewhere else.
+- Search on the timeline finds tasks that used to get lost behind a long repeating series. If the search fails, Motio says so and offers to retry.
+- If you are removed from a workspace, Motio tells you and opens another one instead of showing an empty screen.
+- Mention notifications no longer show codes such as “&amp;” instead of characters.
+
+### Security
+- Improved security.
+- For your own servers: the gateway log no longer keeps the query string, which can hold keys and one-time codes. If a program of yours reads this log, check the new format: docs/troubleshooting.md.
+
 ## [0.10.100] - 2026-12-23
 ### Fixed
 - The task card in Team and Projects now shows the priority in the interface language.

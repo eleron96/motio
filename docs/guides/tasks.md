@@ -40,10 +40,16 @@ The **⋯** menu in the card's header has **Duplicate task** and **Delete task**
 
 The description is rich text: bold, italic, underline, strike-through, bulleted and
 numbered lists, quotes, and pictures. Paste a screenshot, drag an image file in, or use
-the image button (up to 5 MB per image). Text pasted from
+the image button. Text pasted from
 other apps loses their fonts and colours, so it reads like the rest of Motio.
 
 Click a picture to open it full screen and zoom in.
+
+Here, in subtasks, comments and project notes, Motio makes a photo (JPEG or HEIC) smaller
+before it is uploaded, so you can add one straight from the camera. The place and the
+phone it was taken with are not sent. Screenshots (PNG) and animations go up as they are.
+A picture can be up to 5 MB; for a photo that is its size after it was made smaller. If
+your browser can't open a HEIC photo, Motio says so: save it as JPEG and add it again.
 
 If someone else changed the description while you were writing yours, Motio does not
 overwrite either version: it keeps your text and asks which one to keep —

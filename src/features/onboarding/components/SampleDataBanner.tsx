@@ -3,6 +3,7 @@ import { t } from '@lingui/macro';
 import { Sparkles } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { usePlannerStore } from '@/features/planner/store/plannerStore';
+import { RemoveExamplesDialog } from '@/shared/components/RemoveExamplesDialog';
 
 /**
  * Пока пространство засеяно примерами, о них сказано на каждом экране.
@@ -16,8 +17,7 @@ export const SampleDataBanner: React.FC = () => {
   const currentWorkspaceRole = useAuthStore((state) => state.currentWorkspaceRole);
   const hasSampleData = usePlannerStore((state) => state.hasSampleData);
   const refreshSampleDataFlag = usePlannerStore((state) => state.refreshSampleDataFlag);
-  const clearSampleData = usePlannerStore((state) => state.clearSampleData);
-  const [clearing, setClearing] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
 
   // Флаг нужен на любой странице пространства, а не только на таймлайне:
   // приглашённый участник может открыть сразу «Проекты» или «Команду».
@@ -26,18 +26,12 @@ export const SampleDataBanner: React.FC = () => {
     void refreshSampleDataFlag(currentWorkspaceId);
   }, [currentWorkspaceId, refreshSampleDataFlag]);
 
+  // Вопрос задан об одном пространстве: в другом его согласие удалило бы чужое.
+  useEffect(() => setRemoveOpen(false), [currentWorkspaceId]);
+
   if (!hasSampleData) return null;
 
   const isAdmin = currentWorkspaceRole === 'admin';
-
-  const handleClear = async () => {
-    if (!currentWorkspaceId || clearing) return;
-    setClearing(true);
-    // clearSampleData сам перечитывает окно после удаления, так что
-    // перезагружать страницу, как это делает диалог в конце тура, незачем.
-    await clearSampleData(currentWorkspaceId);
-    setClearing(false);
-  };
 
   return (
     <div role="status" className="shrink-0 border-b border-border bg-primary/10">
@@ -49,14 +43,16 @@ export const SampleDataBanner: React.FC = () => {
         {isAdmin && (
           <button
             type="button"
-            onClick={handleClear}
-            disabled={clearing}
-            className="shrink-0 text-sm font-medium underline underline-offset-2 hover:opacity-80 disabled:opacity-60"
+            onClick={() => setRemoveOpen(true)}
+            className="shrink-0 text-sm font-medium underline underline-offset-2 hover:opacity-80"
           >
-            {clearing ? t`Removing…` : t`Remove examples`}
+            {t`Remove examples`}
           </button>
         )}
       </div>
+      {/* Перезагружать страницу после удаления незачем: clearSampleData сам
+          перечитывает данные, и полоса исчезает вместе с примерами. */}
+      <RemoveExamplesDialog open={removeOpen} onOpenChange={setRemoveOpen} />
     </div>
   );
 };

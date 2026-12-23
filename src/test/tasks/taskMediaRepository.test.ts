@@ -12,16 +12,22 @@ vi.mock('@/shared/lib/supabaseClient', () => ({
   },
 }));
 
+const prepare = vi.hoisted(() => ({ prepareTaskImage: vi.fn() }));
+
+vi.mock('@/shared/lib/prepareTaskImage', () => prepare);
+
 import {
   deleteTaskMedia,
   deleteTaskMediaBatch,
   uploadTaskMedia,
 } from '@/infrastructure/tasks/taskMediaRepository';
+import { TaskImageError } from '@/shared/domain/taskImagePreparation';
 
 describe('taskMediaRepository', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co/');
+    prepare.prepareTaskImage.mockImplementation(async (file: File) => file);
   });
 
   afterEach(() => {
@@ -63,6 +69,38 @@ describe('taskMediaRepository', () => {
       }),
     );
     expect(url).toBe('https://example.supabase.co/functions/v1/task-media/media-1?token=download-token');
+  });
+
+  it('uploads the prepared picture, not the photo as it was taken', async () => {
+    authMocks.getSession.mockResolvedValue({ data: { session: { access_token: 'session-token' } } });
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ id: 'media-3', token: 'download-token' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const photo = new File(['original'], 'IMG_0001.HEIC', { type: '' });
+    const prepared = new File(['redrawn'], 'IMG_0001.jpg', { type: 'image/jpeg' });
+    prepare.prepareTaskImage.mockResolvedValueOnce(prepared);
+
+    await uploadTaskMedia('ws-1', photo);
+
+    expect(prepare.prepareTaskImage).toHaveBeenCalledWith(photo);
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(request.body).toBe(prepared);
+    expect(request.headers).toMatchObject({ 'Content-Type': 'image/jpeg', 'X-File-Name': 'utf8:IMG_0001.jpg' });
+  });
+
+  it('uploads nothing when the picture cannot be prepared', async () => {
+    authMocks.getSession.mockResolvedValue({ data: { session: { access_token: 'session-token' } } });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    prepare.prepareTaskImage.mockRejectedValueOnce(new TaskImageError('heic'));
+
+    await expect(uploadTaskMedia('ws-1', new File(['x'], 'IMG_0001.HEIC', { type: 'image/heic' })))
+      .rejects.toMatchObject({ reason: 'heic' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('encodes non-ascii file names before sending them as headers', async () => {

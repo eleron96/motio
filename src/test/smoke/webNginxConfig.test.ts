@@ -47,4 +47,13 @@ describe('web nginx config', () => {
     const index = conf.slice(position('location = /index.html'));
     expect(index.slice(0, 200)).toContain('no-cache, no-store, must-revalidate');
   });
+
+  it('serves the server description fresh, and a missing neighbour as 404, not as the app page', () => {
+    // ^~: the regex blocks below must not take a path under /.well-known/ over.
+    const start = position('location ^~ /.well-known/ {');
+    const block = conf.slice(start, conf.indexOf('\n  }', start));
+    expect(block).toContain('default_type application/json;');
+    expect(block).toContain('add_header Cache-Control "no-cache" always;');
+    expect(block).toContain('try_files $uri =404;');
+  });
 });

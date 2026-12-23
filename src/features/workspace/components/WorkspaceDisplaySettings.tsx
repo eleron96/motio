@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePlannerStore } from '@/features/planner/store/plannerStore';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { useDashboardStore } from '@/features/dashboard/store/dashboardStore';
@@ -12,6 +12,7 @@ import { MobileStepper } from '@/shared/ui/mobile-stepper';
 import { Block, SettingRow } from '@/features/workspace/components/settingsBlocks';
 import { WorkspaceHeatmapShares } from '@/features/workspace/components/WorkspaceHeatmapShares';
 import { WorkspaceTimelineDensitySetting } from '@/features/workspace/components/WorkspaceTimelineDensitySetting';
+import { RemoveExamplesDialog } from '@/shared/components/RemoveExamplesDialog';
 import { useInstanceSetting } from '@/shared/store/instanceSettingsStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -65,24 +66,9 @@ export const WorkspaceDisplaySettings: React.FC<WorkspaceDisplaySettingsProps> =
   }, [heatmapCapacityInput]);
 
   const hasSampleData = usePlannerStore((state) => state.hasSampleData);
-  const clearSampleData = usePlannerStore((state) => state.clearSampleData);
-  const [clearingSamples, setClearingSamples] = useState(false);
-
-  // Тот же выбор, что предлагается в конце тура, — на случай если тур закрыли
-  // или человек пришёл с телефона, где тур не запускается.
-  const handleClearSampleData = async () => {
-    if (!currentWorkspaceId) return;
-    setClearingSamples(true);
-    const result = await clearSampleData(currentWorkspaceId);
-    setClearingSamples(false);
-    if (result.error) return;
-
-    // Перезагружаем страницу, чтобы от примеров не осталось следов ни на одном
-    // из открытых экранов — человек ведь просил «начать с чистого листа».
-    if (typeof window !== 'undefined') {
-      window.location.reload();
-    }
-  };
+  const [removeExamplesOpen, setRemoveExamplesOpen] = useState(false);
+  // The question is about one workspace: it does not move on to the next one.
+  useEffect(() => setRemoveExamplesOpen(false), [currentWorkspaceId]);
 
   const showUnassigned = !filters.hideUnassigned;
 
@@ -128,12 +114,19 @@ export const WorkspaceDisplaySettings: React.FC<WorkspaceDisplaySettingsProps> =
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleClearSampleData}
-              disabled={clearingSamples || !isAdmin}
+              onClick={() => setRemoveExamplesOpen(true)}
+              disabled={!isAdmin}
             >
-              {clearingSamples ? t`Clearing…` : t`Remove examples`}
+              {t`Remove examples`}
             </Button>
           </SettingRow>
+          {/* Перезагружаем страницу, чтобы от примеров не осталось следов ни на
+              одном из открытых экранов. */}
+          <RemoveExamplesDialog
+            open={removeExamplesOpen}
+            onOpenChange={setRemoveExamplesOpen}
+            onRemoved={() => window.location.reload()}
+          />
         </Block>
       )}
       {densityOn && currentWorkspaceId && (

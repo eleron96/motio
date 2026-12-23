@@ -52,8 +52,8 @@ Logout  : /oauth2/sign_out → oauth2-proxy backend logout → Keycloak end-sess
 ```
 
 In production Caddy serves the public paths (`/`, `/app*`, `/demo*`, `/invite*`,
-`/privacy*`, `/terms*`, `/support*`, static assets) straight from `web`, and oauth2-proxy stays the
-catch-all for everything else. The plain `Browser → oauth2-proxy → Keycloak →
+`/privacy*`, `/terms*`, `/support*`, static assets, `/.well-known/motio.json`) straight from `web`,
+and oauth2-proxy stays the catch-all for everything else. The plain `Browser → oauth2-proxy → Keycloak →
 Supabase` chain describes the **dev stack**, where port 5173 belongs to the proxy.
 
 > **Important.** Keycloak is the identity store: accounts, credentials and
@@ -218,7 +218,7 @@ request to Keycloak.
 | `POST /functions/v1/task-media` | upload an image; validates membership + quotas; writes to the private bucket `task-media` and metadata to `public.task_media` |
 | `GET /functions/v1/task-media/:id?token=…` | validates the token, redirects to a short-lived signed Storage URL; falls back to legacy `bytea` |
 | `POST /functions/v1/task-media/:id/revoke` | revokes the access token (owner or workspace admin) |
-| `DELETE /functions/v1/task-media/:id` | deletes the blob from Storage + the row from `public.task_media` (owner or workspace admin) |
+| `DELETE /functions/v1/task-media/:id` | deletes the blob from Storage + the row from `public.task_media` (owner or workspace admin); a picture still shown somewhere stays, and the answer is `200 { "success": true, "kept": true }` |
 
 **Storage:**
 
@@ -227,18 +227,34 @@ request to Keycloak.
   client builds the URL, so a changed self-host domain doesn't break them;
 - metadata (`workspace_id`, `owner_id`, `byte_size`, `storage_path`, access token
   hash) lives in `public.task_media`;
-- binary data lives in the private bucket `task-media`.
+- binary data lives in the private bucket `task-media`;
+- the web app prepares a picture before it uploads it (`src/shared/lib/prepareTaskImage.ts`,
+  rules in `src/shared/domain/taskImagePreparation.ts`): JPEG and HEIC/HEIF, and WebP and
+  AVIF whose header rules out animation and transparency, are redrawn upright as a JPEG
+  with the long side at most 2048 px. From 2.5 to 1 the short side is held to 2048 px
+  instead, within 16.7 million pixels in total. Location and other metadata are gone after
+  that. Everything else goes up as it is. The 5 MB cap is checked on the result.
 
 **Garbage collection:**
 
+- the server has the last word (`_shared/taskMediaReferences.ts`): after checking the
+  caller's rights, `DELETE` looks for the picture in `tasks.description`,
+  `task_subtasks.images`, comments that are not deleted and project notes
+  (`project_activity.content`), in every workspace, since a copied description opens the
+  picture by the same address. The file is deleted only if every lookup answered and none
+  of them found it; a failed lookup keeps it and is written to the function's log. The
+  answer never says where the picture is shown. A new place that can hold a picture has to
+  be added to that list. The cost of the caution is an occasional leftover file, for
+  example when an app asks for the deletion before it has saved the text without the
+  picture;
 - when a task description is saved, the frontend diffs it against the previous text and
   offers the pictures that disappeared for deletion: for a one-off task that is the text
   the person started from, never a teammate's newer one; for an occurrence of a repeating
-  series it is the copy the card holds, which live sync may already have replaced. A
-  picture is deleted only if no description or subtask in the workspace still references
-  it;
-- when a task is deleted (single / bulk / series), all linked images are removed with
-  it;
+  series it is the copy the card holds, which live sync may already have replaced. The
+  frontend asks for a deletion only if no description or subtask in the workspace still
+  references the picture;
+- when a task is deleted (single / bulk / series), the frontend asks the same way for all
+  its linked images;
 - cleanup calls are fire-and-forget — a GC failure does not block the main operation,
   and the task stays consistent.
 
@@ -247,6 +263,26 @@ request to Keycloak.
 ```bash
 node infra/scripts/migrate-task-media-to-storage.mjs --env-file .env
 ```
+
+---
+
+## Server description (`/.well-known/motio.json`)
+
+The mobile apps connect to any Motio server by its address and need its public client
+key. Every server says it at one fixed address, without sign-in:
+
+```json
+{ "schema": 1, "name": "Motio", "version": "0.10.100", "anonKey": "<VITE_SUPABASE_ANON_KEY>" }
+```
+
+- The web build makes the file (`vite/serverDescription.ts`) from the values the bundle
+  itself is built with, so the two cannot drift apart. Without a key in the build
+  environment there is no file, and the address answers 404; with the service key there by
+  mistake there is no file either, only a warning in the build output.
+- `schema` grows only with an incompatible change: the apps skip fields they do not know.
+  Nothing secret goes in here.
+- The web nginx serves it with `Cache-Control: no-cache`. In every Caddyfile its route
+  stands above `/.well-known*`, which belongs to Keycloak.
 
 ---
 

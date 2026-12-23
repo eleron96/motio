@@ -99,6 +99,26 @@ docker compose ... restart rest auth realtime backup && docker compose ... resta
 
 Prefer the full-stack path (`make deploy` / `prod-compose.sh`) over manual restarts.
 
+## Reading the gateway log
+
+```bash
+docker compose ... logs --since 15m gateway
+```
+
+```
+2026-01-15T10:20:30+00:00 203.0.113.7 "GET /rest/v1/tasks HTTP/1.1" 200 5120 rt=0.021 urt=0.020
+```
+
+Time, client, request, status, bytes, then seconds in total (`rt`) and at the service
+behind (`urt`). `urt=-` means the gateway answered by itself, usually because of a rate
+limit (`503`, or `429` for the API and MCP). The query string and the Referer are left out
+on purpose: links that pass through here carry keys. Keep it that way when changing the
+format (`log_format` in `infra/supabase/nginx.conf`).
+
+The error log has no format of its own and holds the whole request line, so failures of
+`/functions/v1/task-media` (pictures of tasks) are not written there. Look for them in the
+access log: `502` or `504` means the `functions` container did not answer — see its log.
+
 ## `Refusing to deploy: the locale catalogs were out of date`
 
 The pre-deploy gate ran `lingui:extract` / `lingui:compile` and found a diff in

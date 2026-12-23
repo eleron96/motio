@@ -28,6 +28,8 @@ interface UseTaskDisplayRowsParams {
   assignees: Assignee[];
   activeFilteredAssignees: Assignee[];
   projects: Project[];
+  /** Orders the project rows; needed only in project grouping. */
+  trackedProjectIds?: string[];
   /** Tells done and cancelled tasks from open ones: open bars are laid out above closed ones. */
   statuses?: Status[];
   groupMode: GroupMode;
@@ -60,6 +62,7 @@ export const useTaskDisplayRows = ({
   assignees,
   activeFilteredAssignees,
   projects,
+  trackedProjectIds,
   statuses,
   groupMode,
   myAssigneeId,
@@ -145,9 +148,10 @@ export const useTaskDisplayRows = ({
       groupMode,
       visibleAssignees,
       projects,
+      trackedProjectIds,
       myAssigneeId,
     }),
-    [groupMode, visibleAssignees, projects, myAssigneeId],
+    [groupMode, visibleAssignees, projects, trackedProjectIds, myAssigneeId],
   );
 
   // Rows are people only in assignee grouping; a project row has nobody to be away.

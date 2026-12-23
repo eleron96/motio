@@ -20,7 +20,6 @@ is_workspace_editor
 is_workspace_member
 is_workspace_member_active
 leave_workspace
-notify_comment_mention
 notify_task_assignment
 notify_task_updated
 prevent_profile_email_update

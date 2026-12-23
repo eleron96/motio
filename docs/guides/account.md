@@ -53,7 +53,8 @@ new one.
 ## Help, sign out, and what's new
 
 **Help** at the bottom of **Account settings** opens this guide. **Sign out** is in
-**Account settings** too. At the bottom, the version number (such as *v0.10.69*) opens
+**Account settings** too: it signs you out on all your devices, phones included, and
+notifications stop coming to a phone until you sign in there again. At the bottom, the version number (such as *v0.10.69*) opens
 **Latest changes**: what changed in Motio, version by version.
 
 > [!NOTE]

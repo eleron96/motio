@@ -3,7 +3,14 @@
 
 import { sanitizeCommentRichText } from '@/shared/lib/sanitizer';
 import {
-  hasTaskCommentRichTags,
+  hasRichTags,
+  readEscapedText,
+  readPlainText,
+  toStoredText,
+} from '@/shared/domain/storedText';
+import { cloneWithoutImageControls } from '@/features/planner/lib/richTextEditorDom';
+import { lineBreaksToTags } from '@/shared/lib/lineBreaksToTags';
+import {
   normalizeTaskCommentEditorHtml,
   normalizeTaskCommentPlainText,
 } from '@/features/planner/lib/taskCommentEditorHtml';
@@ -13,8 +20,11 @@ const isEmpty = (text: string) => normalizeTaskCommentPlainText(text).trim().len
 
 export const setEditorValue = (editor: HTMLDivElement, value: string) => {
   if (!value) { editor.innerHTML = ''; return; }
-  if (hasTaskCommentRichTags(value)) { editor.innerHTML = sanitizeCommentHtml(value); return; }
-  editor.textContent = value;
+  // A comment is always shown as HTML, so one without tags may hold what the
+  // sanitizer once escaped: "x &lt; 5" opens as the "x < 5" everybody reads.
+  const text = hasRichTags(value) ? readPlainText(value) : (readEscapedText(value) ?? value);
+  if (text === null) { editor.innerHTML = sanitizeCommentHtml(value); return; }
+  editor.textContent = text;
 };
 
 export const getSelectionRangeWithinEditor = (editor: HTMLDivElement): Range | null => {
@@ -81,18 +91,18 @@ export const createEditorTextRange = (editor: HTMLDivElement, startOffset: numbe
   return range;
 };
 
+// The empty line a browser leaves after Enter is not part of the comment
+// (normalizeTaskCommentEditorHtml drops it from formatted ones).
+const trimLineBreaks = (text: string) => text.replace(/^\n+/, '').replace(/\n+$/, '');
+
+/** What the editor holds, in its stored form (shared/domain/storedText). */
 export const extractEditorValue = (editor: HTMLDivElement): string => {
-  const clone = editor.cloneNode(true) as HTMLDivElement;
-  clone.querySelectorAll('.rte-image-handle').forEach((n) => n.remove());
-  clone.querySelectorAll('.rte-image').forEach((wrapper) => {
-    const img = wrapper.querySelector('img');
-    if (img) wrapper.replaceWith(img); else wrapper.remove();
-  });
-  const html = sanitizeCommentRichText(normalizeTaskCommentEditorHtml(clone.innerHTML));
+  const html = sanitizeCommentRichText(normalizeTaskCommentEditorHtml(cloneWithoutImageControls(editor).innerHTML));
   const text = editor.innerText ?? '';
   const hasImages = /<img\b/i.test(html);
   if (!hasImages && isEmpty(text)) return '';
-  return hasTaskCommentRichTags(html) ? html : normalizeTaskCommentPlainText(text);
+  if (hasRichTags(html)) return lineBreaksToTags(html);
+  return toStoredText(trimLineBreaks(normalizeTaskCommentPlainText(text)));
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

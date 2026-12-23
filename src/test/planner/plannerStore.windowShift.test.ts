@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Moving the timeline past the loaded window reloads only the windowed data
@@ -14,6 +14,8 @@ const db = vi.hoisted(() => ({
   requests: [] as Request[],
   rpcCalls: [] as Array<{ name: string; args: Record<string, unknown> }>,
   tables: {} as Record<string, unknown[]>,
+  /** Tables whose answer is held back until the promise resolves. */
+  waitFor: {} as Record<string, Promise<void>>,
   commentCounts: [] as Array<{ task_id: string; comment_count: number }>,
 }));
 
@@ -26,6 +28,7 @@ vi.mock('@/shared/lib/supabaseClient', () => {
     }
     select() { return this; }
     order() { return this; }
+    limit() { return this; }
     eq(column: string, value: unknown) { this.request.filters.push(['eq', column, value]); return this; }
     gte(column: string, value: unknown) { this.request.filters.push(['gte', column, value]); return this; }
     lte(column: string, value: unknown) { this.request.filters.push(['lte', column, value]); return this; }
@@ -40,7 +43,9 @@ vi.mock('@/shared/lib/supabaseClient', () => {
         if (op === 'gte') return cell >= (value as string);
         return cell <= (value as string);
       }));
-      return Promise.resolve({ data: filtered, error: null }).then(onFulfilled, onRejected);
+      return (db.waitFor[this.request.table] ?? Promise.resolve())
+        .then(() => ({ data: filtered, error: null }))
+        .then(onFulfilled, onRejected);
     }
   }
   return {
@@ -58,6 +63,7 @@ vi.mock('@/shared/lib/supabaseClient', () => {
 
 vi.mock('@/shared/lib/adminConfig', () => ({ getAdminUserId: () => Promise.resolve(null) }));
 
+import { useAuthStore } from '@/features/auth/store/authStore';
 import { usePlannerStore } from '@/features/planner/store/plannerStore';
 import { beginTaskWrite, resetTaskWrites } from '@/features/planner/store/plannerStore.pendingWrites';
 
@@ -94,9 +100,11 @@ const loadAt = async (currentDate: string) => {
 beforeEach(() => {
   resetTaskWrites();
   usePlannerStore.getState().reset();
-  usePlannerStore.setState({ viewMode: 'day', currentDate: '2026-03-15' });
+  // The question about example rows reads the same tables; it is not what these tests count.
+  usePlannerStore.setState({ viewMode: 'day', currentDate: '2026-03-15', sampleDataWorkspaceId: WS });
   db.requests = [];
   db.rpcCalls = [];
+  db.waitFor = {};
   db.commentCounts = [{ task_id: 'march', comment_count: 2 }];
   db.tables = {
     tasks: [
@@ -207,3 +215,53 @@ describe('task window shift', () => {
   });
 });
 
+describe('tracked projects of a loaded workspace', () => {
+  const trackedRow = (projectId: string) => ({ workspace_id: WS, user_id: 'user-1', project_id: projectId });
+
+  beforeEach(() => {
+    useAuthStore.setState({ user: { id: 'user-1' } as never });
+    db.tables.project_tracking = [trackedRow('project-1')];
+  });
+
+  afterEach(() => {
+    useAuthStore.setState({ user: null });
+  });
+
+  it('come together with the projects when they are already here, so rows do not jump after the first paint', async () => {
+    const trackedWithProjects: string[][] = [];
+    const unsubscribe = usePlannerStore.subscribe((state, previous) => {
+      if (state.projects !== previous.projects) trackedWithProjects.push(state.trackedProjectIds);
+    });
+
+    await loadAt('2026-03-15');
+    unsubscribe();
+
+    expect(trackedWithProjects).toEqual([['project-1']]);
+  });
+
+  it('keep their array while the set is the same: a new one would lay all project rows out again', async () => {
+    db.tables.project_tracking = [trackedRow('project-1'), trackedRow('project-2')];
+    await loadAt('2026-03-15');
+    const before = usePlannerStore.getState().trackedProjectIds;
+    expect(before).toEqual(['project-1', 'project-2']);
+
+    // The calendar has its own window: the same workspace loads in full again.
+    db.tables.project_tracking = [trackedRow('project-2'), trackedRow('project-1')];
+    usePlannerStore.setState({ viewMode: 'calendar' });
+    await loadAt('2026-03-15');
+    await Promise.resolve();
+
+    expect(usePlannerStore.getState().trackedProjectIds).toBe(before);
+  });
+
+  it('are picked up later when their answer is slower than the rest', async () => {
+    let answerTracking: () => void = () => {};
+    db.waitFor.project_tracking = new Promise<void>((resolve) => { answerTracking = resolve; });
+    await loadAt('2026-03-15');
+    expect(usePlannerStore.getState().projects).toHaveLength(1);
+    expect(usePlannerStore.getState().trackedProjectIds).toEqual([]);
+
+    answerTracking();
+    await vi.waitFor(() => expect(usePlannerStore.getState().trackedProjectIds).toEqual(['project-1']));
+  });
+});

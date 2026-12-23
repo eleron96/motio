@@ -67,6 +67,7 @@ export const usePlannerStore = create<PlannerStore>()(
       taskWriteFailure: null,
       pendingRevealTaskId: null,
       hasSampleData: false,
+      sampleDataWorkspaceId: null,
 
       setWorkspaceId: (id) => set({ workspaceId: id }),
       reportTaskWriteFailure: (kind, action, error) => {
@@ -125,6 +126,7 @@ export const usePlannerStore = create<PlannerStore>()(
           taskWriteFailure: null,
           pendingRevealTaskId: null,
           hasSampleData: false,
+          sampleDataWorkspaceId: null,
         });
       },
 

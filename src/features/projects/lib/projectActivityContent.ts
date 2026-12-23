@@ -1,17 +1,7 @@
 import { sanitizeCommentRichText } from '@/shared/lib/sanitizer';
+import { hasRichTags } from '@/shared/domain/storedText';
 
-/**
- * Detector for "this string looks like rich-text HTML we should sanitize".
- *
- * We match only the explicit allowlist of tags supported by the rich-text
- * editor + sanitizer. This way prose with literal angle brackets like
- * `<200 sq ft>` does NOT trigger DOMPurify (which would parse and drop it),
- * while real `<b>`, `<p>`, `<img>`, etc. still do.
- */
-export const ACTIVITY_HTML_TAG_RE = (
-  /<\/?(?:b|strong|i|em|u|s|strike|ul|ol|li|blockquote|br|div|p|span|img)\b/i
-);
-export const IMG_TAG_RE = /<img\b/i;
+export const IMG_TAG_RE = /<img[\s/>]/i;
 export const ALL_TAGS_RE = /<[^>]+>/g;
 const NBSP_RE = /&nbsp;/gi;
 
@@ -33,8 +23,7 @@ export const sanitizeProjectActivityContent = (raw: string | null | undefined): 
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const looksLikeHtml = ACTIVITY_HTML_TAG_RE.test(trimmed);
-  const sanitized = looksLikeHtml ? sanitizeCommentRichText(trimmed) : trimmed;
+  const sanitized = hasRichTags(trimmed) ? sanitizeCommentRichText(trimmed) : trimmed;
   if (!sanitized) return null;
   if (IMG_TAG_RE.test(sanitized)) return sanitized;
   const textOnly = sanitized.replace(ALL_TAGS_RE, '').replace(NBSP_RE, ' ').trim();

@@ -1,4 +1,10 @@
-import { findTitleMatch, isSearchableQuery, normalizeSearchQuery } from '@/shared/domain/taskSearch';
+import { format } from 'date-fns';
+import {
+  findTitleMatch,
+  isSearchableQuery,
+  normalizeSearchQuery,
+  orderTaskSearchHits,
+} from '@/shared/domain/taskSearch';
 import { cloneRow, type Row } from './demoClientCore';
 import { demoStore } from './demoDataStore';
 
@@ -21,12 +27,20 @@ export const searchDemoTasks = (workspaceId: string, query: string): Row[] => {
       if (!firstSubtaskByTask.has(row.task_id)) firstSubtaskByTask.set(row.task_id, String(row.title));
     });
 
-  return demoStore.table('tasks')
+  const matches = demoStore.table('tasks')
     .filter((row) => row.workspace_id === workspaceId
       && (findTitleMatch(String(row.title ?? ''), needle) || firstSubtaskByTask.has(row.id)))
-    .sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)) || String(a.id).localeCompare(String(b.id)))
+    .map((row) => ({
+      id: String(row.id),
+      startDate: String(row.start_date),
+      endDate: String(row.end_date),
+      repeatId: row.repeat_id ? String(row.repeat_id) : null,
+      row,
+    }));
+
+  return orderTaskSearchHits(matches, format(new Date(), 'yyyy-MM-dd'))
     .slice(0, 200)
-    .map((row) => cloneRow({
+    .map(({ row }) => cloneRow({
       // Project before cloning: descriptions can contain large embedded media
       // and must not even be serialized for search.
       ...Object.fromEntries(SEARCH_COLUMNS.map((column) => [column, row[column] ?? null])),

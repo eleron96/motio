@@ -51,6 +51,11 @@ type WorkspaceActions = Pick<
 >;
 
 let boardRequestSeq = 0;
+/** The last workspace asked about its examples: a late answer about another one is ignored. */
+let sampleDataAskedFor: string | null = null;
+
+/** Tables a workspace template marks its example rows in (is_sample, 0144). */
+const SAMPLE_TABLES = ['tasks', 'projects', 'milestones', 'assignees'] as const;
 
 export const createWorkspaceActions = (
   set: PlannerSetState,
@@ -157,22 +162,30 @@ export const createWorkspaceActions = (
 
   /**
    * Есть ли ещё в пространстве примеры, которыми оно засеяно при создании.
-   * Дешёвый count-запрос: сами строки-примеры ничем не отличаются от обычных и
-   * в модель задач не тянутся — клиенту нужен только факт.
+   * Смотрим все таблицы: задачи-примеры могли удалить вручную, а проекты, вехи
+   * и выдуманные люди остались. Нужен только факт, поэтому по одной строке из
+   * каждой (частичные индексы 0144). Сбой ничего не доказывает: если пример не
+   * нашёлся, а часть таблиц не ответила, признак остаётся прежним.
    */
   refreshSampleDataFlag: async (workspaceId) => {
-    const { count, error } = await supabase
-      .from('tasks')
-      .select('id', { count: 'exact', head: true })
-      .eq('workspace_id', workspaceId)
-      .eq('is_sample', true);
+    sampleDataAskedFor = workspaceId;
+    // Another workspace: nothing is known about its examples yet.
+    if (get().sampleDataWorkspaceId !== workspaceId) set({ hasSampleData: false, sampleDataWorkspaceId: null });
+    const answers = await Promise.all(SAMPLE_TABLES.map((table) => (
+      supabase
+        .from(table)
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .eq('is_sample', true)
+        .limit(1)
+    )));
 
-    if (error) {
-      console.error(error);
-      return;
-    }
-    if (get().workspaceId && get().workspaceId !== workspaceId) return;
-    set({ hasSampleData: (count ?? 0) > 0 });
+    const failed = answers.find((answer) => answer.error);
+    if (failed) console.error(failed.error);
+    const found = answers.some((answer) => (answer.data ?? []).length > 0);
+    if (failed && !found) return;
+    if (sampleDataAskedFor !== workspaceId) return;
+    set({ hasSampleData: found, sampleDataWorkspaceId: workspaceId });
   },
 
   clearSampleData: async (workspaceId) => {

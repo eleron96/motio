@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_SUBTASK_IMAGES,
-  MAX_TASK_IMAGE_BYTES,
   appendSubtaskImages,
   parseTaskSubtaskImages,
   selectSubtaskImageFiles,
@@ -33,18 +32,17 @@ describe('taskSubtaskImages', () => {
 
   it('picks image files that fit, counting pictures already there and uploading', () => {
     const selection = selectSubtaskImageFiles(
-      [file('image/png'), file('application/pdf'), file('image/jpeg', MAX_TASK_IMAGE_BYTES + 1), file('image/webp')],
-      MAX_SUBTASK_IMAGES - 2,
+      [file('image/png'), file('application/pdf'), file('', 1000, 'IMG_0001.HEIC'), file('image/webp')],
+      MAX_SUBTASK_IMAGES - 3,
       1,
     );
-    expect(selection.accepted.map((item) => item.type)).toEqual(['image/png']);
+    expect(selection.accepted.map((item) => item.name)).toEqual(['shot.png', 'IMG_0001.HEIC']);
     expect(selection.overLimit).toBe(1);
-    expect(selection.rejected.map((item) => item.reason)).toEqual(['not-image', 'too-large']);
   });
 });
 
 describe('pastedImageFiles', () => {
-  const clipboard = (text: string, files: Array<{ type: string }>) => ({
+  const clipboard = (text: string, files: Array<{ type: string; name: string }>) => ({
     getData: (type: string) => (type === 'text/plain' ? text : ''),
     items: files.map((item) => ({ kind: 'file', type: item.type, getAsFile: () => item })),
     files: [],
@@ -53,6 +51,11 @@ describe('pastedImageFiles', () => {
   it('takes a pasted screenshot', () => {
     const shot = file('image/png');
     expect(pastedImageFiles(clipboard('', [shot]))).toEqual([shot]);
+  });
+
+  it('takes a copied HEIC photo the system gives no type for, and no other untyped file', () => {
+    const photo = file('', 1000, 'IMG_0001.HEIC');
+    expect(pastedImageFiles(clipboard('', [photo, file('', 1000, 'folder')]))).toEqual([photo]);
   });
 
   it('leaves a paste that carries text alone, even with a rendered image attached', () => {

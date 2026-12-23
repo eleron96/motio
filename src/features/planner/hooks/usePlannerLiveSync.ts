@@ -14,7 +14,10 @@ import {
 } from '@/infrastructure/planner/plannerLiveRepository';
 import { openPlannerLiveChannel } from '@/infrastructure/planner/plannerLiveChannel';
 import { showConnectionLostToast, showConnectionRestoredToast } from '@/features/planner/lib/syncStatusToasts';
-import { fallbackPollDelayMs } from '@/shared/domain/syncBackoff';
+import { hasPlannerRows, judgeEmptyLists, wouldEmptyPlanner } from '@/features/planner/lib/emptyWorkspace';
+import { createFallbackBackoff } from '@/shared/domain/syncBackoff';
+import { listenForTabReturn } from '@/shared/lib/tabReturn';
+import { takeFromSet } from '@/shared/lib/takeFromSet';
 import { createTimeoutSlot } from '@/shared/lib/timeoutSlot';
 import {
   findStaleTaskIds,
@@ -24,32 +27,19 @@ import {
   type TaskLoadScopes,
 } from '@/shared/domain/taskLoadScopes';
 
-type LoadedRange = LoadedTaskWindow;
-
 const EVENT_FLUSH_MS = 320;
 const EVENT_BATCH_SIZE = 120;
 const INTERACTION_RETRY_MS = 220;
 const INITIAL_RECONCILE_DELAY_MS = 15_000;
-const FALLBACK_FAILURE_MAX = 6;
 // One return to the tab fires focus, pageshow and visibilitychange together.
 const FOCUS_RECONCILE_COALESCE_MS = 2_000;
 // While the channel is healthy realtime already delivers changes, so quick
 // switching between tabs doesn't need a full reconcile every time.
 const FOCUS_RECONCILE_MIN_INTERVAL_MS = 60_000;
 
-const takeFromSet = (source: Set<string>, limit: number) => {
-  const values: string[] = [];
-  for (const value of source) {
-    values.push(value);
-    source.delete(value);
-    if (values.length >= limit) break;
-  }
-  return values;
-};
-
 export const usePlannerLiveSync = (
   workspaceId: string | null,
-  loadedRange: LoadedRange | null,
+  loadedRange: LoadedTaskWindow | null,
 ) => {
   const upsertTasks = usePlannerStore((state) => state.upsertTasks);
   const removeTasksByIds = usePlannerStore((state) => state.removeTasksByIds);
@@ -82,7 +72,7 @@ export const usePlannerLiveSync = (
     let syncInFlight = false;
     let flushRequested = false;
     let reconcileRequested = false;
-    let fallbackFailureCount = 0;
+    const fallbackBackoff = createFallbackBackoff();
     let channelHealthy = true;
     let hasSubscribedOnce = false;
     let channelEpoch = 0;
@@ -91,7 +81,9 @@ export const usePlannerLiveSync = (
     let lastFocusReconcileAt = 0;
     // The window was just loaded, which counts as a fresh reconcile.
     let lastReconcileCompletedAt = Date.now();
-    const rangeRef: LoadedRange = loadedRange;
+    // This window is known to be really empty, so that it is asked about once.
+    let knownEmpty = false;
+    const rangeRef: LoadedTaskWindow = loadedRange;
     const workspaceRef = workspaceId;
     // The window is fixed for this subscription's lifetime (a new window
     // re-runs the effect); the board scope is read live, so toggling the board
@@ -104,15 +96,9 @@ export const usePlannerLiveSync = (
       };
     };
 
-    if (!lastTaskSyncAtRef.current) {
-      lastTaskSyncAtRef.current = new Date().toISOString();
-    }
-    if (!lastMilestoneSyncAtRef.current) {
-      lastMilestoneSyncAtRef.current = new Date().toISOString();
-    }
-    if (!lastTaskCommentSyncAtRef.current) {
-      lastTaskCommentSyncAtRef.current = new Date().toISOString();
-    }
+    lastTaskSyncAtRef.current ??= new Date().toISOString();
+    lastMilestoneSyncAtRef.current ??= new Date().toISOString();
+    lastTaskCommentSyncAtRef.current ??= new Date().toISOString();
 
     const isLifecycleActive = (epoch: number) => active && epoch === lifecycleEpoch;
 
@@ -120,17 +106,20 @@ export const usePlannerLiveSync = (
       typeof document === 'undefined' || !document.hidden
     );
 
-    const resetFallbackFailures = () => {
-      fallbackFailureCount = 0;
-    };
-
-    const growFallbackFailures = () => {
-      fallbackFailureCount = Math.min(fallbackFailureCount + 1, FALLBACK_FAILURE_MAX);
+    const retryReconcileLater = () => {
+      fallbackBackoff.grow();
+      if (channelHealthy || !active || typeof window === 'undefined' || !canRunReconcileNow()) return;
+      fallbackTimer.set(() => {
+        reconcileRequested = true;
+        void runSyncRunner();
+      }, fallbackBackoff.delayMs());
     };
 
     const runSyncRunner = async () => {
       if (!active || syncInFlight) return;
       syncInFlight = true;
+      // "Still a member" holds for the lists read right after that answer.
+      let memberConfirmed = false;
       try {
         while (active) {
           const shouldRunFlush = flushRequested;
@@ -176,7 +165,10 @@ export const usePlannerLiveSync = (
                   }
                   // Missing (deleted or no longer visible) or outside every scope.
                   const removeIds = taskUpsertIds.filter((id) => !scopedById.has(id));
-                  if (removeIds.length > 0) {
+                  if (tasksRes.data.length === 0 && wouldEmptyPlanner(removeIds)) {
+                    // Left to the reconcile: it asks first whether the person is still here.
+                    reconcileRequested = true;
+                  } else if (removeIds.length > 0) {
                     removeTasksByIds(removeIds);
                   }
                 }
@@ -204,7 +196,9 @@ export const usePlannerLiveSync = (
                   // Milestones are not windowed by date (unlike tasks), so a
                   // row missing from the response means it was deleted.
                   const removeIds = milestoneUpsertIds.filter((id) => !returnedIds.has(id));
-                  if (removeIds.length > 0) {
+                  if (rows.length === 0 && wouldEmptyPlanner(removeIds)) {
+                    reconcileRequested = true;
+                  } else if (removeIds.length > 0) {
                     removeMilestonesByIds(removeIds);
                   }
                 }
@@ -245,6 +239,8 @@ export const usePlannerLiveSync = (
               break;
             }
             reconcileRequested = false;
+            const askedAlready = memberConfirmed;
+            memberConfirmed = false;
 
             const reconcileEpoch = lifecycleEpoch;
             const reconcileScopes = currentScopes();
@@ -276,18 +272,7 @@ export const usePlannerLiveSync = (
               ?? (boardIdsRes && 'error' in boardIdsRes ? boardIdsRes.error : null);
             if ('error' in changesRes || boardError) {
               console.error('error' in changesRes ? changesRes.error : boardError);
-              growFallbackFailures();
-              if (
-                !channelHealthy
-                && active
-                && typeof window !== 'undefined'
-                && canRunReconcileNow()
-              ) {
-                fallbackTimer.set(() => {
-                  reconcileRequested = true;
-                  void runSyncRunner();
-                }, fallbackPollDelayMs(fallbackFailureCount));
-              }
+              retryReconcileLater();
               continue;
             }
 
@@ -298,6 +283,28 @@ export const usePlannerLiveSync = (
               milestoneIds,
               commentedTaskIds,
             } = changesRes.data;
+
+            const boardTaskIds = boardIdsRes && 'data' in boardIdsRes ? boardIdsRes.data : [];
+            if (windowTaskIds.length > 0 || milestoneIds.length > 0 || boardTaskIds.length > 0) {
+              knownEmpty = false;
+            } else if (!knownEmpty || hasPlannerRows()) {
+              // Someone taken out of the workspace gets the same empty answer:
+              // ask before clearing the screen.
+              const verdict = await judgeEmptyLists(workspaceRef, askedAlready);
+              if (!isLifecycleActive(reconcileEpoch) || verdict === 'removed') {
+                break;
+              }
+              if (verdict === 'reread') {
+                memberConfirmed = true;
+                reconcileRequested = true;
+                continue;
+              }
+              if (verdict === 'unknown' && hasPlannerRows()) {
+                retryReconcileLater();
+                continue;
+              }
+              knownEmpty = verdict === 'empty';
+            }
 
             const boardDeltaTasks = boardDeltaRes && 'data' in boardDeltaRes && reconcileBoard
               ? boardDeltaRes.data.filter((task) => isTaskInBoardScope(task, reconcileBoard))
@@ -314,7 +321,7 @@ export const usePlannerLiveSync = (
               rangeRef,
               reconcileBoard,
               new Set(windowTaskIds),
-              new Set(boardIdsRes && 'data' in boardIdsRes ? boardIdsRes.data : []),
+              new Set(boardTaskIds),
             );
             if (staleTaskIds.length > 0) {
               removeTasksByIds(staleTaskIds);
@@ -344,7 +351,7 @@ export const usePlannerLiveSync = (
                 break;
               }
               if (refreshResult.error) {
-                growFallbackFailures();
+                fallbackBackoff.grow();
                 continue;
               }
             }
@@ -353,7 +360,7 @@ export const usePlannerLiveSync = (
             lastMilestoneSyncAtRef.current = nowIso;
             lastTaskCommentSyncAtRef.current = nowIso;
             lastReconcileCompletedAt = Date.now();
-            resetFallbackFailures();
+            fallbackBackoff.reset();
           }
         }
       } finally {
@@ -372,7 +379,7 @@ export const usePlannerLiveSync = (
       }, delayMs);
     };
 
-    const requestReconcile = (_reason: 'focus' | 'fallback' | 'resubscribe' | 'channel') => {
+    const requestReconcile = (_reason: 'focus' | 'fallback' | 'resubscribe' | 'channel' | 'emptied') => {
       if (!active) return;
       reconcileRequested = true;
       // Events missed while disconnected are invisible to the time-off channel,
@@ -385,7 +392,17 @@ export const usePlannerLiveSync = (
       if (!active || typeof window === 'undefined') return;
       if (channelHealthy) return;
       if (!canRunReconcileNow()) return;
-      fallbackTimer.set(() => requestReconcile('fallback'), fallbackPollDelayMs(fallbackFailureCount));
+      fallbackTimer.set(() => requestReconcile('fallback'), fallbackBackoff.delayMs());
+    };
+
+    // A deleted workspace takes its rows away one by one, each a plain delete:
+    // the last one is the moment to ask whether the workspace is still there.
+    const removeDeletedRow = (id: string, removeByIds: (ids: string[]) => void) => {
+      const isLastRow = wouldEmptyPlanner([id]);
+      removeByIds([id]);
+      if (!isLastRow) return;
+      knownEmpty = false;
+      requestReconcile('emptied');
     };
 
     const queueTaskUpsert = (id: string) => {
@@ -395,7 +412,7 @@ export const usePlannerLiveSync = (
 
     const queueTaskDelete = (id: string) => {
       pendingTaskUpserts.delete(id);
-      removeTasksByIds([id]);
+      removeDeletedRow(id, removeTasksByIds);
     };
 
     const queueMilestoneUpsert = (id: string) => {
@@ -405,7 +422,7 @@ export const usePlannerLiveSync = (
 
     const queueMilestoneDelete = (id: string) => {
       pendingMilestoneUpserts.delete(id);
-      removeMilestonesByIds([id]);
+      removeDeletedRow(id, removeMilestonesByIds);
     };
 
     // time_off is sparse (a handful of rows per workspace), so a realtime event
@@ -447,7 +464,7 @@ export const usePlannerLiveSync = (
         }
         channelHealthy = true;
         usePlannerStore.getState().setSyncHealthy(true);
-        resetFallbackFailures();
+        fallbackBackoff.reset();
         fallbackTimer.clear();
         if (!hasSubscribedOnce) {
           hasSubscribedOnce = true;
@@ -468,7 +485,7 @@ export const usePlannerLiveSync = (
           disconnectTimer.set(showConnectionLostToast, 5000);
         }
         initialReconcileTimer.clear();
-        growFallbackFailures();
+        fallbackBackoff.grow();
         requestReconcile('channel');
         scheduleFallbackPoll();
       }
@@ -550,13 +567,9 @@ export const usePlannerLiveSync = (
       }
     };
 
+    const stopListeningForTabReturn = listenForTabReturn(handleVisibilityOrFocus);
     if (typeof window !== 'undefined') {
-      window.addEventListener('focus', handleVisibilityOrFocus);
-      window.addEventListener('pageshow', handleVisibilityOrFocus);
       window.addEventListener('online', handleOnline);
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-      }
     }
 
     return () => {
@@ -566,13 +579,9 @@ export const usePlannerLiveSync = (
       fallbackTimer.clear();
       initialReconcileTimer.clear();
       disconnectTimer.clear();
+      stopListeningForTabReturn();
       if (typeof window !== 'undefined') {
-        window.removeEventListener('focus', handleVisibilityOrFocus);
-        window.removeEventListener('pageshow', handleVisibilityOrFocus);
         window.removeEventListener('online', handleOnline);
-        if (typeof document !== 'undefined') {
-          document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
-        }
       }
       void closeChannel();
     };

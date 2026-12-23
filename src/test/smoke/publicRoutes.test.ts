@@ -23,6 +23,7 @@ const PUBLIC_HANDLES = [
   "/logo.png",
   "/robots.txt",
   "/sitemap.xml",
+  "/.well-known/motio.json",
 ];
 
 const escapeForRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -32,6 +33,16 @@ describe.each(["infra/caddy/Caddyfile", "infra/caddy/Caddyfile.testing", "infra/
 
   it.each(PUBLIC_HANDLES)("serves %s without a session", (path) => {
     expect(text).toMatch(new RegExp(`^\\s*handle ${escapeForRegExp(path)} \\{`, "m"));
+  });
+
+  // Inside a `route` block Caddy keeps the written order and the first `handle` that
+  // matches wins, so the server's description has to come before Keycloak's paths.
+  it("sends the server description to the web container, not to Keycloak", () => {
+    const description = text.indexOf("handle /.well-known/motio.json {");
+    const keycloak = text.indexOf("handle /.well-known* {");
+    expect(description).toBeGreaterThan(text.indexOf("\n  route {"));
+    expect(description).toBeLessThan(keycloak);
+    expect(text.slice(description, text.indexOf("\n    }", description))).toContain("reverse_proxy web:80 {");
   });
 
   it("applies the SPA content security policy to the legal and support pages", () => {

@@ -34,6 +34,7 @@ export const TimelineSearch: React.FC = () => {
   const query = useTaskSearchStore((state) => state.query);
   const hits = useTaskSearchStore((state) => state.hits);
   const searching = useTaskSearchStore((state) => state.searching);
+  const serverFailed = useTaskSearchStore((state) => state.serverFailed);
   const focusedId = useTaskSearchStore((state) => state.focusedId);
   const visibleRange = useTaskSearchStore((state) => state.visibleRange);
   const openSearch = useTaskSearchStore((state) => state.openSearch);
@@ -41,6 +42,16 @@ export const TimelineSearch: React.FC = () => {
   const setQuery = useTaskSearchStore((state) => state.setQuery);
   const { focusNext, focusPrevious, openFocused } = useTimelineTaskSearchNavigation();
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  // "Retry" disappears once the search succeeds; the keyboard goes back to the
+  // field instead of nowhere.
+  const retrySeq = useTaskSearchStore((state) => state.retrySeq);
+  const seenRetrySeqRef = useRef(retrySeq);
+  useEffect(() => {
+    if (seenRetrySeqRef.current === retrySeq) return;
+    seenRetrySeqRef.current = retrySeq;
+    inputRef.current?.focus();
+  }, [retrySeq]);
 
   // ⌘K / Ctrl+K anywhere, "/" when not typing somewhere else. Escape also ends
   // the search after a click on the timeline took focus from the field — unless
@@ -71,10 +82,12 @@ export const TimelineSearch: React.FC = () => {
   const searchable = isSearchableQuery(query);
   const focusedIndex = hits.findIndex((hit) => hit.id === focusedId);
   const onScreen = splitHitsByRange(hits, visibleRange).inside.length;
+  // Nothing among the loaded tasks is not "nothing found" when the server did
+  // not search: the strip below says what happened instead.
   const counter = !searchable
     ? null
     : hits.length === 0
-      ? (searching ? null : t`Nothing found`)
+      ? (searching || serverFailed ? null : t`Nothing found`)
       : focusedIndex >= 0
         ? t`${focusedIndex + 1} of ${hits.length}`
         : t`${onScreen} of ${hits.length} on screen`;

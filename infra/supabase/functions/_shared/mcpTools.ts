@@ -80,7 +80,7 @@ const DEFINITIONS: ToolDefinition[] = [
   {
     name: "get_task",
     title: "Task",
-    description: "One task with its description (HTML) and checklist.",
+    description: "One task with its description (HTML or plain text) and checklist.",
     arguments: { id: { type: "string", description: "The task id (from find_tasks)." } },
     required: ["id"],
   },

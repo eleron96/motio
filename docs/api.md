@@ -250,9 +250,17 @@ The same fields plus the description and the checklist:
 }
 ```
 
-`description` is HTML as written in the task card, or `null`. `404` when the
-workspace has no task with this id. Comments and attachments are not part of
-the API.
+`description` is the text of the task card, or `null`. It comes in one of two
+forms:
+
+- **HTML** when it contains tags such as `<p>`, `<b>`, `<br>`, `<img>` or `<span>`.
+  Formatted text looks like this, and so does text with line breaks, `<`, or an `&`
+  right before a letter: `x < 5` arrives as `<span>x &lt; 5</span>`.
+- **Plain text** when it has no such tags: `Order paint`. Show it as it is, without
+  decoding entities. In older tasks plain text can contain `<` and line breaks.
+
+`404` when the workspace has no task with this id. Comments and attachments are not
+part of the API.
 
 ### Milestones
 

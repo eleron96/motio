@@ -3,7 +3,7 @@ import { addMonths, addWeeks, endOfDay, format, isWithinInterval, parseISO, star
 import { plural, t } from '@lingui/macro';
 import { cn } from '@/shared/lib/classNames';
 import { formatProjectLabel } from '@/shared/lib/projectLabels';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import { getShortDatePatterns, resolveDateFnsLocale } from '@/shared/lib/dateFnsLocale';
 import { DEFAULT_NEUTRAL_COLOR, getPlateTextColors } from '@/shared/lib/colors';
@@ -18,6 +18,8 @@ import type {
 // Matches `space-y-1` on the list.
 const MILESTONE_LIST_ROW_GAP_PX = 4;
 const MILESTONE_MORE_ROW_RESERVE_PX = 24;
+
+const stopPropagation = (event: React.SyntheticEvent) => event.stopPropagation();
 
 interface DashboardMilestoneListProps {
   milestones: DashboardMilestone[];
@@ -65,7 +67,7 @@ MilestonePlate.displayName = 'MilestonePlate';
 /**
  * Milestones from today to the end of the widget's period. As many rows as fit
  * the widget are shown — measured on a hidden copy of the whole list — and the
- * rest collapse into a "+N more" line with a tooltip.
+ * rest collapse into a "+N more" line that opens them in a scrollable list.
  */
 export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
   milestones,
@@ -192,6 +194,7 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
   );
   const visibleMilestones = milestonesInRange.slice(0, milestoneLimit);
   const hiddenMilestones = milestonesInRange.slice(milestoneLimit);
+  const moreLabel = plural(hiddenMilestones.length, { one: '+# more milestone', other: '+# more milestones' });
 
   return (
     <div className={cn('flex h-full min-h-0 flex-col', contentGapClass)}>
@@ -202,36 +205,53 @@ export const DashboardMilestoneList: React.FC<DashboardMilestoneListProps> = ({
               <MilestonePlate key={milestone.id} {...plateProps(milestone)} />
             ))}
             {hiddenMilestones.length > 0 && (
-              <TooltipProvider delayDuration={200}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-                    >
-                      {plural(hiddenMilestones.length, { one: '+# more milestone', other: '+# more milestones' })}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-xs p-2 text-xs">
-                    <div className="grid gap-1">
-                      {hiddenMilestones.map((milestone) => {
-                        const { title, dateLabel, color } = plateProps(milestone);
-                        return (
-                          <div key={milestone.id} className="flex items-center gap-2">
-                            <span
-                              aria-hidden
-                              className="h-2 w-2 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
-                              style={{ backgroundColor: color }}
-                            />
-                            <span className="min-w-0 flex-1 truncate">{title}</span>
-                            <span className="shrink-0 text-muted-foreground">{dateLabel}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Popover>
+                <PopoverTrigger asChild>
+                  {/* As tall as MILESTONE_MORE_ROW_RESERVE_PX, so a finger can hit it. */}
+                  <button
+                    type="button"
+                    className="flex h-6 items-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+                  >
+                    {moreLabel}
+                  </button>
+                </PopoverTrigger>
+                {/* React events leave the portal for the dashboard under it: a
+                    double click would add a widget there, a right click open the
+                    widget's menu, a sideways swipe turn the page on a phone. */}
+                <PopoverContent
+                  align="start"
+                  collisionPadding={8}
+                  aria-label={moreLabel}
+                  // The list has nothing to focus in it: it takes the focus itself
+                  // and scrolls with the arrow keys.
+                  tabIndex={0}
+                  data-swipe-ignore
+                  // A finger held on the list would open the widget's menu: Radix
+                  // counts a long press on it unless the event is handled. It is
+                  // not stopped, or a tap outside would no longer close the list.
+                  onPointerDown={(event) => { if (event.pointerType !== 'mouse') event.preventDefault(); }}
+                  onDoubleClick={stopPropagation}
+                  onContextMenu={stopPropagation}
+                  className="max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-3 text-xs"
+                >
+                  <ul className="grid gap-2">
+                    {hiddenMilestones.map((milestone) => {
+                      const { title, dateLabel, color } = plateProps(milestone);
+                      return (
+                        <li key={milestone.id} className="flex items-start gap-2">
+                          <span
+                            aria-hidden
+                            className="mt-1 h-2 w-2 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
+                            style={{ backgroundColor: color }}
+                          />
+                          <span className="min-w-0 flex-1 break-words">{title}</span>
+                          <span className="shrink-0 text-muted-foreground">{dateLabel}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </PopoverContent>
+              </Popover>
             )}
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 opacity-0">
