@@ -519,3 +519,4 @@
 2026-12-23T15:50:47Z | 0.10.100 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-155002.dump | The task card in Team and Projects now shows the priority in the interface language.
 2026-12-23T23:40:46Z | 0.10.101 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261223-234005.dump | Large photos can now be added to tasks, comments and notes: before sending, Motio makes the picture smaller and removes the place and the phone model from it.
 2026-12-24T06:40:58Z | 0.10.102 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261224-064015.dump | Web addresses in task comments are now links that open in a new tab, in older comments too.
+2026-12-24T12:33:50Z | 0.10.103 | n/a | root | msk-1-vm-z76s | infra/backups/pre-migrate-20261224-123307.dump | The first version of Motio for Android is out. Sign in to download it: from the start page of the website or from the account settings on a computer.
