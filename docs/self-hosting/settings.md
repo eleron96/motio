@@ -65,6 +65,7 @@ settings with their defaults and lists them; the defaults keep things as they we
 | Setting | Default | |
 |---|---|---|
 | `VITE_START_PAGE` | `landing` | `app` opens sign-in and the app right at your address, without the public start page |
+| `VITE_ANDROID_APP` | `false` | `true` offers the Android app for download; needs the signed app file in your storage ([Configuration](https://github.com/eleron96/motio/blob/main/docs/configuration.md#site-address-and-analytics)) |
 | `VITE_FEATURE_PUSH` | `true` | push notifications in the browser and on phones |
 | `VITE_FEATURE_KANBAN` | `false` | the board view next to the timeline (beta) |
 | `VITE_FEATURE_ACCOUNT_DELETION` | `false` | people can delete their own account |

@@ -39,6 +39,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { APP_VERSION } from '@/shared/lib/appVersion';
 import { SourceCodeLink } from '@/shared/ui/source-code-link';
 import { HelpLink } from '@/shared/ui/help-link';
+import { AndroidAppLink } from '@/shared/ui/android-app-link';
+import { isComputer, offersAndroidApp } from '@/shared/lib/androidApp';
 import { getAccountInitials, getAccountSignedInLabel } from '@/shared/lib/accountIdentity';
 import { AvatarWithEditButton } from './AvatarWithEditButton';
 import { ReleaseNotesDialog } from './ReleaseNotesDialog';
@@ -340,8 +342,9 @@ export const AccountSettingsDialog: React.FC<AccountSettingsDialogProps> = ({ op
 
   const versionAndCredits = (
     <>
-      <div>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
         <HelpLink />
+        {offersAndroidApp() && isComputer() && !isDemo && <AndroidAppLink />}
       </div>
       <button
         type="button"

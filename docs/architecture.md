@@ -303,6 +303,10 @@ Android app reads the file with the user's session
 `android/Motio-<versionName>-<versionCode>.apk` when the person asks for it, checks the
 hash, package and signing key, and opens the system installer.
 
+The website reads the same file for the first installation: the page `/app/android` shows
+the version and opens a signed link to the APK that lives for five minutes. The page and
+the links to it exist only in a build with `VITE_ANDROID_APP=true`.
+
 Any signed-in user can read the bucket; there is no write policy, so only the service key
 can publish. Upload the APK first, then `latest.json`. An empty bucket means "no updates".
 

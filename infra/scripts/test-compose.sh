@@ -38,6 +38,11 @@ fi
 
 infra/scripts/check-prod-secrets.sh "$env_file"
 
+# Offer the Android app like production does (prod-compose.sh); a key in .env wins.
+if ! grep -qE "^[[:space:]]*VITE_ANDROID_APP=" "$env_file"; then
+  export VITE_ANDROID_APP=true
+fi
+
 if [[ ! -x "infra/scripts/check-internal-port-binds.sh" ]]; then
   echo "Missing executable infra/scripts/check-internal-port-binds.sh" >&2
   exit 1

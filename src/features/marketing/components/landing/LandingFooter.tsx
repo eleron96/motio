@@ -5,6 +5,8 @@ import { docsHomeUrl, selfHostingGuideUrl, userGuideUrl } from '@/shared/lib/doc
 import { MOTIO_SOURCE_URL } from '@/shared/lib/startPage';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import logoMotio from '@/shared/assets/branding/logo-motio.png';
+import { offersAndroidApp } from '@/shared/lib/androidApp';
+import { AndroidLogoCredit } from '@/shared/ui/android-logo';
 
 type FooterLink = {
   label: string;
@@ -122,6 +124,7 @@ export const LandingFooter = () => {
             </Trans>
           </p>
         </div>
+        {offersAndroidApp() && <AndroidLogoCredit className="mt-4 text-slate-400" />}
       </div>
     </footer>
   );

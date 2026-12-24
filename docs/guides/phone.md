@@ -49,6 +49,25 @@ and push notifications — on iPhone too. How: [Notifications](./notifications.m
 
 Timeline search (**⌘K**) is the one thing made for a computer only.
 
+## The Android app
+
+There is also a separate app for Android 8.0 or newer. It is not on Google Play: you
+download it from Motio itself, after signing in.
+
+1. Open the Motio start page in the phone's browser, tap **New: Motio for Android**, then
+   **Get the app**, and sign in. On a computer the link **Android app** is at the bottom of
+   **Account settings**: it shows the address to open on the phone.
+2. Tap **Download the app** and open the file: it is in the notifications or in the
+   Downloads folder. The phone asks for permission: turn it on and go back. You can turn
+   it off again afterwards.
+3. Tap **Install**, open the app and sign in with the same email and password.
+
+The app offers new versions itself. While it is closed, notifications arrive with a delay
+of 15 minutes or more.
+
+> [!NOTE]
+> On a company server the link is there only if the administrator has added the app.
+
 ## Next
 
 - [Notifications](./notifications.md)

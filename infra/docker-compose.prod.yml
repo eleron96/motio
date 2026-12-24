@@ -421,6 +421,7 @@ services:
         VITE_PUSH_VAPID_PUBLIC_KEY: ${VITE_PUSH_VAPID_PUBLIC_KEY:-}
         VITE_PUBLIC_SITE_URL: ${VITE_PUBLIC_SITE_URL:-}
         VITE_START_PAGE: ${VITE_START_PAGE:-landing}
+        VITE_ANDROID_APP: ${VITE_ANDROID_APP:-false}
         VITE_PLAUSIBLE_DOMAIN: ${VITE_PLAUSIBLE_DOMAIN:-}
         VITE_PLAUSIBLE_SRC: ${VITE_PLAUSIBLE_SRC:-}
     # Files of earlier releases, kept for a week by the deploy scripts: nginx

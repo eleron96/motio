@@ -69,6 +69,7 @@ infra/scripts/install.sh up
 | Параметр | По умолчанию | |
 |---|---|---|
 | `VITE_START_PAGE` | `landing` | `app` открывает вход и приложение прямо по вашему адресу, без публичной стартовой страницы |
+| `VITE_ANDROID_APP` | `false` | `true` предлагает скачать приложение для Android; нужен подписанный файл приложения в вашем хранилище ([Конфигурация](https://github.com/eleron96/motio/blob/main/docs/configuration.md#site-address-and-analytics)) |
 | `VITE_FEATURE_PUSH` | `true` | push-уведомления в браузере и на телефонах |
 | `VITE_FEATURE_KANBAN` | `false` | доска рядом с таймлайном (бета) |
 | `VITE_FEATURE_ACCOUNT_DELETION` | `false` | люди могут сами удалить свою учётную запись |

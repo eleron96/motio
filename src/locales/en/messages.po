@@ -966,6 +966,14 @@ msgstr "An SMTP server is set, but MAILER_DRY_RUN=1 in .env keeps Motio's own em
 msgid "Analytics"
 msgstr "Analytics"
 
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Android 8.0 or newer."
+msgstr "Android 8.0 or newer."
+
+#: src/shared/ui/android-app-link.tsx
+msgid "Android app"
+msgstr "Android app"
+
 #: src/features/workspace/lib/starterTemplates/common.ts
 msgid "Anna Peters"
 msgstr "Anna Peters"
@@ -1169,6 +1177,10 @@ msgstr "Back"
 #: src/app/NotFoundPage.tsx
 msgid "Back to home"
 msgstr "Back to home"
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Back to Motio"
+msgstr "Back to Motio"
 
 #: src/features/admin/lib/auditText.ts
 msgid "Back to the default: {setting}"
@@ -1937,6 +1949,10 @@ msgstr "Could not save the changes. Try again."
 msgid "Could not send: {0}"
 msgstr "Could not send: {0}"
 
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Could not start the download. Please try again."
+msgstr "Could not start the download. Please try again."
+
 #: src/features/planner/hooks/useTaskWriteFailureToasts.ts
 msgid "Couldn't delete the task. It's back in place."
 msgstr "Couldn't delete the task. It's back in place."
@@ -2508,8 +2524,8 @@ msgid "Delete workspace?"
 msgstr "Delete workspace?"
 
 #: src/features/legal/pages/SupportPage.tsx
-msgid "Delete your account: Account settings → Delete account in the iPhone app, or Account settings → Danger zone on the website."
-msgstr "Delete your account: Account settings → Delete account in the iPhone app, or Account settings → Danger zone on the website."
+msgid "Delete your account: Account settings → Delete account in the phone apps, or Account settings → Danger zone on the website."
+msgstr "Delete your account: Account settings → Delete account in the phone apps, or Account settings → Danger zone on the website."
 
 #: src/features/projects/components/projectCard/ProjectCardHeader.tsx
 #: src/features/projects/components/projectCard/ProjectCardSidebar.tsx
@@ -2738,6 +2754,14 @@ msgstr "Download export"
 #: src/features/admin/components/AdminSupportReport.tsx
 msgid "Download report"
 msgstr "Download report"
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Download the app"
+msgstr "Download the app"
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Download the Motio app for Android phones."
+msgstr "Download the Motio app for Android phones."
 
 #: src/features/admin/components/AdminSupportReport.tsx
 msgid "Downloaded. Have a look before sending it: there are no names, addresses or secrets in it."
@@ -3562,6 +3586,10 @@ msgstr "Generate a new export"
 msgid "Get notified in this browser about your tasks, even when Motio isn't open."
 msgstr "Get notified in this browser about your tasks, even when Motio isn't open."
 
+#: src/features/marketing/components/landing/LandingSections.tsx
+msgid "Get the app →"
+msgstr "Get the app →"
+
 #: src/features/onboarding/components/MobileOnboardingCards.tsx
 msgid "Getting started"
 msgstr "Getting started"
@@ -3794,6 +3822,10 @@ msgstr "Hospital wing"
 msgid "How to connect"
 msgstr "How to connect"
 
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "How to install"
+msgstr "How to install"
+
 #: src/features/workspace/components/WorkspaceMobileMenuSheet.tsx
 msgid "How to work in Motio"
 msgstr "How to work in Motio"
@@ -4015,6 +4047,10 @@ msgstr "Invites"
 #: src/features/marketing/components/landing/LandingSections.tsx
 msgid "It doesn't try to be everything at once. No custom fields, no complex automations, no formulas. One main screen, the timeline, and a quick way to see who's working on what. A board of status columns is there too, if you want it."
 msgstr "It doesn't try to be everything at once. No custom fields, no complex automations, no formulas. One main screen, the timeline, and a quick way to see who's working on what. A board of status columns is there too, if you want it."
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "It is easiest to open this page on the phone itself:"
+msgstr "It is easiest to open this page on the phone itself:"
 
 #: src/features/auth/components/AccountRestoreScreen.tsx
 msgid "It will be permanently purged {purgeLabel}."
@@ -4611,6 +4647,12 @@ msgid "Motio — see who’s doing what this week, across every project"
 msgstr "Motio — see who’s doing what this week, across every project"
 
 #: src/features/marketing/components/landing/LandingSections.tsx
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Motio for Android"
+msgstr "Motio for Android"
+
+#: src/features/marketing/components/landing/LandingSections.tsx
 msgid "Motio grew out of exactly this boring but very real problem."
 msgstr "Motio grew out of exactly this boring but very real problem."
 
@@ -4787,6 +4829,10 @@ msgstr "New type name..."
 #: src/features/dashboard/components/WidgetEditorDialog.tsx
 msgid "New widget"
 msgstr "New widget"
+
+#: src/features/marketing/pages/LandingPage.tsx
+msgid "New: Motio for Android"
+msgstr "New: Motio for Android"
 
 #: src/features/members/components/MemberTasksPanel.tsx
 #: src/features/onboarding/components/MobileOnboardingCards.tsx
@@ -5652,6 +5698,10 @@ msgstr "Open source under AGPL-3.0"
 #: src/features/planner/components/timeline/TimelineSearchOverlay.tsx
 msgid "Open task"
 msgstr "Open task"
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Open the downloaded file: it is in the notifications or in the Downloads folder."
+msgstr "Open the downloaded file: it is in the notifications or in the Downloads folder."
 
 #: src/features/marketing/components/landing/LandingSections.tsx
 msgid "Open the guide →"
@@ -6519,6 +6569,7 @@ msgstr "Restoring…"
 
 #: src/features/dashboard/components/WorkloadHeatmapBoard.tsx
 #: src/features/dashboard/components/WorkloadHeatmapMobile.tsx
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
 #: src/features/planner/components/timeline/TimelineSearchStrip.tsx
 msgid "Retry"
 msgstr "Retry"
@@ -7351,6 +7402,10 @@ msgstr "Someone"
 msgid "Someone changed the description while you were writing. Your text is kept here."
 msgstr "Someone changed the description while you were writing. Your text is kept here."
 
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Something does not work? Write to <0>{CONTACT}</0>."
+msgstr "Something does not work? Write to <0>{CONTACT}</0>."
+
 #: src/app/PageErrorBoundary.tsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
@@ -7585,6 +7640,10 @@ msgstr "Take access away when someone leaves a group"
 msgid "Tap a task for a quick look"
 msgstr "Tap a task for a quick look"
 
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Tap Install, open Motio and sign in with the same email and password as on the website."
+msgstr "Tap Install, open Motio and sign in with the same email and password as on the website."
+
 #: src/features/onboarding/components/MobileOnboardingCards.tsx
 msgid "Tap the pencil button at the bottom, or double-tap an empty day in someone's row."
 msgstr "Tap the pencil button at the bottom, or double-tap an empty day in someone's row."
@@ -7780,9 +7839,25 @@ msgstr "The address is confirmed."
 msgid "The address is not confirmed: with confirmation on, Keycloak asks for it at sign-in."
 msgstr "The address is not confirmed: with confirmation on, Keycloak asks for it at sign-in."
 
+#: src/shared/ui/android-logo.tsx
+msgid "The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License."
+msgstr "The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License."
+
 #: src/features/admin/components/AdminAnnouncementForm.tsx
 msgid "The announcement and its delivery history will be gone for good."
 msgstr "The announcement and its delivery history will be gone for good."
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "The app cannot be downloaded right now. Please try again later."
+msgstr "The app cannot be downloaded right now. Please try again later."
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "The app is not from Google Play, so the phone will ask for permission. Turn it on and go back. You can turn it off again afterwards."
+msgstr "The app is not from Google Play, so the phone will ask for permission. Turn it on and go back. You can turn it off again afterwards."
+
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "The app tells you about new versions itself. While it is closed, notifications arrive with a delay of 15 minutes or more."
+msgstr "The app tells you about new versions itself. While it is closed, notifications arrive with a delay of 15 minutes or more."
 
 #: src/features/admin/pages/AdminBackupsPage.tsx
 msgid "The database will be replaced with backup {name}."
@@ -7792,6 +7867,10 @@ msgstr "The database will be replaced with backup {name}."
 #: src/features/planner/hooks/useAddTaskTimeOff.ts
 msgid "The end date cannot be earlier than the start date."
 msgstr "The end date cannot be earlier than the start date."
+
+#: src/features/marketing/components/landing/LandingSections.tsx
+msgid "The first version of the app is out: the timeline, tasks, projects and calendar on your phone. Android 8.0 or newer."
+msgstr "The first version of the app is out: the timeline, tasks, projects and calendar on your phone. Android 8.0 or newer."
 
 #: src/features/admin/pages/AdminInvitationsPage.tsx
 msgid "The invitation for {email} is revoked."
@@ -8161,6 +8240,10 @@ msgstr "To"
 msgctxt "task status"
 msgid "To do"
 msgstr "To do"
+
+#: src/features/marketing/components/landing/LandingSections.tsx
+msgid "To download it, sign up or <0>sign in</0>."
+msgstr "To download it, sign up or <0>sign in</0>."
 
 #: src/features/auth/components/AccountNotificationsSection.tsx
 msgid "To get push notifications on iOS, add Motio to your Home Screen: tap Share in Safari, choose \"Add to Home Screen\", then enable notifications here in the installed app."
@@ -8652,6 +8735,11 @@ msgstr "Version {0}"
 msgid "Version {0} is available."
 msgstr "Version {0} is available."
 
+#. placeholder {0}: release.versionName
+#: src/features/mobile-app/pages/AndroidAppPage.tsx
+msgid "Version {0}."
+msgstr "Version {0}."
+
 #: src/features/auth/components/ReleaseNotesDialog.tsx
 msgid "Version {APP_VERSION}"
 msgstr "Version {APP_VERSION}"
@@ -9020,8 +9108,8 @@ msgid "Write an email"
 msgstr "Write an email"
 
 #: src/features/legal/pages/SupportPage.tsx
-msgid "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website or in the iPhone app, and the app version: it is at the bottom of App settings."
-msgstr "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website or in the iPhone app, and the app version: it is at the bottom of App settings."
+msgid "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website, in the iPhone app or in the Android app, and the app version: on iPhone it is at the bottom of App settings, on Android at the bottom of the menu."
+msgstr "Write to <0>{CONTACT}</0>. Tell us whether the problem is on the website, in the iPhone app or in the Android app, and the app version: on iPhone it is at the bottom of App settings, on Android at the bottom of the menu."
 
 #: src/features/planner/components/RepeatPopoverField.tsx
 msgid "Yearly"

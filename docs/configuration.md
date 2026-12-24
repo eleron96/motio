@@ -293,6 +293,11 @@ Built into `web` at build time (`vite/siteIdentity.ts`):
   the public start page with the demo link, `app` goes straight to sign-in and the
   app. With `app` the source code link moves from the start page to the version
   line in account settings.
+- `VITE_ANDROID_APP` — `true` offers the Android app: a block on the start page, a link in
+  account settings on a computer, and the download page `/app/android` for signed-in
+  people. Default `false`. Turn it on only when the signed
+  APK and `android/latest.json` are in the `app-releases` bucket
+  ([Architecture](architecture.md#android-app-updates)).
 - `VITE_PLAUSIBLE_DOMAIN`, `VITE_PLAUSIBLE_SRC` — page-view analytics with a
   Plausible-compatible script (`data-domain` and script URL). Set both or neither;
   empty means the page loads no analytics script. A self-hosted install sends
@@ -301,7 +306,8 @@ Built into `web` at build time (`vite/siteIdentity.ts`):
 
 The motio.nikog.net deploy (`prod-compose.sh`) fills in its own analytics values when
 the server `.env` has no `VITE_PLAUSIBLE_*` keys; a key present in `.env`, even
-empty, wins.
+empty, wins. In the same way it turns on `VITE_ANDROID_APP`, and so does the testing
+deploy (`test-compose.sh`).
 
 ## Self-hosted install (`install.sh`)
 
