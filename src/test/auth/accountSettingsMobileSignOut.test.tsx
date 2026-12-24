@@ -23,6 +23,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 
 const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
+  signOutEverywhere: vi.fn(),
+  isDemo: false,
   fetchProfileSettings: vi.fn(async () => ({
     data: { displayName: 'Alice', preferences: {}, marketingEmailsOptIn: false },
     error: undefined,
@@ -44,6 +46,7 @@ vi.mock('@/features/auth/store/authStore', () => ({
       updateAvatarUrl: vi.fn(),
       profileAvatarUrl: null,
       signOut: mocks.signOut,
+      signOutEverywhere: mocks.signOutEverywhere,
       fetchProfileSettings: mocks.fetchProfileSettings,
       updateProfilePreferences: mocks.updateProfilePreferences,
       updateMarketingEmailsOptIn: vi.fn(async () => ({ error: undefined })),
@@ -91,7 +94,7 @@ vi.mock('@/features/auth/components/DeleteAccountWizard', () => ({
 }));
 
 vi.mock('@/features/demo/hooks/useIsDemo', () => ({
-  useIsDemo: () => false,
+  useIsDemo: () => mocks.isDemo,
   isDemoRoute: () => false,
   useAppBasePath: () => '/app',
 }));
@@ -111,9 +114,14 @@ const renderDialog = async () => {
   const onOpenChange = vi.fn();
   render(<AccountSettingsDialog open onOpenChange={onOpenChange} />);
   // The profile section loads asynchronously; wait for its content.
-  await screen.findByRole('button', { name: /Sign out/ });
+  await screen.findByRole('button', { name: 'Sign out' });
   return { onOpenChange };
 };
+
+beforeEach(() => {
+  mocks.signOutEverywhere.mockReset().mockResolvedValue({});
+  mocks.isDemo = false;
+});
 
 describe('Account settings sign-out on mobile', () => {
   beforeEach(() => {
@@ -124,7 +132,7 @@ describe('Account settings sign-out on mobile', () => {
   it('is a pill, not a full-width bar', async () => {
     await renderDialog();
 
-    const button = screen.getByRole('button', { name: /Sign out/ });
+    const button = screen.getByRole('button', { name: 'Sign out' });
     expect(button.className).toContain('rounded-full');
     expect(button.className).not.toContain('w-full');
   });
@@ -133,7 +141,7 @@ describe('Account settings sign-out on mobile', () => {
     const user = userEvent.setup();
     await renderDialog();
 
-    await user.click(screen.getByRole('button', { name: /Sign out/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     const confirm = await screen.findByRole('alertdialog');
     expect(mocks.signOut).not.toHaveBeenCalled();
@@ -145,9 +153,9 @@ describe('Account settings sign-out on mobile', () => {
     expect(mocks.signOut).not.toHaveBeenCalled();
     expect(confirm).toBeDefined();
 
-    await user.click(screen.getByRole('button', { name: /Sign out/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
     const confirmAgain = await screen.findByRole('alertdialog');
-    const confirmAction = within(confirmAgain).getByRole('button', { name: /Sign out/ });
+    const confirmAction = within(confirmAgain).getByRole('button', { name: 'Sign out' });
     await user.click(confirmAction);
 
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
@@ -158,9 +166,50 @@ describe('Account settings sign-out on mobile', () => {
     const user = userEvent.setup();
     await renderDialog();
 
-    await user.click(screen.getByRole('button', { name: /Sign out/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe.each([['phone', true], ['computer', false]])('Sign out on all devices, on a %s', (_name, isMobile) => {
+  beforeEach(() => {
+    mocks.signOut.mockReset();
+    mocks.isMobile = isMobile;
+  });
+
+  it('always asks first', async () => {
+    const user = userEvent.setup();
+    await renderDialog();
+
+    await user.click(screen.getByRole('button', { name: 'Sign out on all devices' }));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(mocks.signOutEverywhere).not.toHaveBeenCalled();
+
+    await user.click(within(confirm).getByRole('button', { name: 'Sign out everywhere' }));
+    expect(mocks.signOutEverywhere).toHaveBeenCalledTimes(1);
+    expect(mocks.signOut).not.toHaveBeenCalled();
+  });
+
+  it('says so when it did not work and lets the person try again', async () => {
+    mocks.signOutEverywhere.mockResolvedValue({ error: 'boom' });
+    const user = userEvent.setup();
+    await renderDialog();
+
+    await user.click(screen.getByRole('button', { name: 'Sign out on all devices' }));
+    const confirm = await screen.findByRole('alertdialog');
+    await user.click(within(confirm).getByRole('button', { name: 'Sign out everywhere' }));
+
+    expect(await within(confirm).findByRole('alert')).toHaveTextContent(/Couldn't sign out on all devices/);
+    expect(within(confirm).getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled();
+  });
+
+  it('is not offered in the demo', async () => {
+    mocks.isDemo = true;
+    render(<AccountSettingsDialog open onOpenChange={vi.fn()} />);
+
+    await screen.findByRole('button', { name: 'Exit demo' });
+    expect(screen.queryByRole('button', { name: 'Sign out on all devices' })).not.toBeInTheDocument();
   });
 });

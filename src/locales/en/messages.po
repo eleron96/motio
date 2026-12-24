@@ -1341,6 +1341,7 @@ msgstr "Call"
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/DeleteAccountWizard.tsx
+#: src/features/auth/components/SignOutEverywhereButton.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
@@ -1967,6 +1968,10 @@ msgstr "Couldn't search all tasks: only the loaded ones were checked"
 #: src/features/workspace/components/StarterTemplateChooser.tsx
 msgid "Couldn't set up the workspace. Try again."
 msgstr "Couldn't set up the workspace. Try again."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Couldn't sign out on all devices. Check your connection and try again."
+msgstr "Couldn't sign out on all devices. Check your connection and try again."
 
 #: src/features/planner/hooks/useTaskUndoToasts.ts
 msgid "Couldn't undo — the task was already changed"
@@ -7239,6 +7244,18 @@ msgstr "Sign in required"
 msgid "Sign out"
 msgstr "Sign out"
 
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out everywhere"
+msgstr "Sign out everywhere"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices"
+msgstr "Sign out on all devices"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices?"
+msgstr "Sign out on all devices?"
+
 #: src/features/auth/components/AccountSettingsDialog.tsx
 msgid "Sign out?"
 msgstr "Sign out?"
@@ -9092,6 +9109,10 @@ msgstr "You need to sign in again before adding comments."
 #: src/features/auth/pages/InvitePage.tsx
 msgid "You were added to a new workspace."
 msgstr "You were added to a new workspace."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "You will be signed out here, in other browsers and in the phone apps. A device that is in use right now may stay signed in for up to a day."
+msgstr "You will be signed out here, in other browsers and in the phone apps. A device that is in use right now may stay signed in for up to a day."
 
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx

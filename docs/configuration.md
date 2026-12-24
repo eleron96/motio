@@ -256,8 +256,9 @@ The app registers after the user grants permission and can fall back to
 local notifications if registration is unavailable. Bindings expire after
 30 days without renewal and end with the sign-in they were registered under:
 once GoTrue has closed that session, the device gets nothing more until the
-person signs in again (migration 0200). **Sign out** on the website closes all
-sessions of the person, the phone's included. Only unread notifications created after
+person signs in again (migration 0200). **Sign out** on the website closes only the
+session of that browser; **Sign out on all devices** closes every session of the
+person, the phone's included. Only unread notifications created after
 registration within the last hour are eligible, and only of the kinds the
 device asked for at registration: `task_assigned`, `comment_mention`,
 `task_updated`, `task_reminder`, and for tracked projects

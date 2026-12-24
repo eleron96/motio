@@ -1341,6 +1341,7 @@ msgstr "Позвонить"
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/DeleteAccountWizard.tsx
+#: src/features/auth/components/SignOutEverywhereButton.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
@@ -1967,6 +1968,10 @@ msgstr "Поиск по всем задачам не удался: провер�
 #: src/features/workspace/components/StarterTemplateChooser.tsx
 msgid "Couldn't set up the workspace. Try again."
 msgstr "Не получилось подготовить пространство. Попробуйте ещё раз."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Couldn't sign out on all devices. Check your connection and try again."
+msgstr "Не удалось выйти на всех устройствах. Проверьте соединение и попробуйте ещё раз."
 
 #: src/features/planner/hooks/useTaskUndoToasts.ts
 msgid "Couldn't undo — the task was already changed"
@@ -7239,6 +7244,18 @@ msgstr "Требуется вход"
 msgid "Sign out"
 msgstr "Выйти"
 
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out everywhere"
+msgstr "Выйти везде"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices"
+msgstr "Выйти на всех устройствах"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices?"
+msgstr "Выйти на всех устройствах?"
+
 #: src/features/auth/components/AccountSettingsDialog.tsx
 msgid "Sign out?"
 msgstr "Выйти из аккаунта?"
@@ -9092,6 +9109,10 @@ msgstr "Войдите снова, чтобы добавлять коммент�
 #: src/features/auth/pages/InvitePage.tsx
 msgid "You were added to a new workspace."
 msgstr "Вы добавлены в новое рабочее пространство."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "You will be signed out here, in other browsers and in the phone apps. A device that is in use right now may stay signed in for up to a day."
+msgstr "Вы выйдете здесь, в других браузерах и в приложениях на телефоне. Устройство, которым прямо сейчас пользуются, может остаться в системе ещё до суток."
 
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx

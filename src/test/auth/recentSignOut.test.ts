@@ -1,38 +1,37 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  consumeRecentSignOut,
+  clearRecentSignOut,
+  hasRecentSignOut,
   markRecentSignOut,
 } from '@/features/auth/lib/recentSignOut';
 
-const RECENT_SIGN_OUT_KEY = 'motio_recent_sign_out_at';
-const RECENT_SIGN_OUT_TTL_MS = 5 * 60 * 1000;
-
 describe('recent sign out marker', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     window.sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('consumes a fresh marker once', () => {
-    vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    markRecentSignOut();
-    vi.spyOn(Date, 'now').mockReturnValue(1_500);
-
-    expect(consumeRecentSignOut()).toBe(true);
-    expect(consumeRecentSignOut()).toBe(false);
+  it('is absent until someone signs out', () => {
+    expect(hasRecentSignOut()).toBe(false);
   });
 
-  it('expires marker after ttl', () => {
-    vi.spyOn(Date, 'now').mockReturnValue(2_000);
+  // A new tab, hours later: the sign-in page may still remember the person.
+  it('holds for the whole browser until the next sign-in', () => {
     markRecentSignOut();
-    vi.spyOn(Date, 'now').mockReturnValue(2_000 + RECENT_SIGN_OUT_TTL_MS + 1);
+    window.sessionStorage.clear();
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 24 * 60 * 60 * 1000);
 
-    expect(consumeRecentSignOut()).toBe(false);
+    expect(hasRecentSignOut()).toBe(true);
+    expect(hasRecentSignOut()).toBe(true);
+
+    clearRecentSignOut();
+    expect(hasRecentSignOut()).toBe(false);
   });
 
-  it('ignores malformed marker', () => {
-    window.sessionStorage.setItem(RECENT_SIGN_OUT_KEY, 'bad-value');
+  it('does not stop the sign-out when storage is full', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
 
-    expect(consumeRecentSignOut()).toBe(false);
+    expect(() => markRecentSignOut()).not.toThrow();
   });
 });

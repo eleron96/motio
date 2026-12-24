@@ -9,6 +9,7 @@ import { handler as mailerHandler } from "../mailer/index.ts";
 import { handler as mcpHandler } from "../mcp/index.ts";
 import { handler as notificationsHandler } from "../notifications/index.ts";
 import { handler as pushHandler } from "../push/index.ts";
+import { handler as sessionsHandler } from "../sessions/index.ts";
 import { handler as taskMediaHandler } from "../task-media/index.ts";
 
 const jsonNotFound = () =>
@@ -28,6 +29,7 @@ const handlers: Record<string, (req: Request) => Promise<Response>> = {
   mcp: mcpHandler,
   notifications: notificationsHandler,
   push: pushHandler,
+  sessions: sessionsHandler,
   "task-media": taskMediaHandler,
 };
 

@@ -51,6 +51,14 @@ SPA     : supabase.auth.signInWithOAuth({ provider: 'keycloak' }) → GoTrue /au
 Logout  : /oauth2/sign_out → oauth2-proxy backend logout → Keycloak end-session (id_token_hint) → /
 ```
 
+**Sign out** ends the GoTrue session of this browser only (`scope: 'local'`); its other tabs
+follow, and until the next sign-in `/auth` sends `prompt=login`, so that a Keycloak session
+that is still alive does not let the browser straight back in. **Sign out on all devices**
+first ends the person's Keycloak sessions (Edge Function `sessions`), then every GoTrue
+session. An access token already issued stays valid until it expires (`GOTRUE_JWT_EXP`, a
+day); an open website notices earlier, since on a return to the tab it asks GoTrue whether
+the session still exists, at most every five minutes.
+
 In production Caddy serves the public paths (`/`, `/app*`, `/demo*`, `/invite*`,
 `/privacy*`, `/terms*`, `/support*`, static assets, `/.well-known/motio.json`) straight from `web`,
 and oauth2-proxy stays the catch-all for everything else. The plain `Browser → oauth2-proxy → Keycloak →
@@ -95,7 +103,7 @@ lets the testing stack stay self-contained when importing the production baselin
 
 Routed through `main` under `/functions/v1/`: `account-purge`, `admin`, `api`,
 `data-export`, `holidays`, `invite`, `mailer`, `mcp`, `notifications`, `push`,
-`task-media`. The subsections below cover the ones with a non-trivial contract.
+`sessions`, `task-media`. The subsections below cover the ones with a non-trivial contract.
 
 The notification bell reads through the `inbox_list` database function (migration
 0166, one PostgREST call); `notifications` only changes them (read, unread,

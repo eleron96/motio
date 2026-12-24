@@ -1341,6 +1341,7 @@ msgstr "Anrufen"
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/AccountSettingsDialog.tsx
 #: src/features/auth/components/DeleteAccountWizard.tsx
+#: src/features/auth/components/SignOutEverywhereButton.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
 #: src/features/dashboard/components/DashboardManageDialogs.tsx
@@ -1967,6 +1968,10 @@ msgstr "Suche in allen Aufgaben fehlgeschlagen: Nur die geladenen wurden geprüf
 #: src/features/workspace/components/StarterTemplateChooser.tsx
 msgid "Couldn't set up the workspace. Try again."
 msgstr "Der Arbeitsbereich konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Couldn't sign out on all devices. Check your connection and try again."
+msgstr "Die Abmeldung auf allen Geräten ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
 
 #: src/features/planner/hooks/useTaskUndoToasts.ts
 msgid "Couldn't undo — the task was already changed"
@@ -7239,6 +7244,18 @@ msgstr "Anmeldung erforderlich"
 msgid "Sign out"
 msgstr "Abmelden"
 
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out everywhere"
+msgstr "Überall abmelden"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices"
+msgstr "Auf allen Geräten abmelden"
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "Sign out on all devices?"
+msgstr "Auf allen Geräten abmelden?"
+
 #: src/features/auth/components/AccountSettingsDialog.tsx
 msgid "Sign out?"
 msgstr "Abmelden?"
@@ -9092,6 +9109,10 @@ msgstr "Melden Sie sich erneut an, um Kommentare hinzuzufügen."
 #: src/features/auth/pages/InvitePage.tsx
 msgid "You were added to a new workspace."
 msgstr "Sie wurden einem neuen Arbeitsbereich hinzugefügt."
+
+#: src/features/auth/components/SignOutEverywhereButton.tsx
+msgid "You will be signed out here, in other browsers and in the phone apps. A device that is in use right now may stay signed in for up to a day."
+msgstr "Sie werden hier, in anderen Browsern und in den Handy-Apps abgemeldet. Ein Gerät, das gerade benutzt wird, kann noch bis zu einem Tag angemeldet bleiben."
 
 #: src/features/workspace/components/WorkspaceLeaveDialogs.tsx
 #: src/features/workspace/components/WorkspaceMemberDetailScreen.tsx

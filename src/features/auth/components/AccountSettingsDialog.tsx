@@ -45,6 +45,7 @@ import { ReleaseNotesDialog } from './ReleaseNotesDialog';
 import { ProfileSummary } from './ProfileSummary';
 import { useProfileSummary } from '@/features/auth/hooks/useProfileSummary';
 import { DeleteAccountWizard } from './DeleteAccountWizard';
+import { SignOutEverywhereButton } from './SignOutEverywhereButton';
 import { DataExportButton } from './DataExportButton';
 import { isAccountDeletionEnabled } from '@/shared/lib/featureFlags';
 import { useIsDemo } from '@/features/demo/hooks/useIsDemo';
@@ -283,6 +284,7 @@ export const AccountSettingsDialog: React.FC<AccountSettingsDialogProps> = ({ op
       {/* On a phone this button moves to the very bottom of the section (see
           sectionContent below), so it isn't sitting where the thumb scrolls. */}
       {!isMobile && signOutButton}
+      {!isMobile && !isDemo && <SignOutEverywhereButton />}
     </div>
   </div>
   );
@@ -370,8 +372,9 @@ export const AccountSettingsDialog: React.FC<AccountSettingsDialogProps> = ({ op
       // the screen so a scrolling thumb never lands on it.
       <div className="flex min-h-full flex-col">
         {profileContent}
-        <div className="mt-auto flex justify-center pb-1 pt-10">
+        <div className="mt-auto flex flex-col items-center gap-2 pb-1 pt-10">
           {signOutButton}
+          {!isDemo && <SignOutEverywhereButton />}
         </div>
       </div>
     ) : profileContent,

@@ -10,7 +10,7 @@ import { useLocaleStore } from '@/shared/store/localeStore';
 import { localeLabels, type Locale } from '@/shared/lib/locale';
 import { setPendingLocale } from '@/features/auth/lib/pendingLocale';
 import { buildAuthPath, getAuthRecoveryPath, getRedirectTargetFromSearch } from '@/features/auth/lib/authRedirect';
-import { consumeRecentSignOut } from '@/features/auth/lib/recentSignOut';
+import { clearRecentSignOut, hasRecentSignOut } from '@/features/auth/lib/recentSignOut';
 import { t } from '@lingui/macro';
 import { usePageSeo } from '@/shared/lib/seo/usePageSeo';
 
@@ -37,7 +37,6 @@ const AuthPage: React.FC = () => {
     signOutRedirectInProgress: state.signOutRedirectInProgress,
     setSignOutRedirectInProgress: state.setSignOutRedirectInProgress,
   })));
-  const forceLoginRef = useRef<boolean>(consumeRecentSignOut());
 
   const [submitting, setSubmitting] = useState(false);
   const [oauthAttempted, setOauthAttempted] = useState(false);
@@ -67,6 +66,12 @@ const AuthPage: React.FC = () => {
     const searchParams = new URLSearchParams(location.search);
     return searchParams.has('code');
   }, [location.search]);
+  // After a sign-out the sign-in page must ask for the password. Coming back
+  // from it with a code means it just did: a retry need not ask again.
+  const forceLoginRef = useRef<boolean>(!hasOauthCode && hasRecentSignOut());
+  useEffect(() => {
+    if (hasOauthCode) clearRecentSignOut();
+  }, [hasOauthCode]);
 
   const redirectTarget = useMemo(() => {
     return getRedirectTargetFromSearch(location.search);
