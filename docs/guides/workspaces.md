@@ -38,7 +38,8 @@ you can change depends on your [role](#roles).
 
 - **Workspace name.**
 - **Holiday calendar** — the country whose public holidays are hatched on the timeline
-  and counted on the heatmap, and optionally a **Region** with holidays of its own.
+  and counted on the heatmap, and optionally a **Region** with holidays of its own. A new
+  workspace takes the country from your browser's time zone; change it here if it is wrong.
 - **Days off for everyone** (where your server allows it) — a company closure or
   collective leave: a name and the first and last day. These days look like public
   holidays on the timeline, in the calendar and on the heatmap; nobody's own time off

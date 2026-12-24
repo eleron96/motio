@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { getBrowserTimeZone } from '@/shared/lib/timeZone';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import { workspaceSyncService } from '@/application/workspace/workspaceSyncService';
 import { normalizeHolidayRegionCode } from '@/shared/domain/holidayRegion';
@@ -33,6 +34,34 @@ type WorkspaceListActions = Pick<
   | 'updateWorkspaceHeatmapEnabled'
   | 'updateWorkspaceHeatmapCapacity'
 >;
+
+/**
+ * Sets the holidays of a workspace this browser has just created to the country
+ * of its time zone. Never for a workspace that already existed. When the country
+ * cannot be told or saved, the default stays and an admin can pick another one.
+ */
+const setHolidayCountryFromTimeZone = async (workspaceId: string, ownerId: string): Promise<void> => {
+  try {
+    // On demand: the table is only needed when a workspace is created.
+    const { getCountryForTimeZone } = await import('@/shared/domain/timeZoneCountry');
+    const country = getCountryForTimeZone(getBrowserTimeZone());
+    if (!country) return;
+    const { error } = await supabase
+      .from('workspaces')
+      .update({ holiday_country: country, holiday_region: null })
+      .eq('id', workspaceId)
+      .eq('owner_id', ownerId);
+    if (error) throw new Error(error.message);
+  } catch (error) {
+    console.error({
+      module: 'auth.store',
+      action: 'setHolidayCountryFromTimeZone',
+      workspaceId,
+      result: 'error',
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+};
 
 export const createWorkspaceListActions = (
   set: AuthSetState,
@@ -94,13 +123,17 @@ export const createWorkspaceListActions = (
         // так что читать его на стороне БД было бы гонкой. Стартовые статусы,
         // типы и теги создаются сразу на языке человека.
         const seedLocale = useLocaleStore.getState().locale;
-        const { error: ensureError } = await supabase.rpc('ensure_initial_workspace', {
+        const { data: ensuredId, error: ensureError } = await supabase.rpc('ensure_initial_workspace', {
           default_workspace_name: DEFAULT_WORKSPACE_NAMES[seedLocale],
           p_locale: seedLocale,
         });
         if (ensureError) {
           console.error(ensureError);
           return;
+        }
+        // The list was empty a moment ago, so a workspace of one's own is new.
+        if (typeof ensuredId === 'string') {
+          await setHolidayCountryFromTimeZone(ensuredId, user.id);
         }
         workspaces = await loadWorkspaces();
         if (!workspaces || workspaces.length === 0) return;
@@ -148,6 +181,8 @@ export const createWorkspaceListActions = (
       });
       if (error) return { error: error.message };
       const createdId = typeof data === 'string' ? data : null;
+      const ownerId = get().user?.id;
+      if (createdId && ownerId) await setHolidayCountryFromTimeZone(createdId, ownerId);
 
       // Template first, switch second: the new workspace opens already filled
       // in instead of flashing the chooser. Should laying the template in fail,
