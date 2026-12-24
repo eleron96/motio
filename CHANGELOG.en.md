@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Web addresses in task comments are now links that open in a new tab, in older comments too.
+
+### Changed
+- "Sign out" on the website now signs you out in this browser only: your phone and other computers stay signed in. If a device is lost, use "Sign out on all devices" in the account settings.
+- A new workspace starts with the public holidays of your country, taken from your browser's time zone. You can change the country in the workspace settings. Existing workspaces stay as they are.
 
 ## [0.10.101] - 2026-12-23
 ### Changed
