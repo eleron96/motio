@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   type AuthSession,
+  checkSessionStillExists,
   readCurrentSession,
   signOutLocally,
   subscribeToSessionChanges,
@@ -12,10 +13,14 @@ import {
   getAuthSessionStateFromStorageEvent,
   isSupabaseAuthStorageKey,
 } from '@/features/auth/lib/authSessionSync';
-import { markRecentSignOut } from '@/features/auth/lib/recentSignOut';
+import { clearRecentSignOut, markRecentSignOut } from '@/features/auth/lib/recentSignOut';
 
 // Screens that show the workspace's data (they all call loadWorkspaceData).
 const WORKSPACE_DATA_ROUTE = /^\/app(\/(dashboard|projects|members))?\/?$/;
+
+// How often a return to the tab asks whether the sign-in was ended elsewhere.
+// Opening the page needs no such check: whoami makes it.
+const SESSION_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
 /**
  * The workspace list and the workspace data used to load one after the other.
@@ -50,6 +55,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     let hasHydratedSession = false;
     let reconcileInFlight = false;
     let lastReconcileAt = 0;
+    let lastSessionCheckAt = Date.now();
 
     const sessionKey = (session: AuthSession | null) => {
       if (!session?.user) return 'signed-out';
@@ -72,6 +78,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       setSession(session);
       const nextAuthState: 'signed-in' | 'signed-out' = session?.user ? 'signed-in' : 'signed-out';
+      if (nextAuthState === 'signed-in' && lastAuthState !== 'signed-in') {
+        clearRecentSignOut();
+      }
       if (!hasHydratedSession) {
         hasHydratedSession = true;
         lastAuthState = nextAuthState;
@@ -127,6 +136,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return;
       }
       void reconcileSession('focus');
+      const now = Date.now();
+      if (lastAuthState === 'signed-in' && now - lastSessionCheckAt >= SESSION_CHECK_INTERVAL_MS) {
+        lastSessionCheckAt = now;
+        void checkSessionStillExists().catch(() => undefined);
+      }
     };
 
     const handleOnline = () => {

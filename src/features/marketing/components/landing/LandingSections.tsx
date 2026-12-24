@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
-import { t } from '@lingui/macro';
+import { t, Trans } from '@lingui/macro';
+import { useAuthStore } from '@/features/auth/store/authStore';
 import { Button } from '@/shared/ui/button';
+import { ANDROID_APP_PATH, offersAndroidApp } from '@/shared/lib/androidApp';
+import { AndroidLogo } from '@/shared/ui/android-logo';
 import { selfHostingGuideUrl, userGuideUrl } from '@/shared/lib/docsLinks';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import heatmapImage from '@/features/marketing/assets/heatmap.webp';
@@ -67,6 +70,46 @@ export const LandingHeatmap = () => {
       <p className="mt-3 text-center text-xs text-slate-400">
         {t`Experimental — a workspace admin switches it on in settings.`}
       </p>
+    </section>
+  );
+};
+
+// The Android app: downloaded after sign-in, so a guest goes to the sign-up form first.
+export const LandingAndroidApp = () => {
+  const user = useAuthStore((state) => state.user);
+  if (!offersAndroidApp()) return null;
+  const backToDownload = `redirect=${encodeURIComponent(ANDROID_APP_PATH)}`;
+  return (
+    <section id="android" className="mx-auto w-full max-w-[900px] scroll-mt-16 px-4 pt-24 sm:px-6 lg:px-10">
+      <div className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:flex-row sm:items-center sm:px-10">
+        <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#3DDC84]/15">
+          <AndroidLogo className="h-8 w-8" />
+        </span>
+        <div className="flex-1">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl" style={{ letterSpacing: '-0.3px' }}>
+            {t`Motio for Android`}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            {t`The first version of the app is out: the timeline, tasks, projects and calendar on your phone. Android 8.0 or newer.`}
+            {!user && (
+              <>
+                {' '}
+                <Trans>
+                  To download it, sign up or{' '}
+                  <Link to={`/auth?${backToDownload}`} className="font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900">
+                    sign in
+                  </Link>.
+                </Trans>
+              </>
+            )}
+          </p>
+        </div>
+        <Button asChild variant="outline" className="shrink-0">
+          <Link to={user ? ANDROID_APP_PATH : `/auth?intent=register&${backToDownload}`}>
+            {t`Get the app →`}
+          </Link>
+        </Button>
+      </div>
     </section>
   );
 };

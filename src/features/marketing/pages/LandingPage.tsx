@@ -4,12 +4,15 @@ import { t, Trans } from '@lingui/macro';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { Button } from '@/shared/ui/button';
 import { usePageSeo } from '@/shared/lib/seo/usePageSeo';
+import { offersAndroidApp } from '@/shared/lib/androidApp';
+import { AndroidLogo } from '@/shared/ui/android-logo';
 import { HeroClip } from '@/features/marketing/components/HeroClip';
 import { LandingStyles } from '@/features/marketing/components/landing/LandingStyles';
 import { LandingHeader } from '@/features/marketing/components/landing/LandingHeader';
 import { LandingDashboardDemo } from '@/features/marketing/components/landing/LandingDashboardDemo';
 import { LandingTimelineDemo } from '@/features/marketing/components/landing/LandingTimelineDemo';
 import {
+  LandingAndroidApp,
   LandingFeatures,
   LandingFinalCta,
   LandingGuide,
@@ -80,6 +83,15 @@ const LandingPage = () => {
             </Button>
           </div>
 
+          {offersAndroidApp() && (
+            <p className="mt-3 text-sm text-slate-500">
+              <a href="#android" className="inline-flex items-center gap-2 py-2.5 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900">
+                <AndroidLogo className="h-5 w-5" />
+                {t`New: Motio for Android`}
+              </a>
+            </p>
+          )}
+
           {/* the product itself, recorded in the live demo. No fade-in here: the poster
               is the largest thing on the first screen, and a delayed fade pushed it
               (and the page's LCP) back by a third of a second. */}
@@ -91,6 +103,7 @@ const LandingPage = () => {
         <LandingFeatures />
         <LandingHeatmap />
         <LandingDashboardDemo />
+        <LandingAndroidApp />
         <LandingGuide />
         <LandingSelfHosted />
         <LandingTimelineDemo />

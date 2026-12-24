@@ -24,6 +24,7 @@ import {
 import { toast } from '@/shared/ui/sonner';
 import { ImageLightbox } from '@/shared/ui/image-lightbox';
 import { LightboxImage, getClickedLightboxImage } from '@/shared/lib/lightboxImage';
+import { linkifyHtml } from '@/shared/lib/linkifyHtml';
 import { PersonAvatar } from '@/shared/components/PersonAvatar';
 import type { TaskComment } from '@/features/planner/types/planner';
 import { sanitizeCommentHtml, deleteTaskComment, updateTaskComment } from '@/infrastructure/tasks/taskCommentsRepository';
@@ -132,8 +133,8 @@ export const TaskCommentItem: React.FC<TaskCommentItemProps> = ({
           />
         ) : (
           <div
-            className="comment-body rich-text-editor border-0 ring-0 p-0 min-h-0 text-sm [&_img]:cursor-zoom-in"
-            dangerouslySetInnerHTML={{ __html: sanitizeCommentHtml(comment.content) }}
+            className="comment-body rich-text-editor border-0 ring-0 p-0 min-h-0 text-sm [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a]:[overflow-wrap:anywhere] [&_img]:cursor-zoom-in"
+            dangerouslySetInnerHTML={{ __html: linkifyHtml(sanitizeCommentHtml(comment.content)) }}
             onClick={(event) => {
               const image = getClickedLightboxImage(event);
               if (image) setLightboxImage(image);

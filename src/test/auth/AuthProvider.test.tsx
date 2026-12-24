@@ -1,11 +1,12 @@
 import { render, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { AUTH_SESSION_SYNC_STORAGE_KEY } from '@/features/auth/lib/authSessionSync';
 
 const supabaseMocks = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
   getSession: vi.fn(),
+  getUser: vi.fn(),
   signOut: vi.fn(),
   unsubscribe: vi.fn(),
 }));
@@ -30,6 +31,7 @@ const workspaceMocks = vi.hoisted(() => ({
 
 const recentSignOutMocks = vi.hoisted(() => ({
   markRecentSignOut: vi.fn(),
+  clearRecentSignOut: vi.fn(),
 }));
 
 vi.mock('@/shared/lib/supabaseClient', () => ({
@@ -37,6 +39,7 @@ vi.mock('@/shared/lib/supabaseClient', () => ({
     auth: {
       onAuthStateChange: supabaseMocks.onAuthStateChange,
       getSession: supabaseMocks.getSession,
+      getUser: supabaseMocks.getUser,
       signOut: supabaseMocks.signOut,
     },
   },
@@ -65,6 +68,7 @@ vi.mock('@/features/planner/store/plannerStore', () => ({
 
 vi.mock('@/features/auth/lib/recentSignOut', () => ({
   markRecentSignOut: recentSignOutMocks.markRecentSignOut,
+  clearRecentSignOut: recentSignOutMocks.clearRecentSignOut,
 }));
 
 import { AuthProvider } from '@/features/auth/providers/AuthProvider';
@@ -74,6 +78,7 @@ describe('AuthProvider', () => {
     vi.clearAllMocks();
     supabaseMocks.getSession.mockResolvedValue({ data: { session: null } });
     supabaseMocks.signOut.mockResolvedValue({ error: null });
+    supabaseMocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
     authStoreMocks.resolveSuperAdmin.mockResolvedValue(false);
     authStoreMocks.fetchWorkspaces.mockResolvedValue(undefined);
     authStoreMocks.fetchProfile.mockResolvedValue(undefined);
@@ -140,5 +145,50 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(authStoreMocks.fetchWorkspaces).toHaveBeenCalled());
     expect(plannerStoreMocks.loadWorkspaceData).not.toHaveBeenCalled();
+  });
+
+  it('forgets the sign-out once the person is signed in again', async () => {
+    supabaseMocks.getSession.mockResolvedValue({ data: { session: signedIn } });
+
+    render(<AuthProvider><div>child</div></AuthProvider>);
+
+    await waitFor(() => expect(recentSignOutMocks.clearRecentSignOut).toHaveBeenCalledTimes(1));
+  });
+
+  // "Sign out on all devices" pressed elsewhere: this browser's token would
+  // still be accepted for a day.
+  describe('asks on a return to the tab whether the sign-in still exists', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const returnToTab = async (afterMs: number) => {
+      vi.setSystemTime(Date.now() + afterMs);
+      window.dispatchEvent(new Event('focus'));
+      await Promise.resolve();
+    };
+
+    it('at most every five minutes', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      supabaseMocks.getSession.mockResolvedValue({ data: { session: signedIn } });
+      render(<AuthProvider><div>child</div></AuthProvider>);
+      await waitFor(() => expect(authStoreMocks.fetchWorkspaces).toHaveBeenCalled());
+
+      await returnToTab(60_000);
+      expect(supabaseMocks.getUser).not.toHaveBeenCalled();
+
+      await returnToTab(5 * 60_000);
+      expect(supabaseMocks.getUser).toHaveBeenCalledTimes(1);
+
+      await returnToTab(60_000);
+      expect(supabaseMocks.getUser).toHaveBeenCalledTimes(1);
+    });
+
+    it('and not when nobody is signed in', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      render(<AuthProvider><div>child</div></AuthProvider>);
+      await waitFor(() => expect(supabaseMocks.getSession).toHaveBeenCalled());
+
+      await returnToTab(10 * 60_000);
+      expect(supabaseMocks.getUser).not.toHaveBeenCalled();
+    });
   });
 });

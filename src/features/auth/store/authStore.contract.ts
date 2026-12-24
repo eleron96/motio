@@ -165,7 +165,10 @@ export interface AuthState {
   signUp: (email: string, password: string) => Promise<{ error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ error?: string }>;
   updatePassword: (password: string) => Promise<{ error?: string }>;
+  /** Ends the sign-in of this browser (every tab); other devices stay signed in. */
   signOut: () => Promise<void>;
+  /** Ends the sign-in on every device. On an error nothing changes here. */
+  signOutEverywhere: () => Promise<{ error?: string }>;
   fetchWorkspaces: () => Promise<void>;
   fetchProfile: () => Promise<void>;
   setCurrentWorkspaceId: (id: string | null) => void;

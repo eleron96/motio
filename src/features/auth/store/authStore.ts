@@ -1,21 +1,18 @@
 import { create } from 'zustand';
-import { forgetPersistedSession, supabase } from '@/shared/lib/supabaseClient';
+import { supabase } from '@/shared/lib/supabaseClient';
 import { useLocaleStore } from '@/shared/store/localeStore';
-import { useAccentColorStore } from '@/shared/store/accentColorStore';
-import { markRecentSignOut } from '@/features/auth/lib/recentSignOut';
-import { broadcastAuthSessionSync } from '@/features/auth/lib/authSessionSync';
 import { ADMIN_ACTIONS } from '@/shared/contracts/actions';
 import { invokeAdminFunction } from '@/infrastructure/auth/functionsGateway';
 import type { AuthState } from '@/features/auth/store/authStore.contract';
 import {
   SUPER_ADMIN_PROBE_ATTEMPTS,
   SUPER_ADMIN_PROBE_RETRY_MS,
-  getOauth2ProxySignOutPath,
   isTransientSchemaAuthError,
 } from '@/features/auth/store/authStore.helpers';
 import { createWorkspaceListActions } from '@/features/auth/store/authStore.workspaceActions';
 import { createMemberActions } from '@/features/auth/store/authStore.memberActions';
 import { createProfileActions } from '@/features/auth/store/authStore.profileActions';
+import { createSignOutActions } from '@/features/auth/store/authStore.signOutActions';
 import { useInstanceSettingsStore } from '@/shared/store/instanceSettingsStore';
 
 export type {
@@ -192,52 +189,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (error) return { error: error.message };
     return {};
   },
-  signOut: async () => {
-    set({ signOutRedirectInProgress: true });
-    markRecentSignOut();
-    broadcastAuthSessionSync('signed-out');
-    const { error: globalSignOutError } = await supabase.auth.signOut({ scope: 'global' });
-    if (globalSignOutError) {
-      const localSignOut = await supabase.auth.signOut({ scope: 'local' }).catch((error: unknown) => ({ error }));
-      // Both fail when the auth server no longer knows the session; the
-      // stored one must still go, or the person stays signed in.
-      if (localSignOut.error) {
-        forgetPersistedSession();
-      }
-    }
-    set({
-      user: null,
-      session: null,
-      workspaces: [],
-      workspacesLoaded: false,
-      currentWorkspaceId: null,
-      currentWorkspaceRole: null,
-      members: [],
-      membersWorkspaceId: null,
-      membersLoading: false,
-      profileDisplayName: null,
-      profileLocale: null,
-      profilePreferences: null,
-      isSuperAdmin: false,
-      groupWorkspacesEnabled: false,
-      superAdminLoading: false,
-      signOutRedirectInProgress: true,
-    });
-
-    // Reset the accent to the default so one account's color doesn't linger.
-    useAccentColorStore.getState().setAccentFromProfile(null);
-
-    if (typeof window !== 'undefined') {
-      const oauth2ProxyEnabled = import.meta.env.VITE_OAUTH2_PROXY_ENABLED === 'true';
-      if (oauth2ProxyEnabled) {
-        window.location.replace(getOauth2ProxySignOutPath());
-        return;
-      }
-      window.location.replace('/');
-      return;
-    }
-    set({ signOutRedirectInProgress: false });
-  },
+  ...createSignOutActions(set),
   ...createWorkspaceListActions(set, get),
   ...createMemberActions(set, get),
   ...createProfileActions(set, get),

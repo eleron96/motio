@@ -73,6 +73,8 @@ Comments are the task's conversation.
 
 - Type **@** and a name to mention someone: they get a notification.
 - Paste or insert pictures; a comment can be a picture alone.
+- A web address (`https://…`) becomes a link once the comment is sent; it opens in a new
+  tab.
 - **⌘Enter** (**Ctrl+Enter** on Windows) sends the comment.
 - Edit or delete your own comments from their **⋯** menu; an edited comment is marked
   *(edited)*.

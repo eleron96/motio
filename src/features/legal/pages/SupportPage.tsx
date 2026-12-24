@@ -25,7 +25,8 @@ const SupportPage = () => {
           <p>
             <Trans>
               Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Tell us whether the problem is on the
-              website or in the iPhone app, and the app version: it is at the bottom of App settings.
+              website, in the iPhone app or in the Android app, and the app version: on iPhone it is at the
+              bottom of App settings, on Android at the bottom of the menu.
             </Trans>
           </p>
           <ul>
@@ -40,7 +41,7 @@ const SupportPage = () => {
             </li>
             <li>
               <Trans>
-                Delete your account: Account settings → Delete account in the iPhone app, or Account
+                Delete your account: Account settings → Delete account in the phone apps, or Account
                 settings → Danger zone on the website.
               </Trans>
             </li>

@@ -7,6 +7,18 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.103] - 2026-12-24
+### Added
+- The first version of Motio for Android is out. Sign in to download it: from the start page of the website or from the account settings on a computer.
+
+## [0.10.102] - 2026-12-24
+### Added
+- Web addresses in task comments are now links that open in a new tab, in older comments too.
+
+### Changed
+- "Sign out" on the website now signs you out in this browser only: your phone and other computers stay signed in. If a device is lost, use "Sign out on all devices" in the account settings.
+- A new workspace starts with the public holidays of your country, taken from your browser's time zone. You can change the country in the workspace settings. Existing workspaces stay as they are.
+
 ## [0.10.101] - 2026-12-23
 ### Changed
 - Large photos can now be added to tasks, comments and notes: before sending, Motio makes the picture smaller and removes the place and the phone model from it.

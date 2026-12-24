@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { markRecentSignOut } from '@/features/auth/lib/recentSignOut';
+import { hasRecentSignOut, markRecentSignOut } from '@/features/auth/lib/recentSignOut';
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -39,7 +39,7 @@ vi.mock('@lingui/macro', () => ({
 
 const renderAuthPage = async (search = '') => {
   // Dynamic import ensures mocks are applied before the module executes and
-  // consumeRecentSignOut() runs inside the useRef initializer on each fresh import.
+  // hasRecentSignOut() runs inside the useRef initializer on each fresh import.
   const { default: AuthPage } = await import('@/features/auth/pages/AuthPage');
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/auth', search }]}>
@@ -52,7 +52,7 @@ const renderAuthPage = async (search = '') => {
 
 describe('AuthPage: forceLogin via forceLoginRef', () => {
   beforeEach(() => {
-    window.sessionStorage.clear();
+    window.localStorage.clear();
     mockSignInWithKeycloak.mockClear();
     mockSetSignOutRedirectInProgress.mockClear();
     vi.resetModules();
@@ -72,7 +72,7 @@ describe('AuthPage: forceLogin via forceLoginRef', () => {
   });
 
   it('passes forceLogin=false when no recent sign-out marker exists (auto-flow)', async () => {
-    window.sessionStorage.clear();
+    window.localStorage.clear();
 
     await renderAuthPage();
 
@@ -102,7 +102,7 @@ describe('AuthPage: forceLogin via forceLoginRef', () => {
   });
 
   it('passes forceLogin=false on manual button click when no recent sign-out marker', async () => {
-    window.sessionStorage.clear();
+    window.localStorage.clear();
 
     await renderAuthPage('?silent=1');
 
@@ -117,14 +117,16 @@ describe('AuthPage: forceLogin via forceLoginRef', () => {
     });
   });
 
-  it('consumes the marker so a second independent render uses forceLogin=false', async () => {
+  it('keeps asking for the password until the person has signed in', async () => {
     markRecentSignOut();
 
-    // First render — consumes the marker via useRef(consumeRecentSignOut()).
-    await renderAuthPage('?silent=1');
+    const first = await renderAuthPage();
+    await waitFor(() => expect(mockSignInWithKeycloak).toHaveBeenCalledTimes(1));
+    first.unmount();
+    vi.resetModules();
+    mockSignInWithKeycloak.mockClear();
 
-    const button = await screen.findByRole('button', { name: /keycloak/i });
-    fireEvent.click(button);
+    await renderAuthPage();
 
     await waitFor(() => {
       expect(mockSignInWithKeycloak).toHaveBeenCalledWith(
@@ -132,23 +134,14 @@ describe('AuthPage: forceLogin via forceLoginRef', () => {
         expect.objectContaining({ forceLogin: true }),
       );
     });
+  });
 
-    // Reset module cache and mock call history for the second render.
-    vi.resetModules();
-    mockSignInWithKeycloak.mockClear();
+  it('counts coming back with a sign-in code as having asked', async () => {
+    markRecentSignOut();
 
-    // Second render — marker already consumed, should be false.
-    await renderAuthPage('?silent=1');
+    await renderAuthPage('?code=abc');
 
-    const buttons = await screen.findAllByRole('button', { name: /keycloak/i });
-    fireEvent.click(buttons[buttons.length - 1]!);
-
-    await waitFor(() => {
-      expect(mockSignInWithKeycloak).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ forceLogin: false }),
-      );
-    });
+    expect(hasRecentSignOut()).toBe(false);
   });
 
   it('shows friendly message for stale oauth callback state without raw backend payload', async () => {

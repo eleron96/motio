@@ -52,10 +52,16 @@ new one.
 
 ## Help, sign out, and what's new
 
-**Help** at the bottom of **Account settings** opens this guide. **Sign out** is in
-**Account settings** too: it signs you out on all your devices, phones included, and
-notifications stop coming to a phone until you sign in there again. At the bottom, the version number (such as *v0.10.69*) opens
+**Help** at the bottom of **Account settings** opens this guide. At the bottom, the version number (such as *v0.10.69*) opens
 **Latest changes**: what changed in Motio, version by version.
+
+**Account settings → Profile** has two ways out:
+
+- **Sign out** ends the sign-in in this browser, in all its tabs. Your phone and other
+  computers stay signed in, and notifications keep coming to them.
+- **Sign out on all devices** is for a lost phone or someone else's computer: it signs
+  you out here, in other browsers and in the phone apps. Notifications in the iPhone app
+  stop at once. A device that is in use at that moment may stay signed in for up to a day.
 
 > [!NOTE]
 > On a company server, the administrator decides whether **Data** and **Danger zone** are

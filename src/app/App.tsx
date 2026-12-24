@@ -16,6 +16,7 @@ import { PageErrorBoundary } from "@/app/PageErrorBoundary";
 import { BackgroundSuspenseBoundary } from "@/app/BackgroundSuspenseBoundary";
 import { DemoExitGuard } from "@/features/demo/components/DemoExitGuard";
 import { opensAppAtRoot } from "@/shared/lib/startPage";
+import { ANDROID_APP_PATH, offersAndroidApp } from "@/shared/lib/androidApp";
 
 const queryClient = new QueryClient();
 
@@ -50,6 +51,7 @@ const PlannerPage = lazyDefault(() => import("@/features/planner/pages/PlannerPa
 const DashboardPage = lazyDefault(() => import("@/features/dashboard/pages/DashboardPage"), "DashboardPage");
 const ProjectsPage = lazyDefault(() => import("@/features/projects/pages/ProjectsPage"), "ProjectsPage");
 const MembersPage = lazyDefault(() => import("@/features/members/pages/MembersPage"), "MembersPage");
+const AndroidAppPage = lazyDefault(() => import("@/features/mobile-app/pages/AndroidAppPage"), "AndroidAppPage");
 const DemoPage = lazyDefault(() => import("@/features/demo/pages/DemoPage"), "DemoPage");
 
 const SentryRoutes = withSentryReactRouterV6Routing(Routes);
@@ -122,6 +124,9 @@ const App = () => {
                     <Route path="/app/projects" element={<ProjectsPage />} />
                     <Route path="/app/members" element={<MembersPage />} />
                   </Route>
+                  {offersAndroidApp() && (
+                    <Route path={ANDROID_APP_PATH} element={<ProtectedRoute><AndroidAppPage /></ProtectedRoute>} />
+                  )}
                   <Route path="/admin/users" element={<Navigate to="/app/admin/users" replace />} />
                   <Route path="/dashboard" element={<Navigate to="/app/dashboard" replace />} />
                   <Route path="/projects" element={<Navigate to="/app/projects" replace />} />

@@ -3,8 +3,8 @@ import { useLocaleStore } from '@/shared/store/localeStore';
 
 const CONTACT = 'inbox@nikog.net';
 const SITE = 'motio.nikog.net';
-const UPDATED_EN = 'December 23, 2026';
-const UPDATED_RU = '23 декабря 2026 г.';
+const UPDATED_EN = 'December 24, 2026';
+const UPDATED_RU = '24 декабря 2026 г.';
 
 function PrivacyContentEn() {
   return (
@@ -16,7 +16,7 @@ function PrivacyContentEn() {
       <p>
         This Privacy Policy describes how Motio ({SITE}) collects, uses, and protects
         personal data in accordance with the General Data Protection Regulation (GDPR).
-        It covers both the website and the Motio app for iPhone.
+        It covers the website and the Motio apps for iPhone and Android.
       </p>
       <p>
         Data Controller: Motio ({SITE}). Contact:{' '}
@@ -30,7 +30,7 @@ function PrivacyContentEn() {
         <li>Profile photo (avatar) — optional, uploaded by the user</li>
         <li>Activity data within your workspace (tasks, comments, assignments)</li>
         <li>
-          Pictures you add to tasks, subtasks and comments. The iPhone app uses the camera
+          Pictures you add to tasks, subtasks and comments. The phone apps use the camera
           only when you choose to take a picture
         </li>
         <li>Interface preferences (language, time zone, settings)</li>
@@ -74,7 +74,7 @@ function PrivacyContentEn() {
         (TimeWeb hosting). Data is retained for the duration of your use of the Service.
       </p>
       <p>
-        You can delete your account in the iPhone app (Account settings → Delete account)
+        You can delete your account in the phone apps (Account settings → Delete account)
         or on the website (Account settings → Danger zone). For 30 days you can restore it
         by signing in again. After that your email, profile photo, sign-in details and the
         files you uploaded are removed for good. Tasks and comments in shared workspaces
@@ -82,7 +82,7 @@ function PrivacyContentEn() {
         did what. To have your name removed as well, write to us (see section 6).
       </p>
       <p>
-        The iPhone app keeps a copy of the plan on the phone so that it opens offline.
+        The phone apps keep a copy of the plan on the phone so that it opens offline.
       </p>
 
       <h2>5. Service Providers and Third Parties</h2>
@@ -109,10 +109,14 @@ function PrivacyContentEn() {
           iPhone notifications — if you turn them on, Apple delivers them. Apple receives
           the device token and the text of the notification.
         </li>
+        <li>
+          Android notifications — the app asks our server for them itself, so no other
+          company takes part.
+        </li>
       </ul>
       <p>
-        Face ID and Touch ID are checked by the iPhone itself. Motio never receives face
-        or fingerprint data.
+        Face ID, Touch ID and the Android screen lock are checked by the phone itself. Motio
+        never receives face or fingerprint data.
       </p>
       <p>
         Visit statistics and error reports are collected by tools that run on our own
@@ -154,8 +158,8 @@ function PrivacyContentEn() {
       </p>
       <p>
         All of these statistics and error reports come from the website, including when it is
-        installed as an app. The Motio app for iPhone collects no usage statistics and sends
-        no error reports.
+        installed as an app. The Motio apps for iPhone and Android collect no usage
+        statistics and send no error reports.
       </p>
 
       <h2>8. Security</h2>
@@ -194,8 +198,8 @@ function PrivacyContentRu() {
       <p>
         Настоящая Политика конфиденциальности описывает, как Motio ({SITE}) собирает,
         использует и защищает персональные данные в соответствии с Общим регламентом
-        о защите данных (GDPR). Она распространяется на сайт и на приложение Motio для
-        iPhone.
+        о защите данных (GDPR). Она распространяется на сайт и на приложения Motio для
+        iPhone и Android.
       </p>
       <p>
         Оператор данных: Motio ({SITE}). Контакт:{' '}
@@ -209,8 +213,8 @@ function PrivacyContentRu() {
         <li>Фотография профиля (аватар) — по желанию пользователя</li>
         <li>Данные активности в рабочем пространстве (задачи, комментарии, назначения)</li>
         <li>
-          Фотографии, которые вы добавляете в задачи, подзадачи и комментарии. Приложение
-          для iPhone обращается к камере, только когда вы сами решили сделать снимок
+          Фотографии, которые вы добавляете в задачи, подзадачи и комментарии. Приложения
+          для телефона обращаются к камере, только когда вы сами решили сделать снимок
         </li>
         <li>Настройки интерфейса (язык, часовой пояс, предпочтения)</li>
         <li>Подписка на уведомления браузера — только если вы их включили</li>
@@ -256,7 +260,7 @@ function PrivacyContentRu() {
         (хостинг TimeWeb). Данные хранятся в течение всего срока использования Сервиса.
       </p>
       <p>
-        Удалить аккаунт можно в приложении для iPhone («Настройки аккаунта» → «Удалить
+        Удалить аккаунт можно в приложении для телефона («Настройки аккаунта» → «Удалить
         аккаунт») или на сайте («Настройки аккаунта» → «Опасная зона»). В течение 30 дней
         его можно восстановить, войдя снова. После этого email, фотография профиля, данные
         для входа и загруженные вами файлы удаляются без возможности восстановления. Задачи
@@ -264,7 +268,7 @@ function PrivacyContentRu() {
         чтобы команда видела, кто что делал. Чтобы убрать и имя, напишите нам (см. раздел 6).
       </p>
       <p>
-        Приложение для iPhone хранит на телефоне копию плана, чтобы открываться без сети.
+        Приложения хранят на телефоне копию плана, чтобы открываться без сети.
       </p>
 
       <h2>5. Поставщики услуг и третьи лица</h2>
@@ -291,10 +295,14 @@ function PrivacyContentRu() {
           Уведомления на iPhone — если вы их включили, их доставляет Apple. Apple получает
           токен устройства и текст уведомления.
         </li>
+        <li>
+          Уведомления на Android — приложение само запрашивает их у нашего сервера, другие
+          компании в этом не участвуют.
+        </li>
       </ul>
       <p>
-        Face ID и Touch ID проверяет сам iPhone. Motio не получает данные о лице и
-        отпечатках.
+        Face ID, Touch ID и блокировку экрана Android проверяет сам телефон. Motio не
+        получает данные о лице и отпечатках.
       </p>
       <p>
         Статистика посещений и отчёты об ошибках собираются инструментами, которые
@@ -337,8 +345,8 @@ function PrivacyContentRu() {
       </p>
       <p>
         Вся эта статистика и отчёты об ошибках относятся к сайту, в том числе когда он
-        установлен как приложение. Приложение Motio для iPhone не собирает статистику
-        использования и не отправляет отчёты об ошибках.
+        установлен как приложение. Приложения Motio для iPhone и Android не собирают
+        статистику использования и не отправляют отчёты об ошибках.
       </p>
 
       <h2>8. Безопасность</h2>

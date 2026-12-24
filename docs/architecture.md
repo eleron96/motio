@@ -51,6 +51,14 @@ SPA     : supabase.auth.signInWithOAuth({ provider: 'keycloak' }) → GoTrue /au
 Logout  : /oauth2/sign_out → oauth2-proxy backend logout → Keycloak end-session (id_token_hint) → /
 ```
 
+**Sign out** ends the GoTrue session of this browser only (`scope: 'local'`); its other tabs
+follow, and until the next sign-in `/auth` sends `prompt=login`, so that a Keycloak session
+that is still alive does not let the browser straight back in. **Sign out on all devices**
+first ends the person's Keycloak sessions (Edge Function `sessions`), then every GoTrue
+session. An access token already issued stays valid until it expires (`GOTRUE_JWT_EXP`, a
+day); an open website notices earlier, since on a return to the tab it asks GoTrue whether
+the session still exists, at most every five minutes.
+
 In production Caddy serves the public paths (`/`, `/app*`, `/demo*`, `/invite*`,
 `/privacy*`, `/terms*`, `/support*`, static assets, `/.well-known/motio.json`) straight from `web`,
 and oauth2-proxy stays the catch-all for everything else. The plain `Browser → oauth2-proxy → Keycloak →
@@ -95,7 +103,7 @@ lets the testing stack stay self-contained when importing the production baselin
 
 Routed through `main` under `/functions/v1/`: `account-purge`, `admin`, `api`,
 `data-export`, `holidays`, `invite`, `mailer`, `mcp`, `notifications`, `push`,
-`task-media`. The subsections below cover the ones with a non-trivial contract.
+`sessions`, `task-media`. The subsections below cover the ones with a non-trivial contract.
 
 The notification bell reads through the `inbox_list` database function (migration
 0166, one PostgREST call); `notifications` only changes them (read, unread,
@@ -294,6 +302,10 @@ Android app reads the file with the user's session
 (`GET /storage/v1/object/authenticated/app-releases/android/latest.json`), downloads
 `android/Motio-<versionName>-<versionCode>.apk` when the person asks for it, checks the
 hash, package and signing key, and opens the system installer.
+
+The website reads the same file for the first installation: the page `/app/android` shows
+the version and opens a signed link to the APK that lives for five minutes. The page and
+the links to it exist only in a build with `VITE_ANDROID_APP=true`.
 
 Any signed-in user can read the bucket; there is no write policy, so only the service key
 can publish. Upload the APK first, then `latest.json`. An empty bucket means "no updates".
