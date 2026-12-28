@@ -1019,6 +1019,10 @@ msgstr "Версия приложения"
 msgid "Appearance"
 msgstr "Оформление"
 
+#: src/shared/ui/app-store-badge.tsx
+msgid "Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc., registered in the U.S. and other countries."
+msgstr "Apple, логотип Apple, iPhone и App Store — товарные знаки Apple Inc., зарегистрированные в США и других странах."
+
 #: src/features/planner/components/RepeatTaskScopeDialog.tsx
 msgid "Apply changes to repeating tasks?"
 msgstr "Применить изменения к повторяющимся задачам?"
@@ -2750,6 +2754,10 @@ msgstr "Скачать"
 #: src/features/auth/components/DataExportButton.tsx
 msgid "Download export"
 msgstr "Скачать экспорт"
+
+#: src/shared/ui/app-store-badge.tsx
+msgid "Download on the App Store"
+msgstr "Загрузите в App Store"
 
 #: src/features/admin/components/AdminSupportReport.tsx
 msgid "Download report"
@@ -4653,6 +4661,10 @@ msgid "Motio for Android"
 msgstr "Motio для Android"
 
 #: src/features/marketing/components/landing/LandingSections.tsx
+msgid "Motio for iPhone"
+msgstr "Motio для iPhone"
+
+#: src/features/marketing/components/landing/LandingSections.tsx
 msgid "Motio grew out of exactly this boring but very real problem."
 msgstr "Motio вырос именно из этой скучной, но очень реальной проблемы."
 
@@ -4830,7 +4842,7 @@ msgstr "Название нового типа..."
 msgid "New widget"
 msgstr "Новый виджет"
 
-#: src/features/marketing/pages/LandingPage.tsx
+#: src/features/marketing/components/landing/LandingHeroApps.tsx
 msgid "New: Motio for Android"
 msgstr "Новое: Motio для Android"
 
@@ -5698,6 +5710,10 @@ msgstr "Открытый код под лицензией AGPL-3.0"
 #: src/features/planner/components/timeline/TimelineSearchOverlay.tsx
 msgid "Open task"
 msgstr "Открыть"
+
+#: src/features/marketing/components/landing/LandingSections.tsx
+msgid "Open the App Store →"
+msgstr "Открыть App Store →"
 
 #: src/features/mobile-app/pages/AndroidAppPage.tsx
 msgid "Open the downloaded file: it is in the notifications or in the Downloads folder."
@@ -7928,6 +7944,10 @@ msgstr "Роль суперадмина приходит через группу
 #: src/features/admin/lib/serverSettingLabels.ts
 msgid "The super admin role may come from a Keycloak group, not only from the person's own roles."
 msgstr "Роль суперадмина может прийти из группы Keycloak, а не только из собственных ролей человека."
+
+#: src/features/marketing/components/landing/LandingSections.tsx
+msgid "The timeline, board, calendar and tasks in your pocket. The plan opens at once and can be read offline. iOS 18 or newer."
+msgstr "Таймлайн, доска, календарь и задачи в кармане. План открывается сразу и читается без сети. Нужна iOS 18 или новее."
 
 #: src/features/workspace/components/McpConnectRecipes.tsx
 msgid "The token is already in the text: keep it to yourself."

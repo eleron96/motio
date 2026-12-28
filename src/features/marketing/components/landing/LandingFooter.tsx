@@ -6,7 +6,9 @@ import { MOTIO_SOURCE_URL } from '@/shared/lib/startPage';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import logoMotio from '@/shared/assets/branding/logo-motio.png';
 import { offersAndroidApp } from '@/shared/lib/androidApp';
+import { offersIosApp } from '@/shared/lib/iosApp';
 import { AndroidLogoCredit } from '@/shared/ui/android-logo';
+import { AppStoreCredit } from '@/shared/ui/app-store-badge';
 
 type FooterLink = {
   label: string;
@@ -124,6 +126,7 @@ export const LandingFooter = () => {
             </Trans>
           </p>
         </div>
+        {offersIosApp() && <AppStoreCredit className="mt-4 text-slate-400" />}
         {offersAndroidApp() && <AndroidLogoCredit className="mt-4 text-slate-400" />}
       </div>
     </footer>

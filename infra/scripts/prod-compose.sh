@@ -57,6 +57,8 @@ export_default_unless_in_env_file VITE_PLAUSIBLE_DOMAIN "motio.nikog.net"
 export_default_unless_in_env_file VITE_PLAUSIBLE_SRC "https://analise.nikog.webtm.ru/js/script.js"
 # This server has the signed APK of the Android app, so the site offers it.
 export_default_unless_in_env_file VITE_ANDROID_APP "true"
+# The iPhone app is in the App Store: the site links to it.
+export_default_unless_in_env_file VITE_IOS_APP "true"
 
 if [[ ! -x "infra/scripts/keycloak-ensure-client-secret.sh" ]]; then
   echo "Missing executable infra/scripts/keycloak-ensure-client-secret.sh" >&2

@@ -3,11 +3,14 @@ import { BookOpen } from 'lucide-react';
 import { t, Trans } from '@lingui/macro';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/lib/classNames';
 import { ANDROID_APP_PATH, offersAndroidApp } from '@/shared/lib/androidApp';
+import { IOS_APP_STORE_URL, offersIosApp } from '@/shared/lib/iosApp';
 import { AndroidLogo } from '@/shared/ui/android-logo';
 import { selfHostingGuideUrl, userGuideUrl } from '@/shared/lib/docsLinks';
 import { useLocaleStore } from '@/shared/store/localeStore';
 import heatmapImage from '@/features/marketing/assets/heatmap.webp';
+import iosAppIcon from '@/features/marketing/assets/ios-app-icon.webp';
 
 // Four feature cards.
 export const LandingFeatures = () => {
@@ -74,13 +77,38 @@ export const LandingHeatmap = () => {
   );
 };
 
+// The iPhone app. A plain button: Apple allows one App Store badge per page, and it is
+// under the main buttons (LandingHeroApps).
+export const LandingIosApp = () => {
+  if (!offersIosApp()) return null;
+  return (
+    <section id="iphone" className="mx-auto w-full max-w-[900px] scroll-mt-16 px-4 pt-24 sm:px-6 lg:px-10">
+      <div className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:flex-row sm:items-center sm:px-10">
+        <img src={iosAppIcon} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-xl ring-1 ring-slate-200" />
+        <div className="flex-1">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl" style={{ letterSpacing: '-0.3px' }}>
+            {t`Motio for iPhone`}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            {t`The timeline, board, calendar and tasks in your pocket. The plan opens at once and can be read offline. iOS 18 or newer.`}
+          </p>
+        </div>
+        <Button asChild variant="outline" className="shrink-0">
+          <a href={IOS_APP_STORE_URL}>{t`Open the App Store →`}</a>
+        </Button>
+      </div>
+    </section>
+  );
+};
+
 // The Android app: downloaded after sign-in, so a guest goes to the sign-up form first.
 export const LandingAndroidApp = () => {
   const user = useAuthStore((state) => state.user);
   if (!offersAndroidApp()) return null;
   const backToDownload = `redirect=${encodeURIComponent(ANDROID_APP_PATH)}`;
   return (
-    <section id="android" className="mx-auto w-full max-w-[900px] scroll-mt-16 px-4 pt-24 sm:px-6 lg:px-10">
+    // Right under the iPhone app the two read as one group.
+    <section id="android" className={cn('mx-auto w-full max-w-[900px] scroll-mt-16 px-4 sm:px-6 lg:px-10', offersIosApp() ? 'pt-4' : 'pt-24')}>
       <div className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:flex-row sm:items-center sm:px-10">
         <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#3DDC84]/15">
           <AndroidLogo className="h-8 w-8" />
