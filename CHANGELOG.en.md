@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.10.104] - 2026-12-28
 ### Added
 - Motio for iPhone is out in the App Store. The link is on the start page of the website.
 
