@@ -24,6 +24,20 @@ describe('web nginx config', () => {
     expect(jsBlock).toContain('gzip off;');
   });
 
+  // An SVG over 1 KB gets a .br as well; without a block of its own it arrived as
+  // application/octet-stream and showed up as a broken image.
+  it.each([
+    ['js', 'application/javascript'],
+    ['css', 'text/css'],
+    ['svg', 'image/svg+xml'],
+  ])('names the encoding and the type of a compressed .%s', (extension, type) => {
+    const start = position(`location ~ ^/assets/.+\\.${extension}\\.br$`);
+    expect(start).toBeLessThan(position('location ~ ^/assets/(?<asset>.+)$'));
+    const block = conf.slice(start, conf.indexOf('\n  }', start));
+    expect(block).toContain(`default_type ${type};`);
+    expect(block).toContain('add_header Content-Encoding br;');
+  });
+
   it('falls back to the archive of earlier releases and keeps assets immutable', () => {
     const lookup = conf.slice(position('location ~ ^/__assets/(?<asset_file>.+)$'));
     expect(lookup.slice(0, 400)).toContain('internal;');

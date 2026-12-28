@@ -49,6 +49,13 @@ and push notifications — on iPhone too. How: [Notifications](./notifications.m
 
 Timeline search (**⌘K**) is the one thing made for a computer only.
 
+## The iPhone app
+
+There is also a separate app for iPhone with iOS 18 or newer, free in the App Store:
+[Motio Planner](https://apps.apple.com/app/motio-planner/id6849099012). The link is on the
+Motio start page too. Sign in with the same email and password as on the website. If your
+company has its own Motio server, enter its address when you sign in.
+
 ## The Android app
 
 There is also a separate app for Android 8.0 or newer. It is not on Google Play: you

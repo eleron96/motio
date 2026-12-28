@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- Motio для iPhone вышел в App Store. Ссылка — на главной странице сайта.
+
 ## [0.10.103] - 2026-12-24
 ### Added
 - Вышла первая версия Motio для Android. Скачать приложение можно после входа: с главной страницы сайта или из настроек аккаунта на компьютере.

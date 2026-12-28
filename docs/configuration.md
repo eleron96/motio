@@ -298,6 +298,9 @@ Built into `web` at build time (`vite/siteIdentity.ts`):
   people. Default `false`. Turn it on only when the signed
   APK and `android/latest.json` are in the `app-releases` bucket
   ([Architecture](architecture.md#android-app-updates)).
+- `VITE_IOS_APP` — `true` links to the Motio iPhone app in the App Store: the badge and a
+  block on the start page. Default `false`. People sign in to your server from the app
+  only when `URI_ALLOW_LIST` has `net.nikog.motio.ios://auth`.
 - `VITE_PLAUSIBLE_DOMAIN`, `VITE_PLAUSIBLE_SRC` — page-view analytics with a
   Plausible-compatible script (`data-domain` and script URL). Set both or neither;
   empty means the page loads no analytics script. A self-hosted install sends
@@ -306,8 +309,8 @@ Built into `web` at build time (`vite/siteIdentity.ts`):
 
 The motio.nikog.net deploy (`prod-compose.sh`) fills in its own analytics values when
 the server `.env` has no `VITE_PLAUSIBLE_*` keys; a key present in `.env`, even
-empty, wins. In the same way it turns on `VITE_ANDROID_APP`, and so does the testing
-deploy (`test-compose.sh`).
+empty, wins. In the same way it turns on `VITE_ANDROID_APP` and `VITE_IOS_APP`, and
+so does the testing deploy (`test-compose.sh`).
 
 ## Self-hosted install (`install.sh`)
 

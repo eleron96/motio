@@ -38,9 +38,12 @@ fi
 
 infra/scripts/check-prod-secrets.sh "$env_file"
 
-# Offer the Android app like production does (prod-compose.sh); a key in .env wins.
+# Offer the phone apps like production does (prod-compose.sh); a key in .env wins.
 if ! grep -qE "^[[:space:]]*VITE_ANDROID_APP=" "$env_file"; then
   export VITE_ANDROID_APP=true
+fi
+if ! grep -qE "^[[:space:]]*VITE_IOS_APP=" "$env_file"; then
+  export VITE_IOS_APP=true
 fi
 
 if [[ ! -x "infra/scripts/check-internal-port-binds.sh" ]]; then
